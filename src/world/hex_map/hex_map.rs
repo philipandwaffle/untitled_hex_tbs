@@ -2,10 +2,7 @@ use std::collections::HashMap;
 
 use bevy::{ecs::resource::Resource, math::IVec3, platform::sync};
 
-use crate::world::{
-    hex_map::hex::{Hex, Traversable},
-    unit::unit::Unit,
-};
+use crate::world::hex_map::hex::{EnvType, Hex, Prop, Traversable};
 
 const NEIGHBOURS: [IVec3; 6] = [
     IVec3::new(1, -1, 0),
@@ -52,10 +49,7 @@ impl<T> HexMap<T> {
         return self.data.get_mut(pos);
     }
 }
-impl<T> HexMap<T>
-where
-    T: Traversable,
-{
+impl HexMap<Hex> {
     pub fn ring(centre: IVec3, r: usize) -> Vec<IVec3> {
         let mut ring = vec![];
         let mut cur_hex = centre + (NEIGHBOURS[4] * r as i32);
@@ -76,13 +70,27 @@ where
         }
         return fill;
     }
-    pub fn flood_fill(&self, hex: IVec3, r: usize) -> HashMap<IVec3, usize> {
+
+    pub fn flood_fill(
+        &self,
+        hex: IVec3,
+        r: usize,
+        env_type_filter: &Vec<EnvType>,
+        prop_filter: &Vec<Prop>,
+    ) -> HashMap<IVec3, usize> {
         let mut res = HashMap::new();
-        self.flood_fill_r(hex, r, &mut res);
+        self.flood_fill_r(hex, r, &mut res, env_type_filter, prop_filter);
         return res;
     }
 
-    fn flood_fill_r(&self, hex: IVec3, cur_depth: usize, visited: &mut HashMap<IVec3, usize>) {
+    fn flood_fill_r(
+        &self,
+        hex: IVec3,
+        cur_depth: usize,
+        visited: &mut HashMap<IVec3, usize>,
+        env_type_filter: &Vec<EnvType>,
+        prop_filter: &Vec<Prop>,
+    ) {
         if cur_depth == 0 {
             return;
         }
@@ -95,12 +103,18 @@ where
             }
 
             if let Some(hex) = self.get_hex(&cur_hex) {
-                if !hex.traversable() {
+                if hex.matches_filter(env_type_filter, prop_filter) {
                     continue;
                 }
             }
             visited.insert(cur_hex, cur_depth);
-            self.flood_fill_r(cur_hex, cur_depth - 1, visited);
+            self.flood_fill_r(
+                cur_hex,
+                cur_depth - 1,
+                visited,
+                env_type_filter,
+                prop_filter,
+            );
         }
     }
 }

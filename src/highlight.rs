@@ -64,6 +64,7 @@ fn setup_highlight_map(mut commands: Commands, hex_space: Res<HexSpace>) {
         [Hsla::hsl(0.0, 1.0, 1.0), Hsla::hsl(0.0, 1.0, 1.0)],
         [0.2, 0.2],
     );
+
     for hex in hex_space.map.data.keys() {
         highlight_map.map.add_hex(*hex, [false; 2]);
     }
@@ -72,7 +73,6 @@ fn setup_highlight_map(mut commands: Commands, hex_space: Res<HexSpace>) {
 
 fn update_highlight_map(
     mut update_event: EventReader<UpdateHighlightsEv>,
-    // hex_space: Res<HexSpace>,
     mut highlight_map: ResMut<HighlightMap>,
     world_data: Res<WorldData>,
 ) {

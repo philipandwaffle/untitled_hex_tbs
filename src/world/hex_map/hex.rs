@@ -65,9 +65,9 @@ impl Spawnable<()> for HexBundle {
 
 #[derive(Default)]
 pub struct Hex {
-    props: Vec<Prop>,
-    env_type: EnvType,
-    effects: Vec<Box<dyn Effect + Sync + Send>>,
+    pub props: Vec<Prop>,
+    pub env_type: EnvType,
+    pub effects: Vec<Box<dyn Effect + Sync + Send>>,
 }
 impl Hex {
     pub fn from_env(env_type: EnvType) -> Self {
@@ -81,6 +81,11 @@ impl Hex {
     pub fn apply_effects(&mut self, mut effects: Vec<Box<dyn Effect + Sync + Send>>) {
         self.effects.append(&mut effects);
     }
+
+    pub fn matches_filter(&self, env_type_filter: &Vec<EnvType>, prop_filter: &Vec<Prop>) -> bool {
+        return env_type_filter.contains(&self.env_type)
+            || prop_filter.iter().any(|p| self.props.contains(p));
+    }
 }
 impl Traversable for Hex {
     fn traversable(&self) -> bool {
@@ -88,7 +93,7 @@ impl Traversable for Hex {
     }
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Prop {
     Wall,
     Fire,
@@ -102,7 +107,7 @@ impl Traversable for Prop {
     }
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq, Eq)]
 pub enum EnvType {
     None,
     Grass,

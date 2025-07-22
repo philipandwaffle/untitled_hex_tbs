@@ -37,7 +37,9 @@ impl Grenade {
     }
 
     fn get_effected_hexes(&self, target_hex: IVec3, hex_space: &HexSpace) -> HashMap<IVec3, usize> {
-        return hex_space.map.flood_fill(target_hex, self.range);
+        return hex_space
+            .map
+            .flood_fill(target_hex, self.range, &vec![], &vec![]);
     }
 
     fn apply_effects(&self, target_hex: IVec3, hex_space: &mut HexSpace) {

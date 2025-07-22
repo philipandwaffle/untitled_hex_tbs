@@ -1,0 +1,106 @@
+use std::collections::HashMap;
+
+use bevy::{ecs::resource::Resource, math::IVec3, platform::sync};
+
+use crate::world::{
+    hex_map::hex::{Hex, Traversable},
+    unit::unit::Unit,
+};
+
+const NEIGHBOURS: [IVec3; 6] = [
+    IVec3::new(1, -1, 0),
+    IVec3::new(1, 0, -1),
+    IVec3::new(0, 1, -1),
+    IVec3::new(-1, 1, 0),
+    IVec3::new(-1, 0, 1),
+    IVec3::new(0, -1, 1),
+];
+
+const DIAGONALS: [IVec3; 6] = [
+    IVec3::new(2, -1, -1),
+    IVec3::new(1, 1, -2),
+    IVec3::new(-1, 2, -1),
+    IVec3::new(-2, 1, 1),
+    IVec3::new(-1, -1, 2),
+    IVec3::new(1, -2, 1),
+];
+
+#[derive(Resource)]
+pub struct HexMap<T> {
+    pub data: HashMap<IVec3, T>,
+}
+impl<T> HexMap<T> {
+    pub fn new() -> Self {
+        return Self {
+            data: HashMap::new(),
+        };
+    }
+
+    pub fn has_hex(&self, pos: &IVec3) -> bool {
+        return self.data.contains_key(pos);
+    }
+
+    pub fn add_hex(&mut self, pos: IVec3, val: T) {
+        self.data.insert(pos, val);
+    }
+
+    pub fn get_hex(&self, pos: &IVec3) -> Option<&T> {
+        return self.data.get(pos);
+    }
+
+    pub fn get_mut_hex(&mut self, pos: &IVec3) -> Option<&mut T> {
+        return self.data.get_mut(pos);
+    }
+}
+impl<T> HexMap<T>
+where
+    T: Traversable,
+{
+    pub fn ring(centre: IVec3, r: usize) -> Vec<IVec3> {
+        let mut ring = vec![];
+        let mut cur_hex = centre + (NEIGHBOURS[4] * r as i32);
+        for i in 0..6 {
+            for _ in 0..r {
+                ring.push(cur_hex);
+                cur_hex += NEIGHBOURS[i];
+            }
+        }
+
+        return ring;
+    }
+
+    pub fn fill(centre: IVec3, r: usize) -> Vec<IVec3> {
+        let mut fill = vec![centre];
+        for i in 0..r {
+            fill.append(&mut Self::ring(centre, i));
+        }
+        return fill;
+    }
+    pub fn flood_fill(&self, hex: IVec3, r: usize) -> HashMap<IVec3, usize> {
+        let mut res = HashMap::new();
+        self.flood_fill_r(hex, r, &mut res);
+        return res;
+    }
+
+    fn flood_fill_r(&self, hex: IVec3, cur_depth: usize, visited: &mut HashMap<IVec3, usize>) {
+        if cur_depth == 0 {
+            return;
+        }
+
+        for n in NEIGHBOURS {
+            let cur_hex = hex + n;
+
+            if visited.contains_key(&cur_hex) {
+                continue;
+            }
+
+            if let Some(hex) = self.get_hex(&cur_hex) {
+                if !hex.traversable() {
+                    continue;
+                }
+            }
+            visited.insert(cur_hex, cur_depth);
+            self.flood_fill_r(cur_hex, cur_depth - 1, visited);
+        }
+    }
+}

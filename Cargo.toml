@@ -1,0 +1,18 @@
+[package]
+name = "untitled_hex_tbs"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+bevy = { version = "0.16.1" }
+bevy-inspector-egui = "0.31.0"
+linfa = "0.7.1"
+nalgebra = "0.33.2"
+rand = "0.9.1"
+rand_distr = "0.5.1"
+serde = "1.0.219"
+serde_json = "1.0.140"
+
+# Enable a small amount of optimization in the dev profile.
+[profile.dev]
+opt-level = 1

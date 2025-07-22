@@ -1,0 +1,152 @@
+use std::collections::HashMap;
+
+use bevy::prelude::*;
+
+pub struct HandlesPlugin;
+impl Plugin for HandlesPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(PreStartup, setup_handles);
+    }
+}
+
+#[derive(Eq, Hash, PartialEq)]
+pub enum MeshKey {
+    Circle,
+    Rectangle,
+    Hex,
+}
+#[derive(Eq, Hash, PartialEq)]
+pub enum MatKey {
+    Red,
+    Orange,
+    Yellow,
+    SpringGreen,
+    Green,
+    OceanGreen,
+    Cyan,
+    SkyBlue,
+    Blue,
+    Purple,
+    Magenta,
+    Crimson,
+    White,
+    Black,
+}
+
+#[derive(Resource)]
+pub struct Handles {
+    pub meshes: HashMap<MeshKey, Handle<Mesh>>,
+    pub mats: HashMap<MatKey, Handle<ColorMaterial>>,
+    pub colors: HashMap<MatKey, Color>,
+}
+impl Handles {
+    pub fn new() -> Self {
+        return Handles {
+            meshes: HashMap::new(),
+            mats: HashMap::new(),
+            colors: HashMap::new(),
+        };
+    }
+
+    pub fn get_mesh(&self, k: MeshKey) -> Handle<Mesh> {
+        return self.meshes[&k].clone();
+    }
+    pub fn get_mat(&self, k: MatKey) -> Handle<ColorMaterial> {
+        return self.mats[&k].clone();
+    }
+
+    pub fn insert_circle_mesh(&mut self, key: MeshKey, meshes: &mut Assets<Mesh>, radius: f32) {
+        self.meshes
+            .insert(key, meshes.add(Circle::new(radius)).into());
+    }
+    pub fn insert_rectangle_mesh(
+        &mut self,
+        key: MeshKey,
+        meshes: &mut Assets<Mesh>,
+        w: f32,
+        h: f32,
+    ) {
+        self.meshes
+            .insert(key, meshes.add(Rectangle::new(w, h)).into());
+    }
+    pub fn insert_hex_mesh(&mut self, key: MeshKey, meshes: &mut Assets<Mesh>, r: f32) {
+        self.meshes
+            .insert(key, meshes.add(RegularPolygon::new(r, 6)).into());
+    }
+
+    pub fn insert_mat(&mut self, key: MatKey, mats: &mut Assets<ColorMaterial>, color: Color) {
+        self.mats.insert(key, mats.add(color).into());
+    }
+
+    pub fn setup_meshes(&mut self, meshes: &mut Assets<Mesh>) {
+        self.insert_circle_mesh(MeshKey::Circle, meshes, 1.0);
+        self.insert_rectangle_mesh(MeshKey::Rectangle, meshes, 1.0, 1.0);
+        self.insert_hex_mesh(MeshKey::Hex, meshes, 1.0);
+    }
+
+    pub fn setup_mats(&mut self, mats: &mut Assets<ColorMaterial>) {
+        let mut color = Color::hsla(0.0, 1.0, 0.5, 1.0);
+
+        self.insert_mat(MatKey::Red, mats, color);
+        self.colors.insert(MatKey::Red, color);
+        color = color.rotate_hue(30.0);
+
+        self.insert_mat(MatKey::Orange, mats, color);
+        self.colors.insert(MatKey::Orange, color);
+        color = color.rotate_hue(30.0);
+
+        self.insert_mat(MatKey::Yellow, mats, color);
+        self.colors.insert(MatKey::Yellow, color);
+        color = color.rotate_hue(30.0);
+
+        self.insert_mat(MatKey::SpringGreen, mats, color);
+        self.colors.insert(MatKey::SpringGreen, color);
+        color = color.rotate_hue(30.0);
+
+        self.insert_mat(MatKey::Green, mats, color);
+        self.colors.insert(MatKey::Green, color);
+        color = color.rotate_hue(30.0);
+
+        self.insert_mat(MatKey::OceanGreen, mats, color);
+        self.colors.insert(MatKey::OceanGreen, color);
+        color = color.rotate_hue(30.0);
+
+        self.insert_mat(MatKey::Cyan, mats, color);
+        self.colors.insert(MatKey::Cyan, color);
+        color = color.rotate_hue(30.0);
+
+        self.insert_mat(MatKey::SkyBlue, mats, color);
+        self.colors.insert(MatKey::SkyBlue, color);
+        color = color.rotate_hue(30.0);
+
+        self.insert_mat(MatKey::Blue, mats, color);
+        self.colors.insert(MatKey::Blue, color);
+        color = color.rotate_hue(30.0);
+
+        self.insert_mat(MatKey::Purple, mats, color);
+        self.colors.insert(MatKey::Purple, color);
+        color = color.rotate_hue(30.0);
+
+        self.insert_mat(MatKey::Magenta, mats, color);
+        self.colors.insert(MatKey::Magenta, color);
+        color = color.rotate_hue(30.0);
+
+        self.insert_mat(MatKey::Crimson, mats, color);
+        self.colors.insert(MatKey::Crimson, color);
+
+        self.insert_mat(MatKey::White, mats, Color::hsla(0.0, 0.0, 1.0, 1.0));
+        self.insert_mat(MatKey::Black, mats, Color::hsla(0.0, 0.0, 0.0, 1.0));
+    }
+}
+
+pub fn setup_handles(
+    mut commands: Commands,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut mats: ResMut<Assets<ColorMaterial>>,
+) {
+    let mut handles = Handles::new();
+    handles.setup_meshes(&mut meshes);
+    handles.setup_mats(&mut mats);
+
+    commands.insert_resource(handles);
+}

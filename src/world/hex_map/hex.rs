@@ -1,0 +1,128 @@
+use std::f32::consts::PI;
+
+use bevy::{
+    asset::Assets,
+    color::{Hue, Luminance, Saturation},
+    ecs::{bundle::Bundle, component::Component, entity::Entity, system::Commands},
+    math::{IVec3, Quat, Vec2, Vec3, vec3},
+    render::{mesh::Mesh2d, view::Visibility},
+    sprite::{ColorMaterial, MeshMaterial2d},
+    transform::components::Transform,
+};
+
+use crate::{
+    assets::handles::{Handles, MatKey, MeshKey},
+    highlight::{HighlightMat, HighlightMatHandle},
+    spawnable::Spawnable,
+    world::{
+        consts::{HEX_SCALE, HEX_Z},
+        effect::Effect,
+    },
+};
+
+#[derive(Component)]
+pub struct HexMarker(IVec3);
+
+#[derive(Bundle)]
+pub struct HexBundle {
+    marker: HexMarker,
+    trans: Transform,
+    vis: Visibility,
+    mesh: Mesh2d,
+    mat: MeshMaterial2d<HighlightMat>,
+}
+impl HexBundle {
+    pub fn new(
+        handles: &Handles,
+        mats: &mut Assets<HighlightMat>,
+        hex: &Hex,
+        hex_pos: IVec3,
+        pixel_pos: Vec2,
+    ) -> Self {
+        let color = match hex.env_type {
+            EnvType::None => handles.colors[&MatKey::Black],
+            EnvType::Grass => handles.colors[&MatKey::Green],
+            EnvType::Water => handles.colors[&MatKey::SkyBlue],
+        };
+        let color = vec3(color.hue(), color.saturation(), color.luminance());
+
+        return Self {
+            marker: HexMarker(hex_pos),
+            trans: Transform::from_translation(pixel_pos.extend(HEX_Z))
+                .with_rotation(Quat::from_rotation_z(PI / 6.0))
+                .with_scale(vec3(HEX_SCALE, HEX_SCALE, 1.0)),
+            vis: Visibility::Inherited,
+            mesh: Mesh2d(handles.get_mesh(MeshKey::Hex)),
+            mat: MeshMaterial2d(mats.add(HighlightMat::new(color, vec3(0.5, 0.5, 0.5)))),
+        };
+    }
+}
+impl Spawnable<()> for HexBundle {
+    fn spawn(self, commands: &mut Commands, _: ()) -> Entity {
+        return commands.spawn(self).id();
+    }
+}
+
+#[derive(Default)]
+pub struct Hex {
+    props: Vec<Prop>,
+    env_type: EnvType,
+    effects: Vec<Box<dyn Effect + Sync + Send>>,
+}
+impl Hex {
+    pub fn from_env(env_type: EnvType) -> Self {
+        return Self {
+            env_type,
+            props: vec![],
+            effects: vec![],
+        };
+    }
+
+    pub fn apply_effects(&mut self, mut effects: Vec<Box<dyn Effect + Sync + Send>>) {
+        self.effects.append(&mut effects);
+    }
+}
+impl Traversable for Hex {
+    fn traversable(&self) -> bool {
+        return self.env_type.traversable() && self.props.iter().all(|p| p.traversable());
+    }
+}
+
+#[derive(Clone, Copy)]
+pub enum Prop {
+    Wall,
+    Fire,
+}
+impl Traversable for Prop {
+    fn traversable(&self) -> bool {
+        match self {
+            Prop::Wall => false,
+            Prop::Fire => false,
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
+pub enum EnvType {
+    None,
+    Grass,
+    Water,
+}
+impl Default for EnvType {
+    fn default() -> Self {
+        return Self::None;
+    }
+}
+impl Traversable for EnvType {
+    fn traversable(&self) -> bool {
+        match self {
+            EnvType::None => false,
+            EnvType::Grass => true,
+            EnvType::Water => false,
+        }
+    }
+}
+
+pub trait Traversable {
+    fn traversable(&self) -> bool;
+}

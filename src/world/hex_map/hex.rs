@@ -131,3 +131,23 @@ impl Traversable for EnvType {
 pub trait Traversable {
     fn traversable(&self) -> bool;
 }
+
+pub trait ICubeHex {
+    fn distance(&self, rhs: Self) -> u32;
+}
+impl ICubeHex for IVec3 {
+    fn distance(&self, rhs: Self) -> u32 {
+        let dir = rhs - self;
+        return (dir.x.abs() + dir.y.abs() + dir.z.abs()) as u32 / 2;
+    }
+}
+
+pub trait CubeHex {
+    fn distance(&self, rhs: Self) -> f32;
+}
+impl CubeHex for Vec3 {
+    fn distance(&self, rhs: Self) -> f32 {
+        let dir = rhs - self;
+        return (dir.x.abs() + dir.y.abs() + dir.z.abs()) / 2.0;
+    }
+}

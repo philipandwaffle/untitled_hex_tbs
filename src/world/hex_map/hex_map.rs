@@ -1,6 +1,10 @@
 use std::collections::HashMap;
 
-use bevy::{ecs::resource::Resource, math::IVec3, platform::sync};
+use bevy::{
+    ecs::resource::Resource,
+    math::{IVec3, Vec3, VectorSpace},
+    platform::sync,
+};
 
 use crate::world::hex_map::hex::{EnvType, Hex, Prop, Traversable};
 
@@ -116,5 +120,13 @@ impl HexMap<Hex> {
                 prop_filter,
             );
         }
+    }
+
+    pub fn has_los(source: IVec3, dest: IVec3, thickness: f32) -> bool {
+        let source = source.as_vec3();
+        let dest = dest.as_vec3();
+
+        Vec3::lerp(self, rhs, t)
+        todo!()
     }
 }

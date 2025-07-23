@@ -1,4 +1,7 @@
-use std::{collections::HashMap, f32::consts::PI};
+use std::{
+    collections::{HashMap, HashSet},
+    f32::consts::PI,
+};
 
 use bevy::{
     ecs::resource::Resource,
@@ -130,21 +133,40 @@ impl HexMap<Hex> {
         let offset_dir = (dest - source).normalize();
         let offset = Quat::from_rotation_z(PI * 0.5).mul_vec3(offset_dir) * thickness;
 
-        let mut hexes = vec![];
-        for offset in [offset, -offset] {
-            for i in 0..n {
+        let mut hexes = HashSet::new();
+        for i in 0..n {
+            for offset in [offset, -offset] {
                 let t = i as f32 / n as f32;
-                hexes.push((source + offset).lerp(dest + offset, t).hex_round());
+                hexes.insert((source + offset).lerp(dest + offset, t).hex_round());
             }
         }
 
-        return hexes;
+        return hexes.into_iter().collect();
     }
 
-    pub fn has_los(source: IVec3, dest: IVec3, thickness: f32) -> bool {
-        let source = source.as_vec3();
-        let dest = dest.as_vec3();
-        // Vec3::lerp(self, rhs, t)
-        todo!()
+    pub fn los_fill(
+        &self,
+        centre: IVec3,
+        r: usize,
+        los_thickness: f32,
+        env_type_filter: &Vec<EnvType>,
+        prop_filter: &Vec<Prop>,
+    ) -> Vec<IVec3> {
+        let mut hexes = vec![];
+
+        for potential_hex in HexMap::fill(centre, r) {
+            if HexMap::line(centre, potential_hex, los_thickness)
+                .iter()
+                .any(|hex_pos| {
+                    if let Some(hex) = self.get_hex(hex_pos) {
+                        return hex.matches_filter(env_type_filter, prop_filter);
+                    }
+                    false
+                })
+            {
+                hexes.push(potential_hex);
+            }
+        }
+        return hexes;
     }
 }

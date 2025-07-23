@@ -1,8 +1,15 @@
-use std::collections::HashMap;
+use std::{
+    collections::{HashMap, HashSet},
+    f32::consts::PI,
+};
 
-use bevy::{ecs::resource::Resource, math::IVec3, platform::sync};
+use bevy::{
+    ecs::resource::Resource,
+    math::{IVec3, Quat, Vec3, VectorSpace},
+    platform::sync,
+};
 
-use crate::world::hex_map::hex::{EnvType, Hex, Prop, Traversable};
+use crate::world::hex_map::hex::{CubeHex, EnvType, Hex, ICubeHex, Prop, Traversable};
 
 const NEIGHBOURS: [IVec3; 6] = [
     IVec3::new(1, -1, 0),
@@ -116,5 +123,53 @@ impl HexMap<Hex> {
                 prop_filter,
             );
         }
+    }
+
+    pub fn line(source: IVec3, dest: IVec3, thickness: f32) -> Vec<IVec3> {
+        let n = source.hex_distance(dest);
+        let source = source.as_vec3();
+        let dest = dest.as_vec3();
+
+        let offset_dir = (dest - source).normalize();
+        let offset = Quat::from_rotation_z(PI * 0.5).mul_vec3(offset_dir) * thickness;
+
+        let mut hexes = HashSet::new();
+        for i in 0..=n {
+            for offset in [offset, -offset] {
+                let t = i as f32 / n as f32;
+                hexes.insert((source + offset).lerp(dest + offset, t).hex_round());
+            }
+        }
+
+        return hexes.into_iter().collect();
+    }
+
+    pub fn los_fill(
+        &self,
+        centre: IVec3,
+        r: usize,
+        los_thickness: f32,
+        env_type_filter: &Vec<EnvType>,
+        prop_filter: &Vec<Prop>,
+    ) -> Vec<IVec3> {
+        let mut hexes = vec![];
+
+        for potential_hex in HexMap::fill(centre, r) {
+            if HexMap::line(centre, potential_hex, los_thickness)
+                .iter()
+                .all(|hex_pos| {
+                    if hexes.contains(&potential_hex) {
+                        return true;
+                    }
+                    if let Some(hex) = self.get_hex(hex_pos) {
+                        return !hex.matches_filter(env_type_filter, prop_filter);
+                    }
+                    return true;
+                })
+            {
+                hexes.push(potential_hex);
+            }
+        }
+        return hexes;
     }
 }

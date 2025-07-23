@@ -11,16 +11,17 @@ use bevy::{
 use crate::world::{
     data::WorldData,
     hex_map::{
-        hex::HexMarker,
+        hex::{EnvType, Hex, HexMarker},
         hex_map::HexMap,
         hex_space::{HexEnts, HexSpace},
     },
 };
 
 pub const SHADER_ASSET_PATH: &str = "shaders/highlight.wgsl";
-pub const NUM_HIGHLIGHT_LAYERS: usize = 2;
+pub const NUM_HIGHLIGHT_LAYERS: usize = 3;
 
 enum Layer {
+    Debug,
     Hover,
     Attack,
 }
@@ -29,16 +30,18 @@ impl<T> Index<Layer> for [T] {
     type Output = T;
     fn index(&self, index: Layer) -> &Self::Output {
         match index {
-            Layer::Hover => &self[0],
-            Layer::Attack => &self[1],
+            Layer::Debug => &self[0],
+            Layer::Hover => &self[1],
+            Layer::Attack => &self[2],
         }
     }
 }
 impl<T> IndexMut<Layer> for [T] {
     fn index_mut(&mut self, index: Layer) -> &mut Self::Output {
         match index {
-            Layer::Hover => &mut self[0],
-            Layer::Attack => &mut self[1],
+            Layer::Debug => &mut self[0],
+            Layer::Hover => &mut self[1],
+            Layer::Attack => &mut self[2],
         }
     }
 }
@@ -61,12 +64,18 @@ impl Plugin for HighlightPlugin {
 
 fn setup_highlight_map(mut commands: Commands, hex_space: Res<HexSpace>) {
     let mut highlight_map = HighlightMap::new(
-        [Hsla::hsl(0.0, 1.0, 1.0), Hsla::hsl(0.0, 1.0, 1.0)],
-        [0.2, 0.2],
+        [
+            Hsla::hsl(0.0, 1.0, 1.0),
+            Hsla::hsl(0.0, 1.0, 1.0),
+            Hsla::hsl(0.0, 1.0, 1.0),
+        ],
+        [1.0, 0.2, 0.2],
     );
 
     for hex in hex_space.map.data.keys() {
-        highlight_map.map.add_hex(*hex, [false; 2]);
+        highlight_map
+            .map
+            .add_hex(*hex, [false; NUM_HIGHLIGHT_LAYERS]);
     }
     commands.insert_resource(highlight_map);
 }
@@ -75,6 +84,7 @@ fn update_highlight_map(
     mut update_event: EventReader<UpdateHighlightsEv>,
     mut highlight_map: ResMut<HighlightMap>,
     world_data: Res<WorldData>,
+    hex_space: Res<HexSpace>,
 ) {
     if update_event.is_empty() {
         return;
@@ -82,16 +92,30 @@ fn update_highlight_map(
 
     update_event.clear();
 
-    if let Some(cur_hover_hex) = world_data.cur_hover_hex {
-        if let Some(highlight) = highlight_map.map.get_mut_hex(&cur_hover_hex) {
-            highlight[Layer::Hover] = true;
-            highlight_map.needs_update.push(cur_hover_hex);
+    if let Some(prev_hover_hex) = world_data.prev_hover_hex {
+        highlight_map.set_highlight(Layer::Hover, false, prev_hover_hex);
+
+        // for hex in HexMap::<Hex>::line(IVec3::ZERO, prev_hover_hex, 0.2) {
+        //     highlight_map.set_highlight(Layer::Debug, false, hex);
+        // }
+        for hex in hex_space
+            .map
+            .los_fill(prev_hover_hex, 3, 0.2, &vec![EnvType::Water], &vec![])
+        {
+            highlight_map.set_highlight(Layer::Debug, false, hex);
         }
     }
-    if let Some(prev_hover_hex) = world_data.prev_hover_hex {
-        if let Some(highlight) = highlight_map.map.get_mut_hex(&prev_hover_hex) {
-            highlight[Layer::Hover] = false;
-            highlight_map.needs_update.push(prev_hover_hex);
+    if let Some(cur_hover_hex) = world_data.cur_hover_hex {
+        highlight_map.set_highlight(Layer::Hover, true, cur_hover_hex);
+
+        // for hex in HexMap::<Hex>::line(IVec3::ZERO, cur_hover_hex, 0.2) {
+        //     highlight_map.set_highlight(Layer::Debug, true, hex);
+        // }
+        for hex in hex_space
+            .map
+            .los_fill(cur_hover_hex, 3, 0.2, &vec![EnvType::Water], &vec![])
+        {
+            highlight_map.set_highlight(Layer::Debug, true, hex);
         }
     }
 }
@@ -146,6 +170,21 @@ impl<const LAYERS: usize> HighlightMap<LAYERS> {
             intensities,
             needs_update: vec![],
         };
+    }
+
+    pub fn get(&self, pos: &IVec3) -> Option<&[bool; LAYERS]> {
+        return self.map.data.get(pos);
+    }
+
+    pub fn get_mut(&mut self, pos: &IVec3) -> Option<&mut [bool; LAYERS]> {
+        return self.map.data.get_mut(pos);
+    }
+
+    fn set_highlight(&mut self, layer: Layer, value: bool, pos: IVec3) {
+        if let Some(highlight) = self.get_mut(&pos) {
+            highlight[layer] = value;
+            self.needs_update.push(pos);
+        }
     }
 }
 

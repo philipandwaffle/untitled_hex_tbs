@@ -4,13 +4,14 @@ use bevy::{
     ecs::system::{Commands, Res, ResMut},
     math::{IVec3, Vec2, vec2},
 };
+use rand::random;
 
 use crate::{
     assets::handles::Handles,
     highlight::HighlightMat,
     spawnable::Spawnable,
     world::hex_map::{
-        hex::Hex,
+        hex::{EnvType, Hex},
         hex_map::HexMap,
         hex_space::{HexSpace, HexSpaceBundle},
     },
@@ -25,10 +26,13 @@ impl Plugin for HexMapPlugin {
     fn build(&self, app: &mut bevy::app::App) {
         let mut space = HexSpace::new(vec2(1.0, 1.0), Vec2::ZERO);
         for hex in HexMap::<Hex>::fill(IVec3::ZERO, 10) {
-            space
-                .map
-                .data
-                .insert(hex, Hex::from_env(hex::EnvType::Grass));
+            let env_type = if random::<f32>() <= 0.6 {
+                EnvType::Grass
+            } else {
+                EnvType::Water
+            };
+
+            space.map.data.insert(hex, Hex::from_env(env_type));
         }
 
         app.insert_resource(space)

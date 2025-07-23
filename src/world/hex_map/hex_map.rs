@@ -134,7 +134,7 @@ impl HexMap<Hex> {
         let offset = Quat::from_rotation_z(PI * 0.5).mul_vec3(offset_dir) * thickness;
 
         let mut hexes = HashSet::new();
-        for i in 0..n {
+        for i in 0..=n {
             for offset in [offset, -offset] {
                 let t = i as f32 / n as f32;
                 hexes.insert((source + offset).lerp(dest + offset, t).hex_round());
@@ -157,11 +157,14 @@ impl HexMap<Hex> {
         for potential_hex in HexMap::fill(centre, r) {
             if HexMap::line(centre, potential_hex, los_thickness)
                 .iter()
-                .any(|hex_pos| {
-                    if let Some(hex) = self.get_hex(hex_pos) {
-                        return hex.matches_filter(env_type_filter, prop_filter);
+                .all(|hex_pos| {
+                    if hexes.contains(&potential_hex) {
+                        return true;
                     }
-                    false
+                    if let Some(hex) = self.get_hex(hex_pos) {
+                        return !hex.matches_filter(env_type_filter, prop_filter);
+                    }
+                    return true;
                 })
             {
                 hexes.push(potential_hex);

@@ -11,7 +11,7 @@ use bevy::{
 use crate::world::{
     data::WorldData,
     hex_map::{
-        hex::{Hex, HexMarker},
+        hex::{EnvType, Hex, HexMarker},
         hex_map::HexMap,
         hex_space::{HexEnts, HexSpace},
     },
@@ -69,7 +69,7 @@ fn setup_highlight_map(mut commands: Commands, hex_space: Res<HexSpace>) {
             Hsla::hsl(0.0, 1.0, 1.0),
             Hsla::hsl(0.0, 1.0, 1.0),
         ],
-        [0.5, 0.2, 0.2],
+        [1.0, 0.2, 0.2],
     );
 
     for hex in hex_space.map.data.keys() {
@@ -84,6 +84,7 @@ fn update_highlight_map(
     mut update_event: EventReader<UpdateHighlightsEv>,
     mut highlight_map: ResMut<HighlightMap>,
     world_data: Res<WorldData>,
+    hex_space: Res<HexSpace>,
 ) {
     if update_event.is_empty() {
         return;
@@ -94,14 +95,26 @@ fn update_highlight_map(
     if let Some(prev_hover_hex) = world_data.prev_hover_hex {
         highlight_map.set_highlight(Layer::Hover, false, prev_hover_hex);
 
-        for hex in HexMap::<Hex>::line(IVec3::ZERO, prev_hover_hex, 0.2) {
+        // for hex in HexMap::<Hex>::line(IVec3::ZERO, prev_hover_hex, 0.2) {
+        //     highlight_map.set_highlight(Layer::Debug, false, hex);
+        // }
+        for hex in hex_space
+            .map
+            .los_fill(prev_hover_hex, 3, 0.2, &vec![EnvType::Water], &vec![])
+        {
             highlight_map.set_highlight(Layer::Debug, false, hex);
         }
     }
     if let Some(cur_hover_hex) = world_data.cur_hover_hex {
         highlight_map.set_highlight(Layer::Hover, true, cur_hover_hex);
 
-        for hex in HexMap::<Hex>::line(IVec3::ZERO, cur_hover_hex, 0.2) {
+        // for hex in HexMap::<Hex>::line(IVec3::ZERO, cur_hover_hex, 0.2) {
+        //     highlight_map.set_highlight(Layer::Debug, true, hex);
+        // }
+        for hex in hex_space
+            .map
+            .los_fill(cur_hover_hex, 3, 0.2, &vec![EnvType::Water], &vec![])
+        {
             highlight_map.set_highlight(Layer::Debug, true, hex);
         }
     }

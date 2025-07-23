@@ -24,7 +24,7 @@ pub struct HexMapPlugin;
 impl Plugin for HexMapPlugin {
     fn build(&self, app: &mut bevy::app::App) {
         let mut space = HexSpace::new(vec2(1.0, 1.0), Vec2::ZERO);
-        for hex in HexMap::<Hex>::fill(IVec3::ZERO, 100) {
+        for hex in HexMap::<Hex>::fill(IVec3::ZERO, 10) {
             space
                 .map
                 .data

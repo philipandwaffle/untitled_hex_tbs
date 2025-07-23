@@ -1,12 +1,12 @@
-use std::collections::HashMap;
+use std::{collections::HashMap, f32::consts::PI};
 
 use bevy::{
     ecs::resource::Resource,
-    math::{IVec3, Vec3, VectorSpace},
+    math::{IVec3, Quat, Vec3, VectorSpace},
     platform::sync,
 };
 
-use crate::world::hex_map::hex::{EnvType, Hex, Prop, Traversable};
+use crate::world::hex_map::hex::{CubeHex, EnvType, Hex, ICubeHex, Prop, Traversable};
 
 const NEIGHBOURS: [IVec3; 6] = [
     IVec3::new(1, -1, 0),
@@ -122,11 +122,29 @@ impl HexMap<Hex> {
         }
     }
 
-    pub fn has_los(source: IVec3, dest: IVec3, thickness: f32) -> bool {
+    pub fn line(source: IVec3, dest: IVec3, thickness: f32) -> Vec<IVec3> {
+        let n = source.hex_distance(dest);
         let source = source.as_vec3();
         let dest = dest.as_vec3();
 
-        Vec3::lerp(self, rhs, t)
+        let offset_dir = (dest - source).normalize();
+        let offset = Quat::from_rotation_z(PI * 0.5).mul_vec3(offset_dir) * thickness;
+
+        let mut hexes = vec![];
+        for offset in [offset, -offset] {
+            for i in 0..n {
+                let t = i as f32 / n as f32;
+                hexes.push((source + offset).lerp(dest + offset, t).hex_round());
+            }
+        }
+
+        return hexes;
+    }
+
+    pub fn has_los(source: IVec3, dest: IVec3, thickness: f32) -> bool {
+        let source = source.as_vec3();
+        let dest = dest.as_vec3();
+        // Vec3::lerp(self, rhs, t)
         todo!()
     }
 }

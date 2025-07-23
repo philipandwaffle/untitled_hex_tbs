@@ -6,7 +6,7 @@ use bevy::{
         component::Component,
         entity::Entity,
         query::With,
-        schedule::{IntoScheduleConfigs, common_conditions::resource_changed},
+        schedule::{Condition, IntoScheduleConfigs, common_conditions::resource_changed},
         system::{Commands, Query, Res},
     },
     text::TextFont,
@@ -17,14 +17,18 @@ use bevy::{
     utils::default,
 };
 
-use crate::world::{data::WorldData, unit::group::Groups};
+use crate::{
+    state_machine::turn_sm::TurnData,
+    world::{data::WorldData, unit::group::Groups},
+};
 
 pub struct DebugPlugin;
 impl Plugin for DebugPlugin {
     fn build(&self, app: &mut bevy::app::App) {
         app.add_systems(Startup, setup_debug).add_systems(
             Update,
-            update_debug_text.run_if(resource_changed::<WorldData>),
+            update_debug_text
+                .run_if(resource_changed::<WorldData>.or(resource_changed::<TurnData>)),
         );
     }
 }
@@ -70,6 +74,7 @@ fn setup_debug(mut commands: Commands) {
 
 fn update_debug_text(
     world_data: Res<WorldData>,
+    turn_data: Res<TurnData>,
     groups: Res<Groups>,
     debug_text: Query<Entity, With<DebugTextBox>>,
     mut writer: TextUiWriter,
@@ -87,7 +92,7 @@ fn update_debug_text(
 
         *writer.text(text_ent, 0) = format!(
             "hover_hex: {:?} \nmouse_pos: {:?} \nselected_unit: {:?} \nhr_ledger: {}",
-            world_data.prev_hover_hex, world_data.mouse_pos, world_data.selected_unit, ledger_str
+            world_data.prev_hover_hex, world_data.mouse_pos, turn_data.selected_unit, ledger_str
         );
     }
 }

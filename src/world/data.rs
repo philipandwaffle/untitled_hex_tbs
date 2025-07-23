@@ -29,10 +29,8 @@ impl Plugin for WorldDataPlugin {
 fn update_world_data(
     window: Query<&Window, With<PrimaryWindow>>,
     cam: Query<(&Camera, &GlobalTransform), With<PanningCam>>,
-    buttons: Res<ButtonInput<MouseButton>>,
     mut world_data: ResMut<WorldData>,
     hex_space: Res<HexSpace>,
-    groups: Res<Groups>,
     mut update_event: EventWriter<UpdateHighlightsEv>,
 ) {
     let mut new_hover_hex = None;
@@ -51,9 +49,6 @@ fn update_world_data(
                     let hex = hex_space.pixel_to_ihex(hover_pos);
                     if hex_space.map.has_hex(&hex) {
                         new_hover_hex = Some(hex);
-                        if buttons.just_released(MouseButton::Left) {
-                            world_data.selected_unit = groups.find_unit(hex);
-                        }
                     }
                 }
             }
@@ -76,7 +71,6 @@ pub struct WorldData {
     pub cur_hover_hex: Option<IVec3>,
     pub prev_hover_hex: Option<IVec3>,
     pub mouse_pos: Option<Vec2>,
-    pub selected_unit: Option<[usize; 2]>,
 }
 impl Default for WorldData {
     fn default() -> Self {
@@ -84,7 +78,6 @@ impl Default for WorldData {
             cur_hover_hex: None,
             prev_hover_hex: None,
             mouse_pos: None,
-            selected_unit: None,
         }
     }
 }

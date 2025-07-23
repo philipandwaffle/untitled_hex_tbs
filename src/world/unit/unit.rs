@@ -45,13 +45,13 @@ impl IndexMut<[usize; 2]> for UnitGroups {
 #[derive(Debug)]
 pub struct Unit {
     pub pos_hex: IVec3,
-    pub cur_health: usize,
-    pub max_health: usize,
-    pub cur_ap: usize,
-    pub max_ap: usize,
+    pub cur_health: u32,
+    pub max_health: u32,
+    pub cur_ap: u32,
+    pub max_ap: u32,
 }
 impl Unit {
-    pub fn new(pos: IVec3, max_health: usize, max_ap: usize) -> Self {
+    pub fn new(pos: IVec3, max_health: u32, max_ap: u32) -> Self {
         return Self {
             pos_hex: pos,
             cur_health: max_health,

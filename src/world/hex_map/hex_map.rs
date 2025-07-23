@@ -57,7 +57,7 @@ impl<T> HexMap<T> {
     }
 }
 impl HexMap<Hex> {
-    pub fn ring(centre: IVec3, r: usize) -> Vec<IVec3> {
+    pub fn ring(centre: IVec3, r: u32) -> Vec<IVec3> {
         let mut ring = vec![];
         let mut cur_hex = centre + (NEIGHBOURS[4] * r as i32);
         for i in 0..6 {
@@ -70,7 +70,7 @@ impl HexMap<Hex> {
         return ring;
     }
 
-    pub fn fill(centre: IVec3, r: usize) -> Vec<IVec3> {
+    pub fn fill(centre: IVec3, r: u32) -> Vec<IVec3> {
         let mut fill = vec![centre];
         for i in 0..r {
             fill.append(&mut Self::ring(centre, i));
@@ -81,10 +81,10 @@ impl HexMap<Hex> {
     pub fn flood_fill(
         &self,
         hex: IVec3,
-        r: usize,
+        r: u32,
         env_type_filter: &Vec<EnvType>,
         prop_filter: &Vec<Prop>,
-    ) -> HashMap<IVec3, usize> {
+    ) -> HashMap<IVec3, u32> {
         let mut res = HashMap::new();
         self.flood_fill_r(hex, r, &mut res, env_type_filter, prop_filter);
         return res;
@@ -93,8 +93,8 @@ impl HexMap<Hex> {
     fn flood_fill_r(
         &self,
         hex: IVec3,
-        cur_depth: usize,
-        visited: &mut HashMap<IVec3, usize>,
+        cur_depth: u32,
+        visited: &mut HashMap<IVec3, u32>,
         env_type_filter: &Vec<EnvType>,
         prop_filter: &Vec<Prop>,
     ) {
@@ -147,7 +147,7 @@ impl HexMap<Hex> {
     pub fn los_fill(
         &self,
         centre: IVec3,
-        r: usize,
+        r: u32,
         los_thickness: f32,
         env_type_filter: &Vec<EnvType>,
         prop_filter: &Vec<Prop>,

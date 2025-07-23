@@ -3,44 +3,7 @@ use std::{
     ops::{Index, IndexMut},
 };
 
-use bevy::{
-    ecs::{bundle::Bundle, component::Component, entity::Entity, system::Commands},
-    math::{IVec3, Vec2, vec2, vec3},
-    render::{mesh::Mesh2d, view::Visibility},
-    sprite::{ColorMaterial, Material2d, MeshMaterial2d},
-    transform::components::Transform,
-};
-
-use crate::{
-    assets::handles::{Handles, MatKey, MeshKey},
-    spawnable::Spawnable,
-    world::{
-        consts::{UNIT_SCALE, UNIT_Z},
-        hex_map::hex_space::HexSpace,
-    },
-};
-
-#[derive(Default)]
-pub struct UnitGroups {
-    groups: Vec<Vec<Unit>>,
-}
-impl UnitGroups {
-    pub fn new(groups: Vec<Vec<Unit>>) -> Self {
-        return Self { groups };
-    }
-}
-impl Index<[usize; 2]> for UnitGroups {
-    type Output = Unit;
-
-    fn index(&self, index: [usize; 2]) -> &Self::Output {
-        return &self.groups[index[0]][index[1]];
-    }
-}
-impl IndexMut<[usize; 2]> for UnitGroups {
-    fn index_mut(&mut self, index: [usize; 2]) -> &mut Self::Output {
-        return &mut self.groups[index[0]][index[1]];
-    }
-}
+use bevy::{ecs::resource::Resource, math::IVec3};
 
 #[derive(Debug)]
 pub struct Unit {

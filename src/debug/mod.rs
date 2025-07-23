@@ -17,7 +17,7 @@ use bevy::{
     utils::default,
 };
 
-use crate::world::{data::WorldData, unit::HRLedger};
+use crate::world::{data::WorldData, unit::group::Groups};
 
 pub struct DebugPlugin;
 impl Plugin for DebugPlugin {
@@ -70,16 +70,16 @@ fn setup_debug(mut commands: Commands) {
 
 fn update_debug_text(
     world_data: Res<WorldData>,
-    hr_ledger: Res<HRLedger>,
+    groups: Res<Groups>,
     debug_text: Query<Entity, With<DebugTextBox>>,
     mut writer: TextUiWriter,
 ) {
     if let Ok(text_ent) = debug_text.single() {
         let mut ledger_str = "".to_string();
-        for team_i in 0..hr_ledger.units.len() {
+        for team_i in 0..groups.units.len() {
             ledger_str += &format!("team: {team_i}");
-            for unit_i in 0..hr_ledger.units[team_i].len() {
-                ledger_str += &format!("\n\tunit_{unit_i}: {}", hr_ledger.units[team_i][unit_i]);
+            for unit_i in 0..groups.units[team_i].len() {
+                ledger_str += &format!("\n\tunit_{unit_i}: {}", groups.units[team_i][unit_i]);
             }
 
             ledger_str += "\n";

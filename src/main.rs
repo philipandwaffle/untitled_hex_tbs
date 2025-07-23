@@ -19,6 +19,7 @@ mod highlight;
 mod panning_cam;
 mod spawnable;
 mod state_machine;
+mod turn;
 mod world;
 // mod world::hex_map::;
 

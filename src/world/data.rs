@@ -16,7 +16,7 @@ use bevy::{
 use crate::{
     highlight::UpdateHighlightsEv,
     panning_cam::PanningCam,
-    world::{hex_map::hex_space::HexSpace, unit::HRLedger},
+    world::{hex_map::hex_space::HexSpace, unit::group::Groups},
 };
 
 pub struct WorldDataPlugin;
@@ -32,7 +32,7 @@ fn update_world_data(
     buttons: Res<ButtonInput<MouseButton>>,
     mut world_data: ResMut<WorldData>,
     hex_space: Res<HexSpace>,
-    hr_ledger: Res<HRLedger>,
+    groups: Res<Groups>,
     mut update_event: EventWriter<UpdateHighlightsEv>,
 ) {
     let mut new_hover_hex = None;
@@ -52,7 +52,7 @@ fn update_world_data(
                     if hex_space.map.has_hex(&hex) {
                         new_hover_hex = Some(hex);
                         if buttons.just_released(MouseButton::Left) {
-                            world_data.selected_unit = hr_ledger.find_unit(hex);
+                            world_data.selected_unit = groups.find_unit(hex);
                         }
                     }
                 }

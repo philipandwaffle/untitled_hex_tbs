@@ -18,13 +18,21 @@ use crate::world::{data::WorldData, unit::group::Groups};
 #[derive(Resource)]
 pub struct TurnData {
     pub selected_unit: Option<[usize; 2]>,
+    pub cur_action: ActionType,
 }
 impl Default for TurnData {
     fn default() -> Self {
         Self {
             selected_unit: None,
+            cur_action: ActionType::None,
         }
     }
+}
+
+enum ActionType {
+    None,
+    Move,
+    Attack,
 }
 
 pub struct TurnPlugin;
@@ -63,3 +71,4 @@ fn select_unit(
         }
     }
 }
+

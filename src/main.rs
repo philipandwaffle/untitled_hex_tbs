@@ -10,6 +10,7 @@ use crate::debug::DebugPlugin;
 use crate::highlight::{HighlightMat, HighlightPlugin};
 use crate::spawnable::Spawnable;
 use crate::state_machine::turn_sm::TurnPlugin;
+use crate::ui::turn_ui::TurnUIPlugin;
 use crate::world::hex_map::hex::{Hex, HexBundle};
 use crate::{assets::handles::HandlesPlugin, panning_cam::PanningCamPlugin, world::WorldPlugin};
 
@@ -21,8 +22,8 @@ mod panning_cam;
 mod spawnable;
 mod state_machine;
 mod turn;
+mod ui;
 mod world;
-// mod world::hex_map::;
 
 fn main() {
     App::new()
@@ -38,11 +39,12 @@ fn main() {
             }),
             // TestingPlugin,
             HighlightPlugin,
-            DebugPlugin,
+            // DebugPlugin,
             HandlesPlugin,
             PanningCamPlugin,
             WorldPlugin,
             TurnPlugin,
+            TurnUIPlugin,
         ))
         .run();
 }

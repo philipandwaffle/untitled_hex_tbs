@@ -11,7 +11,7 @@ impl Damage {
 }
 impl Effect for Damage {
     fn apply(&self, unit: &mut Unit) {
-        unit.cur_health -= self.damage;
+        unit.cur_hp -= self.damage;
     }
 
     fn scale(&self, scale: f32) -> Box<dyn Effect + Sync + Send> {

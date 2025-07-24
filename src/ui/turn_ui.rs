@@ -4,19 +4,21 @@ use bevy::{
     ecs::{
         children,
         component::Component,
-        query::With,
+        entity::Entity,
+        query::{With, Without},
         schedule::{IntoScheduleConfigs, common_conditions::resource_changed},
         system::{Commands, Query, Res},
     },
     prelude::SpawnRelated,
     render::view::Visibility,
-    ui::{BackgroundColor, FlexDirection, Node, Val},
+    ui::{BackgroundColor, FlexDirection, Node, Val, widget::TextUiWriter},
     utils::default,
 };
 
 use crate::{
     state_machine::turn_sm::TurnData,
     ui::{ContainerBundle, TextContainer},
+    world::unit::group::Groups,
 };
 
 pub struct TurnUIPlugin;
@@ -33,6 +35,12 @@ impl Plugin for TurnUIPlugin {
 
 #[derive(Component)]
 struct TurnUIRoot;
+
+#[derive(Component)]
+struct HPText;
+
+#[derive(Component)]
+struct APText;
 
 fn spawn_ui(mut commands: Commands) {
     let a = 0.2;
@@ -69,8 +77,14 @@ fn spawn_ui(mut commands: Commands) {
             (
                 unit_stats_container,
                 children![
-                    TextContainer::from_container(stat_container.clone()).with_text("HP: 10"),
-                    TextContainer::from_container(stat_container).with_text("AP: 10")
+                    (
+                        TextContainer::from_container(stat_container.clone()).with_text("HP: 10"),
+                        HPText
+                    ),
+                    (
+                        TextContainer::from_container(stat_container).with_text("AP: 10"),
+                        APText
+                    ),
                 ]
             ),
             action_queue_container,
@@ -79,7 +93,26 @@ fn spawn_ui(mut commands: Commands) {
     ));
 }
 
-fn update_text(turn_data: Res<TurnData>) {}
+fn update_text(
+    turn_data: Res<TurnData>,
+    groups: Res<Groups>,
+    hp_ents: Query<Entity, (With<HPText>, Without<APText>)>,
+    ap_ents: Query<Entity, (With<APText>, Without<HPText>)>,
+    mut writer: TextUiWriter,
+) {
+    if let Some(unit_index) = turn_data.selected_unit {
+        let unit = groups.get_unit(unit_index);
+        let hp_text = format!("HP: {}/{}", unit.cur_hp, unit.max_hp);
+        let ap_text = format!("HP: {}/{}", unit.cur_ap, unit.max_ap);
+
+        for ent in hp_ents {
+            *writer.text(ent, 0) = hp_text.clone();
+        }
+        for ent in ap_ents {
+            *writer.text(ent, 0) = ap_text.clone();
+        }
+    }
+}
 
 fn toggle_ui_vis(turn_data: Res<TurnData>, mut ui_root: Query<&mut Visibility, With<TurnUIRoot>>) {
     if let Ok(mut root_vis) = ui_root.single_mut() {

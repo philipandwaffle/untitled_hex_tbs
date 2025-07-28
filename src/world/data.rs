@@ -57,7 +57,6 @@ fn update_world_data(
                             let half_size = n.size * 0.5;
                             let min = pos - half_size;
                             let max = pos + half_size;
-                            // println!("min: {min:?}, max: {max:?}");
                             (min.x..max.x).contains(&physical_cursor_pos.x)
                                 && (min.y..max.y).contains(&physical_cursor_pos.y)
                         })

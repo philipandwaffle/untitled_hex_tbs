@@ -8,7 +8,10 @@ use bevy::{
     },
     input::{ButtonInput, mouse::MouseButton},
     math::{IVec3, Vec2},
-    render::{camera::Camera, view::Visibility},
+    render::{
+        camera::Camera,
+        view::{InheritedVisibility, Visibility},
+    },
     transform::components::GlobalTransform,
     ui::{ComputedNode, Node},
     window::{PrimaryWindow, Window},
@@ -31,7 +34,10 @@ impl Plugin for WorldDataPlugin {
 fn update_world_data(
     window: Query<&Window, With<PrimaryWindow>>,
     cam: Query<(&Camera, &GlobalTransform), With<PanningCam>>,
-    node_query: Query<(&ComputedNode, &GlobalTransform, &Visibility), With<BlockMouseClick>>,
+    node_query: Query<
+        (&ComputedNode, &GlobalTransform, &InheritedVisibility),
+        With<BlockMouseClick>,
+    >,
     mut world_data: ResMut<WorldData>,
     hex_space: Res<HexSpace>,
     mut update_event: EventWriter<UpdateHighlightsEv>,
@@ -51,7 +57,7 @@ fn update_world_data(
                     let physical_cursor_pos = cursor_pos * scale_factor;
                     if !node_query
                         .iter()
-                        .filter(|&(_, _, &v)| v != Visibility::Hidden)
+                        .filter(|(_, _, v)| v.get())
                         .any(|(&n, &t, _)| {
                             let pos = t.translation().truncate();
                             let half_size = n.size * 0.5;

@@ -41,10 +41,10 @@ fn main() {
                 })
                 .set(WindowPlugin {
                     primary_window: Some(Window {
-                        mode: WindowMode::BorderlessFullscreen(
-                            bevy::window::MonitorSelection::Current,
-                        ),
-                        // mode: WindowMode::Windowed,
+                        // mode: WindowMode::BorderlessFullscreen(
+                        //     bevy::window::MonitorSelection::Current,
+                        // ),
+                        mode: WindowMode::Windowed,
                         ..default()
                     }),
                     ..default()

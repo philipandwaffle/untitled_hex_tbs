@@ -8,14 +8,16 @@ use bevy::{
     },
     input::{ButtonInput, mouse::MouseButton},
     math::{IVec3, Vec2},
-    render::camera::Camera,
+    render::{camera::Camera, view::Visibility},
     transform::components::GlobalTransform,
+    ui::{ComputedNode, Node},
     window::{PrimaryWindow, Window},
 };
 
 use crate::{
     highlight::UpdateHighlightsEv,
     panning_cam::PanningCam,
+    ui::BlockMouseClick,
     world::{hex_map::hex_space::HexSpace, unit::group::Groups},
 };
 
@@ -29,6 +31,7 @@ impl Plugin for WorldDataPlugin {
 fn update_world_data(
     window: Query<&Window, With<PrimaryWindow>>,
     cam: Query<(&Camera, &GlobalTransform), With<PanningCam>>,
+    node_query: Query<(&ComputedNode, &GlobalTransform, &Visibility), With<BlockMouseClick>>,
     mut world_data: ResMut<WorldData>,
     hex_space: Res<HexSpace>,
     mut update_event: EventWriter<UpdateHighlightsEv>,
@@ -44,11 +47,27 @@ fn update_world_data(
                     .viewport_to_world(cam_trans, cursor_pos)
                     .map(|ray| ray.origin.truncate())
                 {
-                    new_mouse_pos = Some(hover_pos);
+                    let scale_factor = w.scale_factor();
+                    let physical_cursor_pos = cursor_pos * scale_factor;
+                    if !node_query
+                        .iter()
+                        .filter(|&(_, _, &v)| v != Visibility::Hidden)
+                        .any(|(&n, &t, _)| {
+                            let pos = t.translation().truncate();
+                            let half_size = n.size * 0.5;
+                            let min = pos - half_size;
+                            let max = pos + half_size;
+                            // println!("min: {min:?}, max: {max:?}");
+                            (min.x..max.x).contains(&physical_cursor_pos.x)
+                                && (min.y..max.y).contains(&physical_cursor_pos.y)
+                        })
+                    {
+                        new_mouse_pos = Some(hover_pos);
 
-                    let hex = hex_space.pixel_to_ihex(hover_pos);
-                    if hex_space.map.has_hex(&hex) {
-                        new_hover_hex = Some(hex);
+                        let hex = hex_space.pixel_to_ihex(hover_pos);
+                        if hex_space.map.has_hex(&hex) {
+                            new_hover_hex = Some(hex);
+                        }
                     }
                 }
             }

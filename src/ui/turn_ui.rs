@@ -11,13 +11,13 @@ use bevy::{
     },
     prelude::SpawnRelated,
     render::view::Visibility,
-    ui::{BackgroundColor, FlexDirection, Node, Val, widget::TextUiWriter},
+    ui::{BackgroundColor, FlexDirection, FocusPolicy, Node, Val, widget::TextUiWriter},
     utils::default,
 };
 
 use crate::{
     state_machine::turn_sm::TurnData,
-    ui::{ContainerBundle, TextContainer},
+    ui::{BlockMouseClick, ContainerBundle, TextContainer},
     world::unit::group::Groups,
 };
 
@@ -76,6 +76,7 @@ fn spawn_ui(mut commands: Commands) {
         children![
             (
                 unit_stats_container,
+                BlockMouseClick,
                 children![
                     (
                         TextContainer::from_container(stat_container.clone()).with_text("HP: 10"),
@@ -87,8 +88,8 @@ fn spawn_ui(mut commands: Commands) {
                     ),
                 ]
             ),
-            action_queue_container,
-            attack_container
+            (action_queue_container, BlockMouseClick),
+            (attack_container, BlockMouseClick)
         ],
     ));
 }

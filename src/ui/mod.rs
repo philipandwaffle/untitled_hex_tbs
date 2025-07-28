@@ -1,13 +1,16 @@
 use bevy::{
     color::Color,
-    ecs::bundle::Bundle,
+    ecs::{bundle::Bundle, component::Component},
     render::view::Visibility,
     text::{TextColor, TextLayout},
-    ui::{BackgroundColor, FlexDirection, Node, Val, widget::Text},
+    ui::{BackgroundColor, FlexDirection, FocusPolicy, Node, Val, widget::Text},
     utils::default,
 };
 
 pub mod turn_ui;
+
+#[derive(Component, Default, Clone)]
+pub struct BlockMouseClick;
 
 #[derive(Bundle, Default, Clone)]
 pub struct ContainerBundle {

@@ -3,6 +3,7 @@ use bevy::asset::Assets;
 use bevy::ecs::system::{Commands, Res, ResMut};
 use bevy::math::vec2;
 use bevy::prelude::PluginGroup;
+use bevy::window::{Window, WindowMode, WindowPlugin};
 use bevy::{DefaultPlugins, app::App, utils::default};
 
 use crate::assets::handles::Handles;
@@ -28,15 +29,26 @@ mod world;
 fn main() {
     App::new()
         .add_plugins((
-            DefaultPlugins.set(bevy::render::RenderPlugin {
-                render_creation: bevy::render::settings::RenderCreation::Automatic(
-                    bevy::render::settings::WgpuSettings {
-                        backends: Some(bevy::render::settings::Backends::VULKAN),
+            DefaultPlugins
+                .set(bevy::render::RenderPlugin {
+                    render_creation: bevy::render::settings::RenderCreation::Automatic(
+                        bevy::render::settings::WgpuSettings {
+                            backends: Some(bevy::render::settings::Backends::VULKAN),
+                            ..default()
+                        },
+                    ),
+                    ..default()
+                })
+                .set(WindowPlugin {
+                    primary_window: Some(Window {
+                        mode: WindowMode::BorderlessFullscreen(
+                            bevy::window::MonitorSelection::Current,
+                        ),
+                        // mode: WindowMode::Windowed,
                         ..default()
-                    },
-                ),
-                ..default()
-            }),
+                    }),
+                    ..default()
+                }),
             // TestingPlugin,
             HighlightPlugin,
             // DebugPlugin,

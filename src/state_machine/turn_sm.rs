@@ -40,7 +40,11 @@ impl Plugin for TurnPlugin {
     fn build(&self, app: &mut bevy::app::App) {
         app.insert_resource(TurnData::default())
             .init_state::<TurnState>()
-            .add_systems(Update, select_unit.run_if(in_state(TurnState::SelectUnit)));
+            .add_systems(Update, select_unit.run_if(in_state(TurnState::SelectUnit)))
+            .add_systems(
+                Update,
+                choose_action.run_if(in_state(TurnState::ChooseAction)),
+            );
     }
 }
 
@@ -72,3 +76,19 @@ fn select_unit(
     }
 }
 
+fn choose_action(
+    mut turn_data: ResMut<TurnData>,
+    mouse_input: Res<ButtonInput<MouseButton>>,
+    groups: Res<Groups>,
+    world_data: Res<WorldData>,
+    mut next_state: ResMut<NextState<TurnState>>,
+) {
+    if mouse_input.just_released(MouseButton::Left) {
+        if let Some(cur_hover_hex) = world_data.cur_hover_hex {
+            if groups.find_unit(cur_hover_hex).is_none() {
+                turn_data.selected_unit = None;
+                next_state.set(TurnState::SelectUnit);
+            }
+        }
+    }
+}

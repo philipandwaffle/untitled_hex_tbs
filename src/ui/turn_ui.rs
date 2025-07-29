@@ -2,6 +2,7 @@ use bevy::{
     app::{Plugin, Startup, Update},
     color::Color,
     ecs::{
+        bundle::Bundle,
         children,
         component::Component,
         entity::Entity,
@@ -11,7 +12,10 @@ use bevy::{
     },
     prelude::SpawnRelated,
     render::view::Visibility,
-    ui::{BackgroundColor, FlexDirection, FocusPolicy, Node, Val, widget::TextUiWriter},
+    ui::{
+        BackgroundColor, FlexDirection, FocusPolicy, Node, UiRect, Val,
+        widget::{Button, TextUiWriter},
+    },
     utils::default,
 };
 
@@ -42,6 +46,28 @@ struct HPText;
 #[derive(Component)]
 struct APText;
 
+#[derive(Bundle)]
+struct ActionButtonBundle {
+    button: Button,
+    container: ContainerBundle,
+}
+impl ActionButtonBundle {
+    pub fn new(action_index: u32) -> Self {
+        return Self {
+            button: Button,
+            container: ContainerBundle::default()
+                .with_width(33.3)
+                .with_height(100.0)
+                .with_color(Color::hsla(40.0, 0.65, 0.65, 1.0))
+                .with_border(UiRect::all(Val::Px(10.0)))
+                .with_padding(UiRect::all(Val::Px(10.0))),
+        };
+    }
+}
+
+#[derive(Component)]
+struct ActionButton(u32);
+
 fn spawn_ui(mut commands: Commands) {
     let a = 0.2;
     let root_container = ContainerBundle::default()
@@ -64,6 +90,7 @@ fn spawn_ui(mut commands: Commands) {
     let attack_container = ContainerBundle::default()
         .with_width(100.0)
         .with_height(20.0)
+        .with_flex_dir(FlexDirection::Row)
         .with_color(Color::hsla(270.0, 0.65, 0.65, a));
 
     let stat_container = ContainerBundle::default()
@@ -83,13 +110,39 @@ fn spawn_ui(mut commands: Commands) {
                         HPText
                     ),
                     (
-                        TextContainer::from_container(stat_container).with_text("AP: 10"),
+                        TextContainer::from_container(stat_container.clone()).with_text("AP: 10"),
                         APText
                     ),
                 ]
             ),
-            (action_queue_container, BlockMouseClick),
-            (attack_container, BlockMouseClick)
+            (action_queue_container, BlockMouseClick,),
+            (
+                attack_container,
+                BlockMouseClick,
+                children![
+                    (
+                        ActionButtonBundle::new(0),
+                        children![
+                            TextContainer::from_container(stat_container.clone())
+                                .with_text("Action 1")
+                        ]
+                    ),
+                    (
+                        ActionButtonBundle::new(1),
+                        children![
+                            TextContainer::from_container(stat_container.clone())
+                                .with_text("Action 2")
+                        ]
+                    ),
+                    (
+                        ActionButtonBundle::new(2),
+                        children![
+                            TextContainer::from_container(stat_container.clone())
+                                .with_text("Action 3")
+                        ]
+                    ),
+                ]
+            )
         ],
     ));
 }
@@ -97,8 +150,9 @@ fn spawn_ui(mut commands: Commands) {
 fn update_text(
     turn_data: Res<TurnData>,
     groups: Res<Groups>,
-    hp_ents: Query<Entity, (With<HPText>, Without<APText>)>,
-    ap_ents: Query<Entity, (With<APText>, Without<HPText>)>,
+    hp_ents: Query<Entity, With<HPText>>,
+    ap_ents: Query<Entity, With<APText>>,
+    action_ents: Query<Entity, With<APText>>,
     mut writer: TextUiWriter,
 ) {
     if let Some(unit_index) = turn_data.selected_unit {

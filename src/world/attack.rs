@@ -63,6 +63,18 @@ impl Attack for Grenade {
     fn perform(&self, unit: &mut Unit) {
         unit.cur_ap -= self.ap_cost
     }
+
+    fn get_ap_cost(&self) -> u32 {
+        return self.ap_cost;
+    }
+
+    fn get_description(&self) -> &str {
+        return "Throw a grenade with an AOE";
+    }
+
+    fn get_name(&self) -> &str {
+        return "Grenade";
+    }
 }
 
 pub trait Attack {
@@ -72,4 +84,8 @@ pub trait Attack {
 
     fn usable(&self, unit: &Unit) -> bool;
     fn perform(&self, unit: &mut Unit);
+
+    fn get_ap_cost(&self) -> u32;
+    fn get_description(&self) -> &str;
+    fn get_name(&self) -> &str;
 }

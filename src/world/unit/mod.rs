@@ -11,6 +11,7 @@ use crate::{
     assets::handles::Handles,
     spawnable::Spawnable,
     world::{
+        attack::Grenade,
         hex_map::hex_space::HexSpace,
         unit::{group::Groups, unit::Unit, unit_bundle::UnitBundle},
     },
@@ -24,11 +25,29 @@ mod unit_bundle;
 pub struct UnitPlugin;
 impl Plugin for UnitPlugin {
     fn build(&self, app: &mut bevy::app::App) {
-        let mut hr_ledger = Groups::new(vec![vec![
-            Unit::new(ivec3(-6, 0, 6), 10, 10),
-            Unit::new(ivec3(-6, 6, 0), 10, 10),
+        let groups = Groups::new(vec![vec![
+            Unit::new(
+                ivec3(-6, 0, 6),
+                10,
+                10,
+                [
+                    Box::new(Grenade::default()),
+                    Box::new(Grenade::default()),
+                    Box::new(Grenade::default()),
+                ],
+            ),
+            Unit::new(
+                ivec3(-6, 6, 0),
+                10,
+                10,
+                [
+                    Box::new(Grenade::default()),
+                    Box::new(Grenade::default()),
+                    Box::new(Grenade::default()),
+                ],
+            ),
         ]]);
-        app.insert_resource(hr_ledger)
+        app.insert_resource(groups)
             .add_systems(Startup, setup_units);
     }
 }

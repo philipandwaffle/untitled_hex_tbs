@@ -5,22 +5,31 @@ use std::{
 
 use bevy::{ecs::resource::Resource, math::IVec3};
 
-#[derive(Debug)]
+use crate::world::attack::Attack;
+
+// #[derive(Debug)]
 pub struct Unit {
     pub pos_hex: IVec3,
     pub cur_hp: u32,
     pub max_hp: u32,
     pub cur_ap: u32,
     pub max_ap: u32,
+    pub attacks: [Box<dyn Attack + Send + Sync>; 3],
 }
 impl Unit {
-    pub fn new(pos: IVec3, max_health: u32, max_ap: u32) -> Self {
+    pub fn new(
+        pos: IVec3,
+        max_hp: u32,
+        max_ap: u32,
+        attacks: [Box<dyn Attack + Send + Sync>; 3],
+    ) -> Self {
         return Self {
             pos_hex: pos,
-            cur_hp: max_health,
-            max_hp: max_health,
+            cur_hp: max_hp,
+            max_hp,
             cur_ap: max_ap,
             max_ap,
+            attacks,
         };
     }
 

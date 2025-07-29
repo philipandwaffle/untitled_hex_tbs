@@ -3,7 +3,7 @@ use bevy::{
     ecs::{bundle::Bundle, component::Component},
     render::view::Visibility,
     text::{TextColor, TextLayout},
-    ui::{BackgroundColor, FlexDirection, FocusPolicy, Node, Val, widget::Text},
+    ui::{BackgroundColor, FlexDirection, FocusPolicy, Node, UiRect, Val, widget::Text},
     utils::default,
 };
 
@@ -38,6 +38,20 @@ impl ContainerBundle {
 
     pub fn with_color(mut self, color: Color) -> Self {
         self.color = BackgroundColor(color);
+        return self;
+    }
+
+    pub fn with_border(mut self, border: UiRect) -> Self {
+        self.node.border = border;
+        return self;
+    }
+    pub fn with_margin(mut self, margin: UiRect) -> Self {
+        self.node.margin = margin;
+        return self;
+    }
+
+    pub fn with_padding(mut self, padding: UiRect) -> Self {
+        self.node.padding = padding;
         return self;
     }
 }

@@ -36,6 +36,16 @@ impl Unit {
     pub fn r#move(&mut self, target_hex: IVec3) {
         self.pos_hex = target_hex;
     }
+
+    pub fn get_attack_text(&self) -> [String; 3] {
+        return self
+            .attacks
+            .iter()
+            .map(|a| format!("{}\n{}", a.get_name(), a.get_description()))
+            .collect::<Vec<String>>()
+            .try_into()
+            .unwrap();
+    }
 }
 impl Display for Unit {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {

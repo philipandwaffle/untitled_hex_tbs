@@ -6,6 +6,7 @@ use bevy::{
         children,
         component::Component,
         entity::Entity,
+        hierarchy::Children,
         query::{With, Without},
         schedule::{IntoScheduleConfigs, common_conditions::resource_changed},
         system::{Commands, Query, Res},
@@ -14,7 +15,7 @@ use bevy::{
     render::view::Visibility,
     ui::{
         BackgroundColor, FlexDirection, FocusPolicy, Node, UiRect, Val,
-        widget::{Button, TextUiWriter},
+        widget::{Button, Text, TextUiWriter},
     },
     utils::default,
 };
@@ -48,12 +49,14 @@ struct APText;
 
 #[derive(Bundle)]
 struct ActionButtonBundle {
+    action_button: ActionButton,
     button: Button,
     container: ContainerBundle,
 }
 impl ActionButtonBundle {
     pub fn new(action_index: u32) -> Self {
         return Self {
+            action_button: ActionButton(action_index),
             button: Button,
             container: ContainerBundle::default()
                 .with_width(33.3)
@@ -152,7 +155,8 @@ fn update_text(
     groups: Res<Groups>,
     hp_ents: Query<Entity, With<HPText>>,
     ap_ents: Query<Entity, With<APText>>,
-    action_ents: Query<Entity, With<APText>>,
+    action_ents: Query<(&ActionButton, &Children)>,
+    text_ents: Query<Entity, With<Text>>,
     mut writer: TextUiWriter,
 ) {
     if let Some(unit_index) = turn_data.selected_unit {
@@ -165,6 +169,13 @@ fn update_text(
         }
         for ent in ap_ents {
             *writer.text(ent, 0) = ap_text.clone();
+        }
+
+        let attack_text = unit.get_attack_text();
+        for (action_button, children) in action_ents.iter() {
+            for text_ent in text_ents.iter_many(children) {
+                *writer.text(text_ent, 0) = attack_text[action_button.0 as usize].clone();
+            }
         }
     }
 }

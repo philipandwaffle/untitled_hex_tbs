@@ -85,9 +85,12 @@ fn choose_action(
 ) {
     if mouse_input.just_released(MouseButton::Left) {
         if let Some(cur_hover_hex) = world_data.cur_hover_hex {
-            if groups.find_unit(cur_hover_hex).is_none() {
+            let potential_unit = groups.find_unit(cur_hover_hex);
+            if potential_unit.is_none() {
                 turn_data.selected_unit = None;
                 next_state.set(TurnState::SelectUnit);
+            } else if turn_data.selected_unit != potential_unit {
+                turn_data.selected_unit = potential_unit;
             }
         }
     }

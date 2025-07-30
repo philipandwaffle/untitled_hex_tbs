@@ -92,7 +92,7 @@ fn update_debug_text(
 
         *writer.text(text_ent, 0) = format!(
             "hover_hex: {:?} \nmouse_pos: {:?} \nselected_unit: {:?} \nhr_ledger: {}",
-            world_data.prev_hover_hex, world_data.mouse_pos, turn_data.selected_unit, ledger_str
+            world_data.prev_hover_hex, world_data.mouse_pos, turn_data.unit, ledger_str
         );
     }
 }

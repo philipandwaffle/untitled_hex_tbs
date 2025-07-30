@@ -6,22 +6,23 @@ use bevy::{
         children,
         component::Component,
         entity::Entity,
+        event::EventWriter,
         hierarchy::Children,
-        query::{With, Without},
-        schedule::{IntoScheduleConfigs, common_conditions::resource_changed},
+        query::{Changed, With, Without},
+        schedule::{Condition, IntoScheduleConfigs, common_conditions::resource_changed},
         system::{Commands, Query, Res},
     },
     prelude::SpawnRelated,
-    render::view::Visibility,
+    render::view::{InheritedVisibility, Visibility},
     ui::{
-        BackgroundColor, FlexDirection, FocusPolicy, Node, UiRect, Val,
+        BackgroundColor, FlexDirection, FocusPolicy, Interaction, Node, UiRect, Val,
         widget::{Button, Text, TextUiWriter},
     },
     utils::default,
 };
 
 use crate::{
-    state_machine::turn_sm::TurnData,
+    state_machine::turn_sm::{SelectAttackEv, TurnData},
     ui::{BlockMouseClick, ContainerBundle, TextContainer},
     world::unit::group::Groups,
 };
@@ -29,12 +30,14 @@ use crate::{
 pub struct TurnUIPlugin;
 impl Plugin for TurnUIPlugin {
     fn build(&self, app: &mut bevy::app::App) {
-        app.add_systems(Startup, spawn_ui).add_systems(
-            Update,
-            (toggle_ui_vis, update_text)
-                .chain()
-                .run_if(resource_changed::<TurnData>),
-        );
+        app.add_systems(Startup, spawn_ui)
+            .add_systems(Update, toggle_ui_vis.run_if(resource_changed::<TurnData>))
+            .add_systems(
+                Update,
+                (update_text, select_attack)
+                    .chain()
+                    .run_if(is_ui_visible.and(resource_changed::<TurnData>)),
+            );
     }
 }
 
@@ -150,6 +153,14 @@ fn spawn_ui(mut commands: Commands) {
     ));
 }
 
+fn is_ui_visible(ui_root: Query<&InheritedVisibility, With<TurnUIRoot>>) -> bool {
+    if let Ok(ui_root) = ui_root.single() {
+        return ui_root.get();
+    } else {
+        return false;
+    }
+}
+
 fn update_text(
     turn_data: Res<TurnData>,
     groups: Res<Groups>,
@@ -159,7 +170,7 @@ fn update_text(
     text_ents: Query<Entity, With<Text>>,
     mut writer: TextUiWriter,
 ) {
-    if let Some(unit_index) = turn_data.selected_unit {
+    if let Some(unit_index) = turn_data.unit {
         let unit = groups.get_unit(unit_index);
         let hp_text = format!("HP: {}/{}", unit.cur_hp, unit.max_hp);
         let ap_text = format!("HP: {}/{}", unit.cur_ap, unit.max_ap);
@@ -182,10 +193,25 @@ fn update_text(
 
 fn toggle_ui_vis(turn_data: Res<TurnData>, mut ui_root: Query<&mut Visibility, With<TurnUIRoot>>) {
     if let Ok(mut root_vis) = ui_root.single_mut() {
-        *root_vis = if turn_data.selected_unit.is_some() {
+        *root_vis = if turn_data.unit.is_some() {
             Visibility::Visible
         } else {
             Visibility::Hidden
         };
+    }
+}
+
+fn select_attack(
+    interactions: Query<(&Interaction, &ActionButton), (Changed<Interaction>, With<Button>)>,
+    mut select_action_ev: EventWriter<SelectAttackEv>,
+) {
+    for (interaction, action_button) in interactions.iter() {
+        match interaction {
+            Interaction::Pressed => {
+                select_action_ev.write(SelectAttackEv(action_button.0));
+            }
+            Interaction::Hovered => {}
+            _ => {}
+        }
     }
 }

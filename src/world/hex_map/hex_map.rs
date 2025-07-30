@@ -9,7 +9,7 @@ use bevy::{
     platform::sync,
 };
 
-use crate::world::hex_map::hex::{CubeHex, EnvType, Hex, ICubeHex, Prop, Traversable};
+use crate::world::hex_map::hex::{CubeHex, EnvType, Hex, ICubeHex, PropType, Traversable};
 
 const NEIGHBOURS: [IVec3; 6] = [
     IVec3::new(1, -1, 0),
@@ -83,7 +83,7 @@ impl HexMap<Hex> {
         hex: IVec3,
         r: u32,
         env_type_filter: &Vec<EnvType>,
-        prop_filter: &Vec<Prop>,
+        prop_filter: &Vec<PropType>,
     ) -> HashMap<IVec3, u32> {
         let mut res = HashMap::new();
         self.flood_fill_r(hex, r, &mut res, env_type_filter, prop_filter);
@@ -96,7 +96,7 @@ impl HexMap<Hex> {
         cur_depth: u32,
         visited: &mut HashMap<IVec3, u32>,
         env_type_filter: &Vec<EnvType>,
-        prop_filter: &Vec<Prop>,
+        prop_filter: &Vec<PropType>,
     ) {
         if cur_depth == 0 {
             return;
@@ -150,7 +150,7 @@ impl HexMap<Hex> {
         r: u32,
         los_thickness: f32,
         env_type_filter: &Vec<EnvType>,
-        prop_filter: &Vec<Prop>,
+        prop_filter: &Vec<PropType>,
     ) -> Vec<IVec3> {
         let mut hexes = vec![];
 

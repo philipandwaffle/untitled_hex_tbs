@@ -5,7 +5,7 @@ use std::{
 
 use bevy::{ecs::resource::Resource, math::IVec3};
 
-use crate::world::attack::Attack;
+use crate::world::{attack::Attack, hex_map::hex::ICubeHex};
 
 // #[derive(Debug)]
 pub struct Unit {
@@ -15,6 +15,7 @@ pub struct Unit {
     pub cur_ap: u32,
     pub max_ap: u32,
     pub attacks: [Box<dyn Attack + Send + Sync>; 3],
+    pub speed: f32,
 }
 impl Unit {
     pub fn new(
@@ -22,6 +23,7 @@ impl Unit {
         max_hp: u32,
         max_ap: u32,
         attacks: [Box<dyn Attack + Send + Sync>; 3],
+        speed: f32,
     ) -> Self {
         return Self {
             pos_hex: pos,
@@ -30,10 +32,18 @@ impl Unit {
             cur_ap: max_ap,
             max_ap,
             attacks,
+            speed,
         };
     }
 
-    pub fn r#move(&mut self, target_hex: IVec3) {
+    pub fn get_move_range(&self) -> u32 {
+        return (self.cur_ap as f32 * self.speed) as u32;
+    }
+    pub fn can_move(&self, target_hex: IVec3) -> bool {
+        return target_hex.hex_distance(self.pos_hex) <= self.get_move_range();
+    }
+
+    pub fn perform_move(&mut self, target_hex: IVec3) {
         self.pos_hex = target_hex;
     }
 

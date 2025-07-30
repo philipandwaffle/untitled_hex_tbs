@@ -8,22 +8,28 @@ use bevy::{
     sprite::{Material2d, Material2dPlugin},
 };
 
-use crate::world::{
-    data::WorldData,
-    hex_map::{
-        hex::{EnvType, Hex, HexMarker},
-        hex_map::HexMap,
-        hex_space::{HexEnts, HexSpace},
+use crate::{
+    state_machine::turn_sm::{SelectUnitEv, TurnData},
+    world::{
+        data::WorldData,
+        hex_map::{
+            hex::{EnvType, Hex, HexMarker, PropType},
+            hex_map::HexMap,
+            hex_space::{HexEnts, HexSpace},
+        },
+        unit::group::Groups,
     },
 };
 
 pub const SHADER_ASSET_PATH: &str = "shaders/highlight.wgsl";
-pub const NUM_HIGHLIGHT_LAYERS: usize = 3;
+pub const NUM_HIGHLIGHT_LAYERS: usize = 4;
 
+#[derive(Clone, Copy)]
 enum Layer {
     Debug,
     Hover,
-    Attack,
+    Attacking,
+    Traversable,
 }
 
 impl<T> Index<Layer> for [T] {
@@ -32,7 +38,8 @@ impl<T> Index<Layer> for [T] {
         match index {
             Layer::Debug => &self[0],
             Layer::Hover => &self[1],
-            Layer::Attack => &self[2],
+            Layer::Attacking => &self[2],
+            Layer::Traversable => &self[3],
         }
     }
 }
@@ -41,24 +48,22 @@ impl<T> IndexMut<Layer> for [T] {
         match index {
             Layer::Debug => &mut self[0],
             Layer::Hover => &mut self[1],
-            Layer::Attack => &mut self[2],
+            Layer::Attacking => &mut self[2],
+            Layer::Traversable => &mut self[3],
         }
     }
 }
 
 #[derive(Event)]
-pub struct UpdateHighlightsEv;
-
-// #[derive(Event)]
-// pub struct UpdateHoverEv;
+pub struct UpdateHoverEv;
 
 pub struct HighlightPlugin;
 impl Plugin for HighlightPlugin {
     fn build(&self, app: &mut App) {
         app.add_plugins(Material2dPlugin::<HighlightMat>::default())
             .add_systems(Startup, setup_highlight_map)
-            .add_systems(Update, (update_highlight_map, update_materials))
-            .add_event::<UpdateHighlightsEv>();
+            .add_systems(Update, (update_hover, update_traversable, update_materials))
+            .add_event::<UpdateHoverEv>();
     }
 }
 
@@ -68,8 +73,9 @@ fn setup_highlight_map(mut commands: Commands, hex_space: Res<HexSpace>) {
             Hsla::hsl(0.0, 1.0, 1.0),
             Hsla::hsl(0.0, 1.0, 1.0),
             Hsla::hsl(0.0, 1.0, 1.0),
+            Hsla::hsl(135.0, 1.0, 1.0),
         ],
-        [1.0, 0.2, 0.2],
+        [1.0, 1.0, 0.2, 0.2],
     );
 
     for hex in hex_space.map.data.keys() {
@@ -80,42 +86,40 @@ fn setup_highlight_map(mut commands: Commands, hex_space: Res<HexSpace>) {
     commands.insert_resource(highlight_map);
 }
 
-fn update_highlight_map(
-    mut update_event: EventReader<UpdateHighlightsEv>,
+fn update_hover(
+    mut update_event: EventReader<UpdateHoverEv>,
     mut highlight_map: ResMut<HighlightMap>,
     world_data: Res<WorldData>,
-    hex_space: Res<HexSpace>,
 ) {
-    if update_event.is_empty() {
-        return;
-    }
-
-    update_event.clear();
-
-    if let Some(prev_hover_hex) = world_data.prev_hover_hex {
-        highlight_map.set_highlight(Layer::Hover, false, prev_hover_hex);
-
-        // for hex in HexMap::<Hex>::line(IVec3::ZERO, prev_hover_hex, 0.2) {
-        //     highlight_map.set_highlight(Layer::Debug, false, hex);
-        // }
-        for hex in hex_space
-            .map
-            .los_fill(prev_hover_hex, 3, 0.2, &vec![EnvType::Water], &vec![])
-        {
-            highlight_map.set_highlight(Layer::Debug, false, hex);
+    for _ in update_event.read() {
+        highlight_map.clear_highlight(Layer::Hover);
+        if let Some(cur_hover_hex) = world_data.cur_hover_hex {
+            highlight_map.set_highlight(Layer::Hover, true, cur_hover_hex);
         }
     }
-    if let Some(cur_hover_hex) = world_data.cur_hover_hex {
-        highlight_map.set_highlight(Layer::Hover, true, cur_hover_hex);
+}
 
-        // for hex in HexMap::<Hex>::line(IVec3::ZERO, cur_hover_hex, 0.2) {
-        //     highlight_map.set_highlight(Layer::Debug, true, hex);
-        // }
-        for hex in hex_space
-            .map
-            .los_fill(cur_hover_hex, 3, 0.2, &vec![EnvType::Water], &vec![])
-        {
-            highlight_map.set_highlight(Layer::Debug, true, hex);
+fn update_traversable(
+    mut select_unit_ev: EventReader<SelectUnitEv>,
+    mut highlight_map: ResMut<HighlightMap>,
+    groups: Res<Groups>,
+    hex_space: Res<HexSpace>,
+) {
+    for next_unit in select_unit_ev.read() {
+        println! {"next_unit: {:?}",next_unit.0}
+        highlight_map.clear_highlight(Layer::Traversable);
+
+        if let Some(unit_index) = next_unit.0 {
+            let u = groups.get_unit(unit_index);
+
+            for (hex, _) in hex_space.map.flood_fill(
+                u.pos_hex,
+                u.get_move_range(),
+                &vec![EnvType::Water],
+                &vec![PropType::Wall],
+            ) {
+                highlight_map.set_highlight(Layer::Traversable, true, hex);
+            }
         }
     }
 }
@@ -184,6 +188,14 @@ impl<const LAYERS: usize> HighlightMap<LAYERS> {
         if let Some(highlight) = self.get_mut(&pos) {
             highlight[layer] = value;
             self.needs_update.push(pos);
+        }
+    }
+    fn clear_highlight(&mut self, layer: Layer) {
+        for (hex, layers) in self.map.data.iter_mut() {
+            if layers[layer] {
+                layers[layer] = false;
+                self.needs_update.push(*hex);
+            }
         }
     }
 }

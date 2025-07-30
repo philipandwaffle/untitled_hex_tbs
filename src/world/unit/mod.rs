@@ -11,8 +11,9 @@ use crate::{
     assets::handles::Handles,
     spawnable::Spawnable,
     world::{
-        attack::Grenade,
-        hex_map::hex_space::HexSpace,
+        attack::{Grenade, line_of_sight::LOSAOE},
+        effect::Damage,
+        hex_map::{hex::PropType, hex_space::HexSpace},
         unit::{group::Groups, unit::Unit, unit_bundle::UnitBundle},
     },
 };
@@ -31,10 +32,21 @@ impl Plugin for UnitPlugin {
                 10,
                 10,
                 [
-                    Box::new(Grenade::default()),
+                    Box::new(LOSAOE::new(
+                        "Grenade",
+                        "Throw an explosive that is blocked by walls",
+                        [Box::new(Damage::new(3))],
+                        [Box::new(|x| x)],
+                        vec![],
+                        vec![PropType::Wall],
+                        2,
+                        5,
+                        2,
+                    )),
                     Box::new(Grenade::default()),
                     Box::new(Grenade::default()),
                 ],
+                0.2,
             ),
             Unit::new(
                 ivec3(-6, 6, 0),
@@ -45,6 +57,7 @@ impl Plugin for UnitPlugin {
                     Box::new(Grenade::default()),
                     Box::new(Grenade::default()),
                 ],
+                0.2,
             ),
         ]]);
         app.insert_resource(groups)

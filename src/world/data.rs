@@ -18,7 +18,7 @@ use bevy::{
 };
 
 use crate::{
-    highlight::UpdateHighlightsEv,
+    highlight::UpdateHoverEv,
     panning_cam::PanningCam,
     ui::BlockMouseClick,
     world::{hex_map::hex_space::HexSpace, unit::group::Groups},
@@ -40,7 +40,7 @@ fn update_world_data(
     >,
     mut world_data: ResMut<WorldData>,
     hex_space: Res<HexSpace>,
-    mut update_event: EventWriter<UpdateHighlightsEv>,
+    mut update_event: EventWriter<UpdateHoverEv>,
 ) {
     let mut new_hover_hex = None;
     let mut new_mouse_pos = None;
@@ -80,10 +80,9 @@ fn update_world_data(
     }
 
     if world_data.cur_hover_hex != new_hover_hex {
+        update_event.write(UpdateHoverEv);
         world_data.prev_hover_hex = world_data.cur_hover_hex;
         world_data.cur_hover_hex = new_hover_hex;
-
-        update_event.write(UpdateHighlightsEv);
     }
     if world_data.mouse_pos != new_mouse_pos {
         world_data.mouse_pos = new_mouse_pos;

@@ -38,8 +38,8 @@ impl Default for TurnData {
     }
 }
 
-pub struct TurnPlugin;
-impl Plugin for TurnPlugin {
+pub struct TurnSMPlugin;
+impl Plugin for TurnSMPlugin {
     fn build(&self, app: &mut bevy::app::App) {
         app.add_event::<SelectAttackEv>()
             .add_event::<SelectUnitEv>()
@@ -47,7 +47,7 @@ impl Plugin for TurnPlugin {
             .init_state::<TurnState>()
             .add_systems(Update, update_turn_data)
             .add_systems(Update, select_unit.run_if(in_state(TurnState::SelectUnit)))
-            .add_systems(Update, move_unit.run_if(in_state(TurnState::MoveUnit)));
+            .add_systems(Update, move_unit.run_if(in_state(TurnState::QueueMovement)));
     }
 }
 
@@ -55,8 +55,8 @@ impl Plugin for TurnPlugin {
 enum TurnState {
     #[default]
     SelectUnit,
-    MoveUnit,
-    AttackHex,
+    QueueMovement,
+    QueueAttacks,
     EndTurn,
 }
 
@@ -74,7 +74,7 @@ fn select_unit(
             turn_data.unit = next_unit;
             select_unit_ev.write(SelectUnitEv(next_unit));
             if next_unit.is_some() {
-                next_state.set(TurnState::MoveUnit);
+                next_state.set(TurnState::QueueMovement);
             }
         }
     }
@@ -92,15 +92,15 @@ fn move_unit(
     if !select_attack_ev.is_empty() {
         select_attack_ev.clear();
 
-        next_state.set(TurnState::AttackHex);
+        next_state.set(TurnState::QueueAttacks);
     } else if mouse_input.just_released(MouseButton::Left) {
         if let Some(cur_hover_hex) = world_data.cur_hover_hex {
             let potential_unit = groups.find_unit(cur_hover_hex);
             select_unit_ev.write(SelectUnitEv(potential_unit));
 
             if potential_unit.is_none() {
-                if let Some(unit_index) = turn_data.unit {
-                    let u = groups.get_unit_mut(unit_index);
+                if let Some(unit_id) = turn_data.unit {
+                    let u = groups.get_unit_mut(unit_id);
 
                     if u.can_move(cur_hover_hex) {
                         u.perform_move(cur_hover_hex);

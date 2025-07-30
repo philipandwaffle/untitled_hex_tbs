@@ -1,6 +1,7 @@
 use bevy::{
     app::{Plugin, Startup},
     ecs::{
+        event::Event,
         resource::Resource,
         system::{Commands, Res},
     },
@@ -22,6 +23,9 @@ pub mod events;
 pub mod group;
 pub mod unit;
 mod unit_bundle;
+
+#[derive(Event)]
+pub struct MoveUnitEv([usize; 2]);
 
 pub struct UnitPlugin;
 impl Plugin for UnitPlugin {
@@ -60,7 +64,8 @@ impl Plugin for UnitPlugin {
                 0.2,
             ),
         ]]);
-        app.insert_resource(groups)
+        app.add_event::<MoveUnitEv>()
+            .insert_resource(groups)
             .add_systems(Startup, setup_units);
     }
 }
@@ -84,6 +89,4 @@ pub fn setup_units(
     }
 }
 
-pub fn move_unit_ent(){
-    
-}
+// pub fn move_unit_ent(mut move_events: ) {}

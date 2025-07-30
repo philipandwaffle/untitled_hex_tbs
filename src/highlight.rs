@@ -121,8 +121,8 @@ fn update_traversable(
         println! {"next_unit: {:?}",next_unit.0}
         highlight_map.clear_highlight(Layer::Traversable);
 
-        if let Some(unit_index) = next_unit.0 {
-            let u = groups.get_unit(unit_index);
+        if let Some(unit_id) = next_unit.0 {
+            let u = groups.get_unit(unit_id);
 
             for (hex, _) in hex_space.map.flood_fill(
                 u.pos_hex,
@@ -146,10 +146,10 @@ fn update_attacking(
 ) {
     for _ in update_attacking_ev.read() {
         highlight_map.clear_highlight(Layer::Attacking);
-        if let Some(unit_index) = turn_data.unit {
+        if let Some(unit_id) = turn_data.unit {
             if let Some(attack_index) = turn_data.attack {
                 if let Some(hover_pos) = world_data.cur_hover_hex {
-                    let u = groups.get_unit(unit_index);
+                    let u = groups.get_unit(unit_id);
                     for hex in u.attacks[attack_index]
                         .get_effected_hexes(hover_pos, &hex_space)
                         .keys()

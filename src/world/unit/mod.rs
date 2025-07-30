@@ -64,6 +64,7 @@ impl Plugin for UnitPlugin {
             .add_systems(Startup, setup_units);
     }
 }
+
 pub fn setup_units(
     groups: Res<Groups>,
     hex_space: Res<HexSpace>,
@@ -83,28 +84,6 @@ pub fn setup_units(
     }
 }
 
-// #[derive(Resource)]
-// pub struct HRLedger {
-//     pub units: Vec<Vec<Unit>>,
-// }
-// impl HRLedger {
-//     pub fn new(units: Vec<Vec<Unit>>) -> Self {
-//         return Self { units };
-//     }
-
-//     pub fn find_unit(&self, hex: IVec3) -> Option<[usize; 2]> {
-//         let mut res = None;
-//         for team_i in 0..self.units.len() {
-//             for unit_i in 0..self.units[team_i].len() {
-//                 if self.units[team_i][unit_i].pos_hex == hex {
-//                     res = Some([team_i, unit_i]);
-//                 }
-//             }
-//         }
-//         return res;
-//     }
-
-//     pub fn get_unit(&self, id: [usize; 2]) -> &Unit {
-//         return &self.units[id[0]][id[1]];
-//     }
-// }
+pub fn move_unit_ent(){
+    
+}

@@ -45,6 +45,7 @@ impl Unit {
 
     pub fn perform_move(&mut self, target_hex: IVec3) {
         self.pos_hex = target_hex;
+        self.cur_ap -= (target_hex.hex_distance(self.pos_hex) as f32 / self.speed) as u32;
     }
 
     pub fn get_attack_text(&self) -> [String; 3] {

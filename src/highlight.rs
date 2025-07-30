@@ -57,13 +57,25 @@ impl<T> IndexMut<Layer> for [T] {
 #[derive(Event)]
 pub struct UpdateHoverEv;
 
+#[derive(Event)]
+pub struct UpdateAttackingEv;
+
 pub struct HighlightPlugin;
 impl Plugin for HighlightPlugin {
     fn build(&self, app: &mut App) {
         app.add_plugins(Material2dPlugin::<HighlightMat>::default())
+            .add_event::<UpdateHoverEv>()
+            .add_event::<UpdateAttackingEv>()
             .add_systems(Startup, setup_highlight_map)
-            .add_systems(Update, (update_hover, update_traversable, update_materials))
-            .add_event::<UpdateHoverEv>();
+            .add_systems(
+                Update,
+                (
+                    update_hover,
+                    update_attacking,
+                    update_traversable,
+                    update_materials,
+                ),
+            );
     }
 }
 
@@ -119,6 +131,33 @@ fn update_traversable(
                 &vec![PropType::Wall],
             ) {
                 highlight_map.set_highlight(Layer::Traversable, true, hex);
+            }
+        }
+    }
+}
+
+fn update_attacking(
+    mut update_attacking_ev: EventReader<UpdateAttackingEv>,
+    mut highlight_map: ResMut<HighlightMap>,
+    turn_data: Res<TurnData>,
+    world_data: Res<WorldData>,
+    groups: Res<Groups>,
+    hex_space: Res<HexSpace>,
+) {
+    for _ in update_attacking_ev.read() {
+        highlight_map.clear_highlight(Layer::Attacking);
+        if let Some(unit_index) = turn_data.unit {
+            if let Some(attack_index) = turn_data.attack {
+                if let Some(hover_pos) = world_data.cur_hover_hex {
+                    let u = groups.get_unit(unit_index);
+                    for hex in u.attacks[attack_index]
+                        .get_effected_hexes(hover_pos, &hex_space)
+                        .keys()
+                        .into_iter()
+                    {
+                        highlight_map.set_highlight(Layer::Traversable, true, *hex);
+                    }
+                }
             }
         }
     }

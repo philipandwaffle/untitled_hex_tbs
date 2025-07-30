@@ -28,6 +28,9 @@ impl Groups {
     pub fn get_unit(&self, id: [usize; 2]) -> &Unit {
         return &self.units[id[0]][id[1]];
     }
+    pub fn get_unit_mut(&mut self, id: [usize; 2]) -> &mut Unit {
+        return &mut self.units[id[0]][id[1]];
+    }
 }
 impl Index<[usize; 2]> for Groups {
     type Output = Unit;

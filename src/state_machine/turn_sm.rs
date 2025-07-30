@@ -20,28 +20,22 @@ use crate::world::{data::WorldData, unit::group::Groups};
 pub struct SelectUnitEv(pub Option<[usize; 2]>);
 
 #[derive(Event)]
-pub struct SelectAttackEv(pub u32);
+pub struct SelectAttackEv(pub usize);
 
 #[derive(Resource)]
 pub struct TurnData {
     pub unit: Option<[usize; 2]>,
-    pub cur_action: ActionType,
-    pub attack: Option<u32>,
+
+    pub attack: Option<usize>,
 }
 impl Default for TurnData {
     fn default() -> Self {
         Self {
             unit: None,
-            cur_action: ActionType::None,
+
             attack: None,
         }
     }
-}
-
-enum ActionType {
-    None,
-    Move,
-    Attack,
 }
 
 pub struct TurnPlugin;
@@ -53,10 +47,7 @@ impl Plugin for TurnPlugin {
             .init_state::<TurnState>()
             .add_systems(Update, update_turn_data)
             .add_systems(Update, select_unit.run_if(in_state(TurnState::SelectUnit)))
-            .add_systems(
-                Update,
-                choose_action.run_if(in_state(TurnState::ChooseAction)),
-            );
+            .add_systems(Update, move_unit.run_if(in_state(TurnState::MoveUnit)));
     }
 }
 
@@ -64,10 +55,8 @@ impl Plugin for TurnPlugin {
 enum TurnState {
     #[default]
     SelectUnit,
-    ChooseAction,
-    SelectDestHex,
-    SelectAttack,
-    SelectTargetHex,
+    MoveUnit,
+    AttackHex,
     EndTurn,
 }
 
@@ -85,41 +74,45 @@ fn select_unit(
             turn_data.unit = next_unit;
             select_unit_ev.write(SelectUnitEv(next_unit));
             if next_unit.is_some() {
-                next_state.set(TurnState::ChooseAction);
+                next_state.set(TurnState::MoveUnit);
             }
         }
     }
 }
 
-fn choose_action(
-    mut turn_data: ResMut<TurnData>,
+fn move_unit(
+    turn_data: Res<TurnData>,
     mouse_input: Res<ButtonInput<MouseButton>>,
-    groups: Res<Groups>,
+    mut groups: ResMut<Groups>,
     world_data: Res<WorldData>,
     mut next_state: ResMut<NextState<TurnState>>,
     mut select_attack_ev: EventReader<SelectAttackEv>,
     mut select_unit_ev: EventWriter<SelectUnitEv>,
 ) {
     if !select_attack_ev.is_empty() {
-        for ev in select_attack_ev.read() {
-            let next_attack = Some(ev.0);
-            if next_attack == turn_data.attack {
-                turn_data.attack = None;
-            } else {
-                turn_data.attack = next_attack;
-            }
-        }
+        select_attack_ev.clear();
+
+        next_state.set(TurnState::AttackHex);
     } else if mouse_input.just_released(MouseButton::Left) {
         if let Some(cur_hover_hex) = world_data.cur_hover_hex {
             let potential_unit = groups.find_unit(cur_hover_hex);
             select_unit_ev.write(SelectUnitEv(potential_unit));
 
             if potential_unit.is_none() {
+                if let Some(unit_index) = turn_data.unit {
+                    let u = groups.get_unit_mut(unit_index);
+
+                    if u.can_move(cur_hover_hex) {
+                        u.perform_move(cur_hover_hex);
+                    }
+                }
                 next_state.set(TurnState::SelectUnit);
             }
         }
     }
 }
+
+fn attack_hex() {}
 
 fn update_turn_data(
     mut turn_data: ResMut<TurnData>,

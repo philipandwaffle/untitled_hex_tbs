@@ -57,7 +57,7 @@ struct ActionButtonBundle {
     container: ContainerBundle,
 }
 impl ActionButtonBundle {
-    pub fn new(action_index: u32) -> Self {
+    pub fn new(action_index: usize) -> Self {
         return Self {
             action_button: ActionButton(action_index),
             button: Button,
@@ -72,7 +72,7 @@ impl ActionButtonBundle {
 }
 
 #[derive(Component)]
-struct ActionButton(u32);
+struct ActionButton(usize);
 
 fn spawn_ui(mut commands: Commands) {
     let a = 0.2;

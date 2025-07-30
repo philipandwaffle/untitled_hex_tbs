@@ -40,7 +40,7 @@ impl Plugin for UnitPlugin {
                         "Grenade",
                         "Throw an explosive that is blocked by walls",
                         [Box::new(Damage::new(3))],
-                        [Box::new(|x| x)],
+                        [|x| x],
                         vec![],
                         vec![PropType::Wall],
                         2,

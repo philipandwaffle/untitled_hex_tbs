@@ -1,30 +1,69 @@
 use bevy::{
     app::Plugin,
-    ecs::{event::Event, resource::Resource},
+    ecs::{
+        event::{Event, EventReader},
+        resource::Resource,
+        system::{Res, ResMut},
+    },
     math::IVec3,
     platform::collections::HashMap,
 };
 
-use crate::world::attack::Attack;
+use crate::{state_machine::turn_sm::TurnData, world::attack::Attack};
 
+#[derive(Event)]
 struct QueueMovementEv {
-    unit_id: [usize; 2],
+    unit_i: usize,
     queued_move: QueuedMove,
 }
 
+#[derive(Event)]
 struct QueueAttackEv {
-    unit_id: [usize; 2],
+    unit_i: usize,
     queued_attack: QueuedAttack,
 }
 
 pub struct TurnPlugin;
 impl Plugin for TurnPlugin {
     fn build(&self, app: &mut bevy::app::App) {
-        app.insert_resource(Turn::default());
+        app.add_event::<QueueMovementEv>()
+            .add_event::<QueueAttackEv>()
+            .insert_resource(Turns::new(1));
     }
 }
 
-#[derive(Resource, Default)]
+fn queue_movement(
+    mut movement_events: EventReader<QueueMovementEv>,
+    turn_data: Res<TurnData>,
+    mut turns: ResMut<Turns>,
+) {
+    for m in movement_events.read() {
+        turns.inner[turn_data.group_id].push_movement(&m.unit_i, m.queued_move.clone());
+    }
+}
+fn queue_attacks(
+    mut attack_events: EventReader<QueueAttackEv>,
+    turn_data: Res<TurnData>,
+    mut turns: ResMut<Turns>,
+) {
+    for a in attack_events.read() {
+        turns.inner[turn_data.group_id].push_attack(&a.unit_i, a.queued_attack.clone());
+    }
+}
+
+#[derive(Resource)]
+pub struct Turns {
+    inner: Vec<Turn>,
+}
+impl Turns {
+    pub fn new(num_groups: usize) -> Self {
+        return Self {
+            inner: vec![Turn::default(); num_groups],
+        };
+    }
+}
+
+#[derive(Resource, Default, Clone)]
 pub struct Turn {
     moves: HashMap<usize, Vec<QueuedMove>>,
     attacks: HashMap<usize, Vec<QueuedAttack>>,
@@ -56,7 +95,7 @@ impl Turn {
         }
     }
 
-    pub fn push_assault(&mut self, unit_id: &usize, assault: QueuedAttack) -> Result<(), ()> {
+    pub fn push_attack(&mut self, unit_id: &usize, assault: QueuedAttack) -> Result<(), ()> {
         if let Some(unit_assault) = self.attacks.get_mut(unit_id) {
             unit_assault.push(assault);
             return Ok(());
@@ -78,7 +117,7 @@ impl Turn {
     }
 }
 
-#[derive(Event)]
+#[derive(Clone)]
 struct QueuedMove {
     source: IVec3,
     dest: IVec3,
@@ -89,7 +128,6 @@ impl QueuedMove {
     }
 }
 
-#[derive(Event)]
 struct QueuedAttack {
     target: IVec3,
     attack: Box<dyn Attack + Send + Sync>,
@@ -97,5 +135,13 @@ struct QueuedAttack {
 impl QueuedAttack {
     pub fn new(target: IVec3, attack: Box<dyn Attack + Send + Sync>) -> Self {
         return Self { target, attack };
+    }
+}
+impl Clone for QueuedAttack {
+    fn clone(&self) -> Self {
+        return Self {
+            target: self.target,
+            attack: self.attack.clone_attack(),
+        };
     }
 }

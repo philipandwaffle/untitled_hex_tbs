@@ -12,6 +12,7 @@ use crate::world::{
     unit::unit::Unit,
 };
 
+#[derive(Clone)]
 pub struct Grenade {
     damage: Damage,
     ap_cost: u32,
@@ -74,6 +75,10 @@ impl Attack for Grenade {
     fn get_name(&self) -> &str {
         return "Grenade";
     }
+
+    fn clone_attack(&self) -> Box<dyn Attack + Sync + Send> {
+        return Box::new(self.clone());
+    }
 }
 
 pub struct Melee {}
@@ -89,4 +94,6 @@ pub trait Attack {
     fn get_ap_cost(&self) -> u32;
     fn get_description(&self) -> &str;
     fn get_name(&self) -> &str;
+
+    fn clone_attack(&self) -> Box<dyn Attack + Sync + Send>;
 }

@@ -16,7 +16,7 @@ pub struct LOSAOE<const NUM_EFFECTS: usize> {
     name: String,
     desc: String,
     effects: [Box<dyn Effect + Send + Sync>; NUM_EFFECTS],
-    scaling_fns: [Box<dyn Fn(f32) -> f32 + Send + Sync>; NUM_EFFECTS],
+    scaling_fns: [fn(f32) -> f32; NUM_EFFECTS],
     env_filter: Vec<EnvType>,
     prop_filter: Vec<PropType>,
     ap_cost: u32,
@@ -28,7 +28,7 @@ impl<const NUM_EFFECTS: usize> LOSAOE<NUM_EFFECTS> {
         name: &str,
         desc: &str,
         effects: [Box<dyn Effect + Send + Sync>; NUM_EFFECTS],
-        scaling_fns: [Box<dyn Fn(f32) -> f32 + Send + Sync>; NUM_EFFECTS],
+        scaling_fns: [fn(f32) -> f32; NUM_EFFECTS],
         env_filter: Vec<EnvType>,
         prop_filter: Vec<PropType>,
         ap_cost: u32,
@@ -107,5 +107,25 @@ impl<const NUM_EFFECTS: usize> Attack for LOSAOE<NUM_EFFECTS> {
 
     fn get_name(&self) -> &str {
         return &self.name;
+    }
+
+    fn clone_attack(&self) -> Box<dyn Attack + Sync + Send> {
+        return Box::new(Self {
+            name: self.name.clone(),
+            desc: self.desc.clone(),
+            effects: self
+                .effects
+                .iter()
+                .map(|e| e.clone_effect())
+                .collect::<Vec<Box<dyn Effect + Sync + Send>>>()
+                .try_into()
+                .unwrap(),
+            scaling_fns: self.scaling_fns.clone(),
+            env_filter: self.env_filter.clone(),
+            prop_filter: self.prop_filter.clone(),
+            ap_cost: self.ap_cost.clone(),
+            range: self.range.clone(),
+            radius: self.radius.clone(),
+        });
     }
 }

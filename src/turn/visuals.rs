@@ -63,7 +63,6 @@ fn queue_movement(
     mut unit_lines: ResMut<UnitLines>,
 ) {
     for m in movement_events.read() {
-        println!("queue movement");
         let line_ent = commands
             .spawn(LineBundle::new(
                 &handles,

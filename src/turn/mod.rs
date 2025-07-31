@@ -39,18 +39,16 @@ fn queue_movement(
 ) {
     for m in movement_events.read() {
         let unit_id = [turn_data.group_id, m.unit_i];
-        println!("unit_id: {unit_id:?}");
+
         let mut valid_movement = false;
         if let Some(last_movement) = turns.moves.get(&unit_id) {
             if let Some(last_move) = last_movement.last() {
                 if last_move.to == m.queued_move.from {
-                    println!("aa");
                     valid_movement = true;
                 }
             }
         } else {
             if groups.get_unit(unit_id).pos_hex == m.queued_move.from {
-                println!("aa");
                 valid_movement = true;
             }
         }

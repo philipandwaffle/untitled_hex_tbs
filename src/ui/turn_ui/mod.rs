@@ -1,29 +1,37 @@
+pub mod action_button;
+pub mod queued_turn;
+pub mod stats;
+
 use bevy::{
     app::{Plugin, Startup, Update},
     color::Color,
     ecs::{
-        bundle::Bundle,
         children,
         component::Component,
         entity::Entity,
         event::EventWriter,
         hierarchy::Children,
-        query::{Changed, With, Without},
+        query::{Changed, With},
         schedule::{Condition, IntoScheduleConfigs, common_conditions::resource_changed},
         system::{Commands, Query, Res},
     },
     prelude::SpawnRelated,
     render::view::{InheritedVisibility, Visibility},
     ui::{
-        BackgroundColor, FlexDirection, FocusPolicy, Interaction, Node, UiRect, Val,
+        FlexDirection, Interaction,
         widget::{Button, Text, TextUiWriter},
     },
-    utils::default,
 };
 
 use crate::{
     state_machine::turn_sm::{SelectAttackEv, TurnData},
-    ui::{BlockMouseClick, ContainerBundle, TextContainer},
+    ui::{
+        BlockMouseClick, ContainerBundle, TextContainer,
+        turn_ui::{
+            action_button::{ActionButton, ActionButtonBundle},
+            stats::{APText, HPText},
+        },
+    },
     world::unit::group::Groups,
 };
 
@@ -43,36 +51,6 @@ impl Plugin for TurnUIPlugin {
 
 #[derive(Component)]
 struct TurnUIRoot;
-
-#[derive(Component)]
-struct HPText;
-
-#[derive(Component)]
-struct APText;
-
-#[derive(Bundle)]
-struct ActionButtonBundle {
-    action_button: ActionButton,
-    button: Button,
-    container: ContainerBundle,
-}
-impl ActionButtonBundle {
-    pub fn new(action_index: usize) -> Self {
-        return Self {
-            action_button: ActionButton(action_index),
-            button: Button,
-            container: ContainerBundle::default()
-                .with_width(33.3)
-                .with_height(100.0)
-                .with_color(Color::hsla(40.0, 0.65, 0.65, 1.0))
-                .with_border(UiRect::all(Val::Px(10.0)))
-                .with_padding(UiRect::all(Val::Px(10.0))),
-        };
-    }
-}
-
-#[derive(Component)]
-struct ActionButton(usize);
 
 fn spawn_ui(mut commands: Commands) {
     let a = 0.2;

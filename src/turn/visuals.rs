@@ -17,7 +17,7 @@ use bevy::{
 
 use crate::{
     assets::handles::{Handles, MatKey, MeshKey},
-    consts::VISUAL_Z,
+    consts::{ATTACK_LINE_THICKNESS, MOVE_LINE_THICKNESS, VISUAL_Z},
     state_machine::turn_sm::TurnData,
     turn::events::{QueueAttackEv, QueueMovementEv},
     world::{hex_map::hex_space::HexSpace, unit::group::Groups},
@@ -62,6 +62,7 @@ fn queue_movement(
                 &handles,
                 &hex_space,
                 MatKey::SkyBlue,
+                MOVE_LINE_THICKNESS,
                 m.queued_move.from,
                 m.queued_move.to,
             ))
@@ -88,6 +89,7 @@ fn queue_attacks(
                 &handles,
                 &hex_space,
                 MatKey::Red,
+                ATTACK_LINE_THICKNESS,
                 groups.get_unit(unit_id).pos_hex,
                 a.queued_attack.target,
             ))
@@ -133,6 +135,7 @@ impl LineBundle {
         handles: &Handles,
         hex_space: &HexSpace,
         mat_key: MatKey,
+        thickness: f32,
         from: IVec3,
         to: IVec3,
     ) -> Self {
@@ -144,7 +147,7 @@ impl LineBundle {
         return Self {
             trans: Transform::from_translation(from.midpoint(to).extend(VISUAL_Z))
                 .with_rotation(Quat::from_rotation_z(z_rot))
-                .with_scale(vec3(dist, 0.2, 1.0)),
+                .with_scale(vec3(dist, thickness, 1.0)),
             vis: Visibility::Inherited,
             mesh: Mesh2d(handles.get_mesh(MeshKey::Rectangle)),
             mat: MeshMaterial2d(handles.get_mat(mat_key)),

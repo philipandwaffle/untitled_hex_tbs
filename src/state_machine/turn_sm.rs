@@ -14,7 +14,10 @@ use bevy::{
     },
 };
 
-use crate::world::{data::WorldData, unit::group::Groups};
+use crate::{
+    turn::events::QueueMovementEv,
+    world::{data::WorldData, unit::group::Groups},
+};
 
 #[derive(Event)]
 pub struct SelectUnitEv(pub Option<[usize; 2]>);
@@ -88,6 +91,7 @@ fn move_unit(
     mut next_state: ResMut<NextState<TurnState>>,
     mut select_attack_ev: EventReader<SelectAttackEv>,
     mut select_unit_ev: EventWriter<SelectUnitEv>,
+    mut queue_movement_ev: EventWriter<QueueMovementEv>,
 ) {
     if !select_attack_ev.is_empty() {
         select_attack_ev.clear();
@@ -103,7 +107,11 @@ fn move_unit(
                     let u = groups.get_unit_mut(unit_id);
 
                     if u.can_move(cur_hover_hex) {
-                        u.perform_move(cur_hover_hex);
+                        queue_movement_ev.write(QueueMovementEv::new(
+                            unit_id[0],
+                            u.pos_hex,
+                            cur_hover_hex,
+                        ));
                     }
                 }
                 next_state.set(TurnState::SelectUnit);

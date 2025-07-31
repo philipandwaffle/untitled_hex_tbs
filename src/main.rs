@@ -11,6 +11,7 @@ use crate::debug::DebugPlugin;
 use crate::highlight::{HighlightMat, HighlightPlugin};
 use crate::spawnable::Spawnable;
 use crate::state_machine::turn_sm::TurnSMPlugin;
+use crate::turn::TurnPlugin;
 use crate::ui::turn_ui::TurnUIPlugin;
 use crate::world::hex_map::hex::{Hex, HexBundle};
 use crate::{assets::handles::HandlesPlugin, panning_cam::PanningCamPlugin, world::WorldPlugin};
@@ -55,6 +56,7 @@ fn main() {
             HandlesPlugin,
             PanningCamPlugin,
             WorldPlugin,
+            TurnPlugin,
             TurnSMPlugin,
             TurnUIPlugin,
         ))

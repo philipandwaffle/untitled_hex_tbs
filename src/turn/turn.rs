@@ -1,5 +1,5 @@
 use bevy::{
-    app::Plugin,
+    app::{Plugin, Update},
     ecs::{
         event::{Event, EventReader},
         resource::Resource,
@@ -11,49 +11,9 @@ use bevy::{
 
 use crate::{state_machine::turn_sm::TurnData, world::attack::Attack};
 
-#[derive(Event)]
-struct QueueMovementEv {
-    unit_i: usize,
-    queued_move: QueuedMove,
-}
-
-#[derive(Event)]
-struct QueueAttackEv {
-    unit_i: usize,
-    queued_attack: QueuedAttack,
-}
-
-pub struct TurnPlugin;
-impl Plugin for TurnPlugin {
-    fn build(&self, app: &mut bevy::app::App) {
-        app.add_event::<QueueMovementEv>()
-            .add_event::<QueueAttackEv>()
-            .insert_resource(Turns::new(1));
-    }
-}
-
-fn queue_movement(
-    mut movement_events: EventReader<QueueMovementEv>,
-    turn_data: Res<TurnData>,
-    mut turns: ResMut<Turns>,
-) {
-    for m in movement_events.read() {
-        turns.inner[turn_data.group_id].push_movement(&m.unit_i, m.queued_move.clone());
-    }
-}
-fn queue_attacks(
-    mut attack_events: EventReader<QueueAttackEv>,
-    turn_data: Res<TurnData>,
-    mut turns: ResMut<Turns>,
-) {
-    for a in attack_events.read() {
-        turns.inner[turn_data.group_id].push_attack(&a.unit_i, a.queued_attack.clone());
-    }
-}
-
 #[derive(Resource)]
 pub struct Turns {
-    inner: Vec<Turn>,
+    pub inner: Vec<Turn>,
 }
 impl Turns {
     pub fn new(num_groups: usize) -> Self {
@@ -65,8 +25,8 @@ impl Turns {
 
 #[derive(Resource, Default, Clone)]
 pub struct Turn {
-    moves: HashMap<usize, Vec<QueuedMove>>,
-    attacks: HashMap<usize, Vec<QueuedAttack>>,
+    pub moves: HashMap<usize, Vec<QueuedMove>>,
+    pub attacks: HashMap<usize, Vec<QueuedAttack>>,
 }
 impl Turn {
     pub fn push_movement(&mut self, unit_id: &usize, movement: QueuedMove) -> Result<(), ()> {
@@ -118,7 +78,7 @@ impl Turn {
 }
 
 #[derive(Clone)]
-struct QueuedMove {
+pub struct QueuedMove {
     source: IVec3,
     dest: IVec3,
 }
@@ -128,7 +88,7 @@ impl QueuedMove {
     }
 }
 
-struct QueuedAttack {
+pub struct QueuedAttack {
     target: IVec3,
     attack: Box<dyn Attack + Send + Sync>,
 }

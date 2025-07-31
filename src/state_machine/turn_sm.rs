@@ -108,7 +108,7 @@ fn move_unit(
 
                     if u.can_move(cur_hover_hex) {
                         queue_movement_ev.write(QueueMovementEv::new(
-                            unit_id[0],
+                            unit_id[1],
                             u.pos_hex,
                             cur_hover_hex,
                         ));

@@ -6,6 +6,7 @@ use bevy::{
         entity::Entity,
         event::EventReader,
         resource::Resource,
+        schedule::{IntoScheduleConfigs, common_conditions::resource_changed},
         system::{Commands, Res, ResMut},
     },
     math::{IVec3, Quat, vec3},
@@ -19,7 +20,10 @@ use crate::{
     assets::handles::{Handles, MatKey, MeshKey},
     consts::{ATTACK_LINE_THICKNESS, MOVE_LINE_THICKNESS, VISUAL_Z},
     state_machine::turn_sm::TurnData,
-    turn::events::{QueueAttackEv, QueueMovementEv},
+    turn::{
+        events::{QueueAttackEv, QueueMovementEv},
+        turn::Turns,
+    },
     world::{hex_map::hex_space::HexSpace, unit::group::Groups},
 };
 
@@ -28,7 +32,10 @@ impl Plugin for VisualsPlugin {
     fn build(&self, app: &mut bevy::app::App) {
         app.insert_resource(UnitLines::default())
             .add_systems(Startup, setup_lines)
-            .add_systems(Update, (queue_movement, queue_attacks));
+            .add_systems(
+                Update,
+                (queue_movement, queue_attacks).run_if(resource_changed::<Turns>),
+            );
     }
 }
 

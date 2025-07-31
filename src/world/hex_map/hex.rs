@@ -12,12 +12,10 @@ use bevy::{
 
 use crate::{
     assets::handles::{Handles, MatKey, MeshKey},
+    consts::{HEX_SCALE, HEX_Z},
     highlight::{HighlightMat, HighlightMatHandle},
     spawnable::Spawnable,
-    world::{
-        consts::{HEX_SCALE, HEX_Z},
-        effect::Effect,
-    },
+    world::effect::Effect,
 };
 
 #[derive(Component)]

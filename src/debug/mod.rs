@@ -81,10 +81,10 @@ fn update_debug_text(
 ) {
     if let Ok(text_ent) = debug_text.single() {
         let mut ledger_str = "".to_string();
-        for team_i in 0..groups.units.len() {
+        for team_i in 0..groups.inner.len() {
             ledger_str += &format!("team: {team_i}");
-            for unit_i in 0..groups.units[team_i].len() {
-                ledger_str += &format!("\n\tunit_{unit_i}: {}", groups.units[team_i][unit_i]);
+            for unit_i in 0..groups.inner[team_i].len() {
+                ledger_str += &format!("\n\tunit_{unit_i}: {}", groups.inner[team_i][unit_i]);
             }
 
             ledger_str += "\n";

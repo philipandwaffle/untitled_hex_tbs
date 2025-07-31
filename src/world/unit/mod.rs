@@ -76,10 +76,10 @@ pub fn setup_units(
     handles: Res<Handles>,
     mut commands: Commands,
 ) {
-    for team_i in 0..groups.units.len() {
-        for unit_i in 0..groups.units[team_i].len() {
+    for team_i in 0..groups.inner.len() {
+        for unit_i in 0..groups.inner[team_i].len() {
             UnitBundle::new(
-                &groups.units[team_i][unit_i],
+                &groups.inner[team_i][unit_i],
                 [team_i, unit_i],
                 &hex_space,
                 &handles,

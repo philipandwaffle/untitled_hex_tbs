@@ -11,6 +11,7 @@ use crate::{
     turn::{
         events::{QueueAttackEv, QueueMovementEv},
         turn::Turns,
+        visuals::VisualsPlugin,
     },
 };
 
@@ -24,7 +25,8 @@ impl Plugin for TurnPlugin {
         app.add_event::<QueueMovementEv>()
             .add_event::<QueueAttackEv>()
             .insert_resource(Turns::new(1))
-            .add_systems(Update, (queue_movement, queue_attacks));
+            .add_systems(Update, (queue_movement, queue_attacks))
+            .add_plugins(VisualsPlugin);
     }
 }
 

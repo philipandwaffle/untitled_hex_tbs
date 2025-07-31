@@ -18,6 +18,7 @@ use crate::{assets::handles::HandlesPlugin, panning_cam::PanningCamPlugin, world
 
 mod assets;
 mod config;
+mod consts;
 mod debug;
 mod highlight;
 mod panning_cam;

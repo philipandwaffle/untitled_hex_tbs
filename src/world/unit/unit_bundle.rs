@@ -8,12 +8,9 @@ use bevy::{
 
 use crate::{
     assets::handles::{Handles, MatKey, MeshKey},
+    consts::{UNIT_SCALE, UNIT_Z},
     spawnable::Spawnable,
-    world::{
-        consts::{UNIT_SCALE, UNIT_Z},
-        hex_map::hex_space::HexSpace,
-        unit::unit::Unit,
-    },
+    world::{hex_map::hex_space::HexSpace, unit::unit::Unit},
 };
 
 #[derive(Component)]

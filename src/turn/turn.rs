@@ -1,15 +1,6 @@
-use bevy::{
-    app::{Plugin, Update},
-    ecs::{
-        event::{Event, EventReader},
-        resource::Resource,
-        system::{Res, ResMut},
-    },
-    math::IVec3,
-    platform::collections::HashMap,
-};
+use bevy::{ecs::resource::Resource, math::IVec3, platform::collections::HashMap};
 
-use crate::{state_machine::turn_sm::TurnData, world::attack::Attack};
+use crate::world::attack::Attack;
 
 #[derive(Resource)]
 pub struct Turns {
@@ -32,7 +23,7 @@ impl Turn {
     pub fn push_movement(&mut self, unit_id: &usize, movement: QueuedMove) -> Result<(), ()> {
         if let Some(unit_movements) = self.moves.get_mut(unit_id) {
             if let Some(last_movement) = unit_movements.last() {
-                if last_movement.dest == movement.source {
+                if last_movement.to == movement.from {
                     unit_movements.push(movement);
                     return Ok(());
                 }
@@ -79,18 +70,21 @@ impl Turn {
 
 #[derive(Clone)]
 pub struct QueuedMove {
-    source: IVec3,
-    dest: IVec3,
+    pub from: IVec3,
+    pub to: IVec3,
 }
 impl QueuedMove {
     pub fn new(source: IVec3, dest: IVec3) -> Self {
-        return Self { source, dest };
+        return Self {
+            from: source,
+            to: dest,
+        };
     }
 }
 
 pub struct QueuedAttack {
-    target: IVec3,
-    attack: Box<dyn Attack + Send + Sync>,
+    pub target: IVec3,
+    pub attack: Box<dyn Attack + Send + Sync>,
 }
 impl QueuedAttack {
     pub fn new(target: IVec3, attack: Box<dyn Attack + Send + Sync>) -> Self {

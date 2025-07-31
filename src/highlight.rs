@@ -118,7 +118,6 @@ fn update_traversable(
     hex_space: Res<HexSpace>,
 ) {
     for next_unit in select_unit_ev.read() {
-        println! {"next_unit: {:?}",next_unit.0}
         highlight_map.clear_highlight(Layer::Traversable);
 
         if let Some(unit_id) = next_unit.0 {

@@ -83,6 +83,11 @@ impl ContainerBundle {
         self.node.height = Val::Percent(height);
         return self;
     }
+    pub fn with_height_px(mut self, height: f32) -> Self {
+        self.node.height = Val::Percent(height);
+        return self;
+    }
+
     pub fn with_left(mut self, left: f32) -> Self {
         self.node.left = Val::Percent(left);
         return self;

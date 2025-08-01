@@ -22,7 +22,7 @@ use crate::{
     ui::{
         BlockMouseClick, ContainerBundle,
         turn_ui::{
-            action_queue::QueuedMovementsRoot,
+            action_queue::{ActionQueuePlugin, QueuedActionsRoot},
             attack_buttons::{AttackButtonsPlugin, AttackButtonsRoot},
             stats::{StatsPlugin, StatsRoot},
         },
@@ -32,8 +32,9 @@ use crate::{
 pub struct TurnUIPlugin;
 impl Plugin for TurnUIPlugin {
     fn build(&self, app: &mut bevy::app::App) {
-        app.add_plugins(AttackButtonsPlugin)
-            .add_plugins(StatsPlugin)
+        app.add_plugins(StatsPlugin)
+            .add_plugins(ActionQueuePlugin)
+            .add_plugins(AttackButtonsPlugin)
             .add_systems(Startup, spawn_ui)
             .add_systems(Update, toggle_ui_vis.run_if(resource_changed::<TurnData>));
     }
@@ -65,9 +66,9 @@ fn spawn_ui(mut commands: Commands) {
             .with_height(70.0)
             .with_left(80.0)
             .with_flex_dir(FlexDirection::Column)
-            .with_color(Color::hsla(180.0, 0.65, 0.65, a))
-            .with_overflow(Overflow::scroll_y()),
-        QueuedMovementsRoot,
+            .with_color(Color::hsla(180.0, 0.65, 0.65, a)),
+        // .with_overflow(Overflow::scroll_y()),
+        QueuedActionsRoot,
         BlockMouseClick,
     );
 

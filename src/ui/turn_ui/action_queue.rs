@@ -1,26 +1,60 @@
 use bevy::{
-    app::Plugin,
+    app::{Plugin, PostStartup},
     ecs::{
         bundle::Bundle,
+        children,
         component::Component,
         entity::Entity,
         event::EventReader,
+        prelude::SpawnRelated,
         query::With,
         system::{Commands, Query},
     },
-    ui::{Val, widget::Button},
+    ui::{FlexDirection, Overflow, Val, widget::Button},
 };
 
-use crate::{consts::SCROLL_LINE_HEIGHT, turn::events::QueueMovementEv, ui::ContainerBundle};
+use crate::{
+    consts::SCROLL_LINE_HEIGHT,
+    turn::events::QueueMovementEv,
+    ui::{ContainerBundle, TextContainer},
+};
 
 pub struct ActionQueuePlugin;
 impl Plugin for ActionQueuePlugin {
     fn build(&self, app: &mut bevy::app::App) {
-        todo!()
+        app.add_systems(PostStartup, setup_action_queue);
     }
 }
 
-fn setup_movement(){}
+fn setup_action_queue(mut commands: Commands, root: Query<Entity, With<QueuedActionsRoot>>) {
+    if let Ok(r) = root.single() {
+        if let Ok(mut c) = commands.get_entity(r) {
+            c.with_child((
+                ContainerBundle::default()
+                    .with_height(50.0)
+                    .with_flex_dir(FlexDirection::Column),
+                children![
+                    TextContainer::default().with_text("Selected unit's movements"),
+                    DequeueMovementButtonBundle::default(),
+                    (
+                        (
+                            QueuedMovementsRoot::default(),
+                            ContainerBundle::default()
+                                .with_flex_dir(FlexDirection::Column)
+                                .with_overflow(Overflow::scroll_y())
+                        ),
+                        children![TextContainer::default().with_text("Dequeue last movement")]
+                    )
+                ],
+            ));
+
+            c.with_child((
+                ContainerBundle::default().with_height(50.0),
+                children![TextContainer::default().with_text("Selected unit's attacks"),],
+            ));
+        }
+    }
+}
 
 fn queue_movement(
     mut commands: Commands,
@@ -37,10 +71,20 @@ fn queue_movement(
 }
 
 #[derive(Component)]
-pub struct QueuedMovementsRoot;
+pub struct QueuedActionsRoot;
 
 #[derive(Component, Default)]
-pub struct QueuedMovement {
+struct QueuedMovementsRoot {
+    movements: Vec<Entity>,
+}
+
+#[derive(Component, Default)]
+struct QueuedAttacksRoot {
+    attacks: Vec<Entity>,
+}
+
+#[derive(Component, Default)]
+struct QueuedMovement {
     unit_id: [usize; 2],
     move_index: usize,
 }
@@ -54,7 +98,7 @@ impl QueuedMovement {
 }
 
 #[derive(Bundle)]
-pub struct QueuedMovementBundle {
+struct QueuedMovementBundle {
     queued_movement: QueuedMovement,
     container: ContainerBundle,
 }
@@ -72,11 +116,20 @@ impl QueuedMovementBundle {
 }
 
 #[derive(Bundle)]
-pub struct DequeueMovementButtonBundle {
+struct DequeueMovementButtonBundle {
     dequeue_movement: DequeueMovementButton,
     button: Button,
     container: ContainerBundle,
 }
+impl Default for DequeueMovementButtonBundle {
+    fn default() -> Self {
+        Self {
+            dequeue_movement: DequeueMovementButton,
+            button: Default::default(),
+            container: ContainerBundle::default().with_height_px(SCROLL_LINE_HEIGHT),
+        }
+    }
+}
 
 #[derive(Component)]
-pub struct DequeueMovementButton;
+struct DequeueMovementButton;

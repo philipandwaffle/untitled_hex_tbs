@@ -1,5 +1,5 @@
-pub mod action_button;
-pub mod queued_turn;
+pub mod action_queue;
+pub mod attack_buttons;
 pub mod stats;
 
 use bevy::{
@@ -8,44 +8,34 @@ use bevy::{
     ecs::{
         children,
         component::Component,
-        entity::Entity,
-        event::EventWriter,
-        hierarchy::Children,
-        query::{Changed, With},
-        schedule::{Condition, IntoScheduleConfigs, common_conditions::resource_changed},
+        prelude::SpawnRelated,
+        query::With,
+        schedule::{IntoScheduleConfigs, common_conditions::resource_changed},
         system::{Commands, Query, Res},
     },
-    prelude::SpawnRelated,
     render::view::{InheritedVisibility, Visibility},
-    ui::{
-        FlexDirection, Interaction,
-        widget::{Button, Text, TextUiWriter},
-    },
+    ui::{FlexDirection, Overflow},
 };
 
 use crate::{
-    state_machine::turn_sm::{SelectAttackEv, TurnData},
+    state_machine::turn_sm::TurnData,
     ui::{
-        BlockMouseClick, ContainerBundle, TextContainer,
+        BlockMouseClick, ContainerBundle,
         turn_ui::{
-            action_button::{ActionButton, ActionButtonBundle},
-            stats::{APText, HPText},
+            action_queue::QueuedMovementsRoot,
+            attack_buttons::{AttackButtonsPlugin, AttackButtonsRoot},
+            stats::{StatsPlugin, StatsRoot},
         },
     },
-    world::unit::group::Groups,
 };
 
 pub struct TurnUIPlugin;
 impl Plugin for TurnUIPlugin {
     fn build(&self, app: &mut bevy::app::App) {
-        app.add_systems(Startup, spawn_ui)
-            .add_systems(Update, toggle_ui_vis.run_if(resource_changed::<TurnData>))
-            .add_systems(
-                Update,
-                (update_text, select_attack)
-                    .chain()
-                    .run_if(is_ui_visible.and(resource_changed::<TurnData>)),
-            );
+        app.add_plugins(AttackButtonsPlugin)
+            .add_plugins(StatsPlugin)
+            .add_systems(Startup, spawn_ui)
+            .add_systems(Update, toggle_ui_vis.run_if(resource_changed::<TurnData>));
     }
 }
 
@@ -59,74 +49,45 @@ fn spawn_ui(mut commands: Commands) {
         .with_height(100.0)
         .with_flex_dir(FlexDirection::Column);
 
-    let unit_stats_container = ContainerBundle::default()
-        .with_width(100.0)
-        .with_height(10.0)
-        .with_flex_dir(FlexDirection::Row)
-        .with_color(Color::hsla(90.0, 0.65, 0.65, a));
+    let unit_stats_container = (
+        ContainerBundle::default()
+            .with_width(100.0)
+            .with_height(10.0)
+            .with_flex_dir(FlexDirection::Row)
+            .with_color(Color::hsla(90.0, 0.65, 0.65, a)),
+        StatsRoot,
+        BlockMouseClick,
+    );
 
-    let action_queue_container = ContainerBundle::default()
-        .with_width(20.0)
-        .with_height(70.0)
-        .with_left(80.0)
-        .with_color(Color::hsla(180.0, 0.65, 0.65, a));
+    let action_queue_container = (
+        ContainerBundle::default()
+            .with_width(20.0)
+            .with_height(70.0)
+            .with_left(80.0)
+            .with_flex_dir(FlexDirection::Column)
+            .with_color(Color::hsla(180.0, 0.65, 0.65, a))
+            .with_overflow(Overflow::scroll_y()),
+        QueuedMovementsRoot,
+        BlockMouseClick,
+    );
 
-    let attack_container = ContainerBundle::default()
-        .with_width(100.0)
-        .with_height(20.0)
-        .with_flex_dir(FlexDirection::Row)
-        .with_color(Color::hsla(270.0, 0.65, 0.65, a));
-
-    let stat_container = ContainerBundle::default()
-        .with_width(50.0)
-        .with_height(100.0);
+    let attack_container = (
+        ContainerBundle::default()
+            .with_width(100.0)
+            .with_height(20.0)
+            .with_flex_dir(FlexDirection::Row)
+            .with_color(Color::hsla(270.0, 0.65, 0.65, a)),
+        AttackButtonsRoot,
+        BlockMouseClick,
+    );
 
     commands.spawn((
         root_container,
         TurnUIRoot,
         children![
-            (
-                unit_stats_container,
-                BlockMouseClick,
-                children![
-                    (
-                        TextContainer::from_container(stat_container.clone()).with_text("HP: 10"),
-                        HPText
-                    ),
-                    (
-                        TextContainer::from_container(stat_container.clone()).with_text("AP: 10"),
-                        APText
-                    ),
-                ]
-            ),
-            (action_queue_container, BlockMouseClick,),
-            (
-                attack_container,
-                BlockMouseClick,
-                children![
-                    (
-                        ActionButtonBundle::new(0),
-                        children![
-                            TextContainer::from_container(stat_container.clone())
-                                .with_text("Action 1")
-                        ]
-                    ),
-                    (
-                        ActionButtonBundle::new(1),
-                        children![
-                            TextContainer::from_container(stat_container.clone())
-                                .with_text("Action 2")
-                        ]
-                    ),
-                    (
-                        ActionButtonBundle::new(2),
-                        children![
-                            TextContainer::from_container(stat_container.clone())
-                                .with_text("Action 3")
-                        ]
-                    ),
-                ]
-            )
+            unit_stats_container,
+            action_queue_container,
+            attack_container
         ],
     ));
 }
@@ -139,36 +100,6 @@ fn is_ui_visible(ui_root: Query<&InheritedVisibility, With<TurnUIRoot>>) -> bool
     }
 }
 
-fn update_text(
-    turn_data: Res<TurnData>,
-    groups: Res<Groups>,
-    hp_ents: Query<Entity, With<HPText>>,
-    ap_ents: Query<Entity, With<APText>>,
-    action_ents: Query<(&ActionButton, &Children)>,
-    text_ents: Query<Entity, With<Text>>,
-    mut writer: TextUiWriter,
-) {
-    if let Some(unit_id) = turn_data.unit {
-        let unit = groups.get_unit(unit_id);
-        let hp_text = format!("HP: {}/{}", unit.cur_hp, unit.max_hp);
-        let ap_text = format!("HP: {}/{}", unit.cur_ap, unit.max_ap);
-
-        for ent in hp_ents {
-            *writer.text(ent, 0) = hp_text.clone();
-        }
-        for ent in ap_ents {
-            *writer.text(ent, 0) = ap_text.clone();
-        }
-
-        let attack_text = unit.get_attack_text();
-        for (action_button, children) in action_ents.iter() {
-            for text_ent in text_ents.iter_many(children) {
-                *writer.text(text_ent, 0) = attack_text[action_button.0 as usize].clone();
-            }
-        }
-    }
-}
-
 fn toggle_ui_vis(turn_data: Res<TurnData>, mut ui_root: Query<&mut Visibility, With<TurnUIRoot>>) {
     if let Ok(mut root_vis) = ui_root.single_mut() {
         *root_vis = if turn_data.unit.is_some() {
@@ -176,20 +107,5 @@ fn toggle_ui_vis(turn_data: Res<TurnData>, mut ui_root: Query<&mut Visibility, W
         } else {
             Visibility::Hidden
         };
-    }
-}
-
-fn select_attack(
-    interactions: Query<(&Interaction, &ActionButton), (Changed<Interaction>, With<Button>)>,
-    mut select_action_ev: EventWriter<SelectAttackEv>,
-) {
-    for (interaction, action_button) in interactions.iter() {
-        match interaction {
-            Interaction::Pressed => {
-                select_action_ev.write(SelectAttackEv(action_button.0));
-            }
-            Interaction::Hovered => {}
-            _ => {}
-        }
     }
 }

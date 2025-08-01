@@ -1,20 +1,15 @@
-use bevy::app::{Plugin, Startup};
-use bevy::asset::Assets;
-use bevy::ecs::system::{Commands, Res, ResMut};
-use bevy::math::vec2;
-use bevy::prelude::PluginGroup;
-use bevy::window::{Window, WindowMode, WindowPlugin};
-use bevy::{DefaultPlugins, app::App, utils::default};
+use bevy::{
+    DefaultPlugins,
+    app::App,
+    prelude::PluginGroup,
+    utils::default,
+    window::{Window, WindowMode, WindowPlugin},
+};
 
-use crate::assets::handles::Handles;
-use crate::debug::DebugPlugin;
-use crate::highlight::{HighlightMat, HighlightPlugin};
-use crate::spawnable::Spawnable;
-use crate::state_machine::turn_sm::TurnSMPlugin;
-use crate::turn::TurnPlugin;
-use crate::ui::turn_ui::TurnUIPlugin;
-use crate::world::hex_map::hex::{Hex, HexBundle};
-use crate::{assets::handles::HandlesPlugin, panning_cam::PanningCamPlugin, world::WorldPlugin};
+use crate::{
+    assets::handles::HandlesPlugin, highlight::HighlightPlugin, panning_cam::PanningCamPlugin,
+    state_machine::turn_sm::TurnSMPlugin, turn::TurnPlugin, ui::UIPlugin, world::WorldPlugin,
+};
 
 mod assets;
 mod config;
@@ -59,7 +54,7 @@ fn main() {
             WorldPlugin,
             TurnPlugin,
             TurnSMPlugin,
-            TurnUIPlugin,
+            UIPlugin,
         ))
         .run();
 }

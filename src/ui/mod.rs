@@ -84,7 +84,7 @@ impl ContainerBundle {
         return self;
     }
     pub fn with_height_px(mut self, height: f32) -> Self {
-        self.node.height = Val::Percent(height);
+        self.node.height = Val::Px(height);
         return self;
     }
 

@@ -55,25 +55,17 @@ impl Plugin for TurnSMPlugin {
                 First,
                 queue_movement.run_if(in_state(TurnState::QueueMovement)),
             )
-            .add_systems(
-                First,
-                log_state_change.run_if(resource_changed::<State<TurnState>>),
-            )
             .add_systems(PreUpdate, update_turn_data);
     }
 }
 
 #[derive(States, Default, Debug, Clone, PartialEq, Eq, Hash)]
-enum TurnState {
+pub enum TurnState {
     #[default]
     SelectUnit,
     QueueMovement,
     QueueAttacks,
     EndTurn,
-}
-
-fn log_state_change(current_state: Res<State<TurnState>>) {
-    info!("Changed to {:?} state", current_state.get());
 }
 
 fn select_unit(

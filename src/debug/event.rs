@@ -1,7 +1,7 @@
 use std::fmt::Debug;
 
 use bevy::{
-    app::{Plugin, PostUpdate},
+    app::{Last, Plugin},
     ecs::event::{Event, EventReader},
     log::info,
 };
@@ -15,7 +15,7 @@ pub struct EventDebugPlugin;
 impl Plugin for EventDebugPlugin {
     fn build(&self, app: &mut bevy::app::App) {
         app.add_systems(
-            PostUpdate,
+            Last,
             (
                 debug_event::<SelectUnitEv>,
                 debug_event::<SelectAttackEv>,

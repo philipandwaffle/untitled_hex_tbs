@@ -34,31 +34,15 @@ impl Plugin for TurnPlugin {
 fn queue_movement(
     mut movement_events: EventReader<QueueMovementEv>,
     turn_data: Res<TurnData>,
-    groups: Res<Groups>,
     mut turns: ResMut<Turns>,
 ) {
     for m in movement_events.read() {
         let unit_id = [turn_data.group_id, m.unit_i];
 
-        let mut valid_movement = false;
-        if let Some(last_movement) = turns.moves.get(&unit_id) {
-            if let Some(last_move) = last_movement.last() {
-                if last_move.to == m.queued_move.from {
-                    valid_movement = true;
-                }
-            }
+        if let Some(moves) = turns.moves.get_mut(&unit_id) {
+            moves.push(m.queued_move.clone());
         } else {
-            if groups.get_unit(unit_id).pos_hex == m.queued_move.from {
-                valid_movement = true;
-            }
-        }
-
-        if valid_movement {
-            if let Some(moves) = turns.moves.get_mut(&unit_id) {
-                moves.push(m.queued_move.clone());
-            } else {
-                turns.moves.insert(unit_id, vec![m.queued_move.clone()]);
-            }
+            turns.moves.insert(unit_id, vec![m.queued_move.clone()]);
         }
     }
 }

@@ -17,7 +17,7 @@ impl Groups {
         let mut res = None;
         for team_i in 0..self.inner.len() {
             for unit_i in 0..self.inner[team_i].len() {
-                if self.inner[team_i][unit_i].pos_hex == hex {
+                if self.inner[team_i][unit_i].pos == hex {
                     res = Some([team_i, unit_i]);
                 }
             }

@@ -35,6 +35,7 @@ impl Plugin for UnitPlugin {
                 ivec3(-6, 0, 6),
                 10,
                 10,
+                3,
                 [
                     Box::new(LOSAOE::new(
                         "Grenade",
@@ -50,18 +51,17 @@ impl Plugin for UnitPlugin {
                     Box::new(Grenade::default()),
                     Box::new(Grenade::default()),
                 ],
-                0.2,
             ),
             Unit::new(
                 ivec3(-6, 6, 0),
                 10,
                 10,
+                4,
                 [
                     Box::new(Grenade::default()),
                     Box::new(Grenade::default()),
                     Box::new(Grenade::default()),
                 ],
-                0.2,
             ),
         ]]);
         app.add_event::<MoveUnitEv>()

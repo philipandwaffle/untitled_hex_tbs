@@ -32,10 +32,7 @@ impl Plugin for VisualsPlugin {
     fn build(&self, app: &mut bevy::app::App) {
         app.insert_resource(UnitLines::default())
             .add_systems(Startup, setup_lines)
-            .add_systems(
-                Update,
-                (queue_movement, queue_attacks).run_if(resource_changed::<Turns>),
-            );
+            .add_systems(Update, (queue_movement, queue_attacks).chain());
     }
 }
 
@@ -96,7 +93,7 @@ fn queue_attacks(
                 &hex_space,
                 MatKey::Red,
                 ATTACK_LINE_THICKNESS,
-                groups.get_unit(unit_id).pos_hex,
+                groups.get_unit(unit_id).pos,
                 a.queued_attack.target,
             ))
             .id();

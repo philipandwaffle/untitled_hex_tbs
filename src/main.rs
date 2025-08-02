@@ -1,14 +1,16 @@
 use bevy::{
     DefaultPlugins,
     app::App,
+    log::LogPlugin,
     prelude::PluginGroup,
     utils::default,
     window::{Window, WindowMode, WindowPlugin},
 };
 
 use crate::{
-    assets::handles::HandlesPlugin, highlight::HighlightPlugin, panning_cam::PanningCamPlugin,
-    state_machine::turn_sm::TurnSMPlugin, turn::TurnPlugin, ui::UIPlugin, world::WorldPlugin,
+    assets::handles::HandlesPlugin, debug::DebugPlugin, highlight::HighlightPlugin,
+    panning_cam::PanningCamPlugin, state_machine::turn_sm::TurnSMPlugin, turn::TurnPlugin,
+    ui::UIPlugin, world::WorldPlugin,
 };
 
 mod assets;
@@ -45,10 +47,14 @@ fn main() {
                         ..default()
                     }),
                     ..default()
+                })
+                .set(LogPlugin {
+                    level: bevy::log::Level::INFO,
+                    ..default()
                 }),
             // TestingPlugin,
             HighlightPlugin,
-            // DebugPlugin,
+            DebugPlugin,
             HandlesPlugin,
             PanningCamPlugin,
             WorldPlugin,

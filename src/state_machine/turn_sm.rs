@@ -1,28 +1,30 @@
 use bevy::{
-    app::{Plugin, Update},
+    app::{First, Plugin, PostUpdate, PreUpdate, Update},
     ecs::{
         event::{Event, EventReader, EventWriter},
         resource::Resource,
-        schedule::IntoScheduleConfigs,
+        schedule::{IntoScheduleConfigs, common_conditions::resource_changed},
         system::{Res, ResMut},
     },
     input::{ButtonInput, mouse::MouseButton},
+    log::{self, info},
     state::{
         app::AppExtStates,
         condition::in_state,
-        state::{NextState, States},
+        state::{NextState, State, States},
     },
 };
 
 use crate::{
-    turn::events::QueueMovementEv,
+    highlight::UpdateTraversableEv,
+    turn::{events::QueueMovementEv, turn::Turns},
     world::{data::WorldData, unit::group::Groups},
 };
 
-#[derive(Event)]
+#[derive(Event, Debug)]
 pub struct SelectUnitEv(pub Option<[usize; 2]>);
 
-#[derive(Event)]
+#[derive(Event, Debug)]
 pub struct SelectAttackEv(pub usize);
 
 #[derive(Resource)]
@@ -48,9 +50,16 @@ impl Plugin for TurnSMPlugin {
             .add_event::<SelectUnitEv>()
             .insert_resource(TurnData::default())
             .init_state::<TurnState>()
-            .add_systems(Update, update_turn_data)
-            .add_systems(Update, select_unit.run_if(in_state(TurnState::SelectUnit)))
-            .add_systems(Update, move_unit.run_if(in_state(TurnState::QueueMovement)));
+            .add_systems(First, select_unit.run_if(in_state(TurnState::SelectUnit)))
+            .add_systems(
+                First,
+                queue_movement.run_if(in_state(TurnState::QueueMovement)),
+            )
+            .add_systems(
+                First,
+                log_state_change.run_if(resource_changed::<State<TurnState>>),
+            )
+            .add_systems(PreUpdate, update_turn_data);
     }
 }
 
@@ -63,35 +72,42 @@ enum TurnState {
     EndTurn,
 }
 
+fn log_state_change(current_state: Res<State<TurnState>>) {
+    info!("Changed to {:?} state", current_state.get());
+}
+
 fn select_unit(
-    mut turn_data: ResMut<TurnData>,
     mouse_input: Res<ButtonInput<MouseButton>>,
     groups: Res<Groups>,
     world_data: Res<WorldData>,
     mut next_state: ResMut<NextState<TurnState>>,
     mut select_unit_ev: EventWriter<SelectUnitEv>,
+    mut update_traversable_ev: EventWriter<UpdateTraversableEv>,
 ) {
     if mouse_input.just_released(MouseButton::Left) {
         if let Some(cur_hover_hex) = world_data.cur_hover_hex {
             let next_unit = groups.find_unit(cur_hover_hex);
-            turn_data.unit = next_unit;
             select_unit_ev.write(SelectUnitEv(next_unit));
+
             if next_unit.is_some() {
                 next_state.set(TurnState::QueueMovement);
+                update_traversable_ev.write(UpdateTraversableEv);
             }
         }
     }
 }
 
-fn move_unit(
+fn queue_movement(
     turn_data: Res<TurnData>,
     mouse_input: Res<ButtonInput<MouseButton>>,
     mut groups: ResMut<Groups>,
     world_data: Res<WorldData>,
+    turns: Res<Turns>,
     mut next_state: ResMut<NextState<TurnState>>,
     mut select_attack_ev: EventReader<SelectAttackEv>,
     mut select_unit_ev: EventWriter<SelectUnitEv>,
     mut queue_movement_ev: EventWriter<QueueMovementEv>,
+    mut update_traversable_ev: EventWriter<UpdateTraversableEv>,
 ) {
     if !select_attack_ev.is_empty() {
         select_attack_ev.clear();
@@ -100,21 +116,37 @@ fn move_unit(
     } else if mouse_input.just_released(MouseButton::Left) {
         if let Some(cur_hover_hex) = world_data.cur_hover_hex {
             let potential_unit = groups.find_unit(cur_hover_hex);
-            select_unit_ev.write(SelectUnitEv(potential_unit));
 
+            // No unit selected so assume trying to move current unit to there
             if potential_unit.is_none() {
                 if let Some(unit_id) = turn_data.unit {
                     let u = groups.get_unit_mut(unit_id);
 
-                    if u.can_move(cur_hover_hex) {
+                    let mut from = u.pos;
+                    if let Some(last_movement) = turns.moves.get(&unit_id) {
+                        if let Some(last_move) = last_movement.last() {
+                            from = last_move.to;
+                        }
+                    }
+
+                    if u.can_move(from, cur_hover_hex) {
+                        u.apply_move_cost(false, from, cur_hover_hex);
+
                         queue_movement_ev.write(QueueMovementEv::new(
                             unit_id[1],
-                            u.pos_hex,
+                            from,
                             cur_hover_hex,
                         ));
+                        update_traversable_ev.write(UpdateTraversableEv);
+                    } else {
+                        next_state.set(TurnState::SelectUnit);
+
+                        update_traversable_ev.write(UpdateTraversableEv);
                     }
                 }
-                next_state.set(TurnState::SelectUnit);
+            } else {
+                select_unit_ev.write(SelectUnitEv(potential_unit));
+                update_traversable_ev.write(UpdateTraversableEv);
             }
         }
     }

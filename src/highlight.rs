@@ -10,6 +10,7 @@ use bevy::{
 
 use crate::{
     state_machine::turn_sm::{SelectUnitEv, TurnData},
+    turn::turn::Turns,
     world::{
         data::WorldData,
         hex_map::{
@@ -54,10 +55,13 @@ impl<T> IndexMut<Layer> for [T] {
     }
 }
 
-#[derive(Event)]
+#[derive(Event, Debug)]
 pub struct UpdateHoverEv;
 
-#[derive(Event)]
+#[derive(Event, Debug)]
+pub struct UpdateTraversableEv;
+
+#[derive(Event, Debug)]
 pub struct UpdateAttackingEv;
 
 pub struct HighlightPlugin;
@@ -65,10 +69,11 @@ impl Plugin for HighlightPlugin {
     fn build(&self, app: &mut App) {
         app.add_plugins(Material2dPlugin::<HighlightMat>::default())
             .add_event::<UpdateHoverEv>()
+            .add_event::<UpdateTraversableEv>()
             .add_event::<UpdateAttackingEv>()
             .add_systems(Startup, setup_highlight_map)
             .add_systems(
-                Update,
+                PostUpdate,
                 (
                     update_hover,
                     update_attacking,
@@ -112,19 +117,26 @@ fn update_hover(
 }
 
 fn update_traversable(
-    mut select_unit_ev: EventReader<SelectUnitEv>,
+    mut update_traversable_ev: EventReader<UpdateTraversableEv>,
     mut highlight_map: ResMut<HighlightMap>,
+    turn_data: Res<TurnData>,
     groups: Res<Groups>,
+    turns: Res<Turns>,
     hex_space: Res<HexSpace>,
 ) {
-    for next_unit in select_unit_ev.read() {
+    for _ in update_traversable_ev.read() {
         highlight_map.clear_highlight(Layer::Traversable);
-
-        if let Some(unit_id) = next_unit.0 {
+        if let Some(unit_id) = turn_data.unit {
             let u = groups.get_unit(unit_id);
+            let mut source = u.pos;
+            if let Some(queued_moves) = turns.moves.get(&unit_id) {
+                if let Some(last_move) = queued_moves.last() {
+                    source = last_move.to;
+                }
+            }
 
             for (hex, _) in hex_space.map.flood_fill(
-                u.pos_hex,
+                source,
                 u.get_move_range(),
                 &vec![EnvType::Water],
                 &vec![PropType::Wall],

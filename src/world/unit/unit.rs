@@ -9,43 +9,49 @@ use crate::world::{attack::Attack, hex_map::hex::ICubeHex};
 
 // #[derive(Debug)]
 pub struct Unit {
-    pub pos_hex: IVec3,
+    pub pos: IVec3,
     pub cur_hp: u32,
     pub max_hp: u32,
     pub cur_ap: u32,
     pub max_ap: u32,
+    pub cur_move_dist: u32,
+    pub max_move_dist: u32,
     pub attacks: [Box<dyn Attack + Send + Sync>; 3],
-    pub speed: f32,
 }
 impl Unit {
     pub fn new(
         pos: IVec3,
         max_hp: u32,
         max_ap: u32,
+        max_move_dist: u32,
         attacks: [Box<dyn Attack + Send + Sync>; 3],
-        speed: f32,
     ) -> Self {
         return Self {
-            pos_hex: pos,
+            pos,
             cur_hp: max_hp,
             max_hp,
             cur_ap: max_ap,
             max_ap,
+            cur_move_dist: max_move_dist,
+            max_move_dist,
             attacks,
-            speed,
         };
     }
 
     pub fn get_move_range(&self) -> u32 {
-        return (self.cur_ap as f32 * self.speed) as u32;
-    }
-    pub fn can_move(&self, target_hex: IVec3) -> bool {
-        return target_hex.hex_distance(self.pos_hex) <= self.get_move_range();
+        return self.cur_move_dist;
     }
 
-    pub fn perform_move(&mut self, target_hex: IVec3) {
-        self.pos_hex = target_hex;
-        self.cur_ap -= (target_hex.hex_distance(self.pos_hex) as f32 / self.speed) as u32;
+    pub fn can_move(&self, from: IVec3, to: IVec3) -> bool {
+        return from.hex_distance(to) <= self.get_move_range();
+    }
+
+    pub fn apply_move_cost(&mut self, add: bool, from: IVec3, to: IVec3) {
+        if add {
+            self.cur_move_dist += from.hex_distance(to);
+        } else {
+            self.cur_move_dist -= from.hex_distance(to);
+        }
     }
 
     pub fn get_attack_text(&self) -> [String; 3] {
@@ -60,7 +66,7 @@ impl Unit {
 }
 impl Display for Unit {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "hex_pos: {} ", self.pos_hex)?;
+        write!(f, "hex_pos: {} ", self.pos)?;
         write!(f, "cur_health: {} ", self.cur_hp)?;
         write!(f, "max_health: {} ", self.max_hp)?;
         write!(f, "cur_ap: {} ", self.cur_ap)?;

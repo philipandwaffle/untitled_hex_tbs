@@ -32,7 +32,7 @@ impl Plugin for HexMapPlugin {
                 EnvType::Water
             };
 
-            space.map.data.insert(hex, Hex::from_env(env_type));
+            space.map.inner.insert(hex, Hex::from_env(env_type));
         }
 
         app.insert_resource(space)

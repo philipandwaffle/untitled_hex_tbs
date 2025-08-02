@@ -66,7 +66,7 @@ impl Spawnable<(&Handles, &HexSpace, &mut Assets<HighlightMat>)> for HexSpaceBun
         // let mut hex_ents = Vec::with_capacity(hex_space.map.data.len());
         let mut hex_ents = HashMap::<IVec3, Entity>::new();
 
-        for (pos, hex) in hex_space.map.data.iter() {
+        for (pos, hex) in hex_space.map.inner.iter() {
             hex_ents.insert(
                 *pos,
                 HexBundle::new(handles, mats, hex, *pos, hex_space.ihex_to_pixel(*pos))

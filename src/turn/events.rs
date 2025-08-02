@@ -5,7 +5,7 @@ use crate::{
     world::attack::Attack,
 };
 
-#[derive(Event)]
+#[derive(Event, Debug)]
 pub struct QueueMovementEv {
     pub unit_i: usize,
     pub queued_move: QueuedMove,
@@ -29,7 +29,7 @@ impl DequeueMovementEv {
     }
 }
 
-#[derive(Event)]
+#[derive(Event, Debug)]
 pub struct QueueAttackEv {
     pub unit_i: usize,
     pub queued_attack: QueuedAttack,

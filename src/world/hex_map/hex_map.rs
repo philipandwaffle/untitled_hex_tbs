@@ -1,5 +1,5 @@
 use std::{
-    collections::{HashMap, HashSet},
+    collections::{HashMap, HashSet, VecDeque},
     f32::consts::PI,
 };
 
@@ -31,29 +31,29 @@ const DIAGONALS: [IVec3; 6] = [
 
 #[derive(Resource)]
 pub struct HexMap<T> {
-    pub data: HashMap<IVec3, T>,
+    pub inner: HashMap<IVec3, T>,
 }
 impl<T> HexMap<T> {
     pub fn new() -> Self {
         return Self {
-            data: HashMap::new(),
+            inner: HashMap::new(),
         };
     }
 
     pub fn has_hex(&self, pos: &IVec3) -> bool {
-        return self.data.contains_key(pos);
+        return self.inner.contains_key(pos);
     }
 
     pub fn add_hex(&mut self, pos: IVec3, val: T) {
-        self.data.insert(pos, val);
+        self.inner.insert(pos, val);
     }
 
     pub fn get_hex(&self, pos: &IVec3) -> Option<&T> {
-        return self.data.get(pos);
+        return self.inner.get(pos);
     }
 
     pub fn get_mut_hex(&mut self, pos: &IVec3) -> Option<&mut T> {
-        return self.data.get_mut(pos);
+        return self.inner.get_mut(pos);
     }
 }
 impl HexMap<Hex> {
@@ -171,5 +171,75 @@ impl HexMap<Hex> {
             }
         }
         return hexes;
+    }
+
+    fn generate_flow_field(
+        &self,
+        from: IVec3,
+        to: IVec3,
+        env_type_filter: &Vec<EnvType>,
+        prop_filter: &Vec<PropType>,
+    ) -> HashMap<IVec3, Option<IVec3>> {
+        let mut flow_field = HashMap::new();
+        flow_field.insert(from, None);
+
+        let mut frontier = VecDeque::new();
+        frontier.push_back(from);
+
+        while !frontier.is_empty() {
+            let cur = frontier.pop_front().unwrap();
+
+            if cur == to {
+                break;
+            }
+
+            let cur_hex = self.get_hex(&cur);
+            if cur_hex.is_none_or(|h| h.matches_filter(env_type_filter, prop_filter)) {
+                continue;
+            }
+
+            for n in NEIGHBOURS {
+                let next = cur + n;
+                let next_hex = self.get_hex(&next);
+                if flow_field.contains_key(&next)
+                    || self
+                        .get_hex(&next)
+                        .is_none_or(|h| h.matches_filter(env_type_filter, prop_filter))
+                {
+                    continue;
+                }
+
+                frontier.push_back(next);
+                flow_field.insert(next, Some(cur));
+            }
+        }
+
+        return flow_field;
+    }
+
+    pub fn a_star(
+        &self,
+        from: IVec3,
+        to: IVec3,
+        env_type_filter: &Vec<EnvType>,
+        prop_filter: &Vec<PropType>,
+    ) -> Vec<IVec3> {
+        let mut path = vec![];
+        let flow_field = self.generate_flow_field(from, to, env_type_filter, prop_filter);
+        println!("flow field:{flow_field:?}");
+        if flow_field.get(&to).is_none_or(|val| val.is_none()) {
+            println!("from {from:?}, to {to:?}");
+            return path;
+        }
+
+        let mut cur = to;
+        while cur != from {
+            path.push(cur);
+            cur = flow_field[&cur].unwrap();
+        }
+
+        path.push(from);
+        path.reverse();
+        return path;
     }
 }

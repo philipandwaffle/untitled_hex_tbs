@@ -1,3 +1,5 @@
+use std::fmt::Debug;
+
 use bevy::{ecs::resource::Resource, math::IVec3, platform::collections::HashMap};
 
 use crate::world::attack::Attack;
@@ -54,7 +56,7 @@ impl Turns {
     // }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub struct QueuedMove {
     pub from: IVec3,
     pub to: IVec3,
@@ -83,5 +85,13 @@ impl Clone for QueuedAttack {
             target: self.target,
             attack: self.attack.clone_attack(),
         };
+    }
+}
+impl Debug for QueuedAttack {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("QueuedAttack")
+            .field("target", &self.target)
+            .field("attack", &self.attack.get_name())
+            .finish()
     }
 }

@@ -16,9 +16,10 @@ use bevy::{
 };
 
 use crate::{
+    consts::{BLOCKING_ENV_TYPES, BLOCKING_PROP_TYPES},
     highlight::UpdateTraversableEv,
     turn::{events::QueueMovementEv, turn::Turns},
-    world::{data::WorldData, unit::group::Groups},
+    world::{data::WorldData, hex_map::hex_space::HexSpace, unit::group::Groups},
 };
 
 #[derive(Event, Debug)]
@@ -93,6 +94,7 @@ fn queue_movement(
     turn_data: Res<TurnData>,
     mouse_input: Res<ButtonInput<MouseButton>>,
     mut groups: ResMut<Groups>,
+    hex_space: Res<HexSpace>,
     world_data: Res<WorldData>,
     turns: Res<Turns>,
     mut next_state: ResMut<NextState<TurnState>>,
@@ -121,20 +123,30 @@ fn queue_movement(
                         }
                     }
 
-                    if u.can_move(from, cur_hover_hex) {
-                        u.apply_move_cost(false, from, cur_hover_hex);
+                    let path = hex_space.map.a_star(
+                        from,
+                        cur_hover_hex,
+                        &BLOCKING_ENV_TYPES.to_vec(),
+                        &BLOCKING_PROP_TYPES.to_vec(),
+                    );
+                    println!("{path:?}");
+                    let path_len = path.len();
+                    if path_len > 1 {
+                        if u.can_move(path_len) {
+                            u.apply_move_cost(false, path_len);
 
-                        queue_movement_ev.write(QueueMovementEv::new(
-                            unit_id[1],
-                            from,
-                            cur_hover_hex,
-                        ));
-                        update_traversable_ev.write(UpdateTraversableEv);
-                    } else {
-                        next_state.set(TurnState::SelectUnit);
-
-                        update_traversable_ev.write(UpdateTraversableEv);
+                            for i in 0..path_len - 1 {
+                                queue_movement_ev.write(QueueMovementEv::new(
+                                    unit_id[1],
+                                    path[i],
+                                    path[i + 1],
+                                ));
+                            }
+                        } else {
+                            next_state.set(TurnState::SelectUnit);
+                        }
                     }
+                    update_traversable_ev.write(UpdateTraversableEv);
                 }
             } else {
                 select_unit_ev.write(SelectUnitEv(potential_unit));

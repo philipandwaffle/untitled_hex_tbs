@@ -95,7 +95,7 @@ fn setup_highlight_map(mut commands: Commands, hex_space: Res<HexSpace>) {
         [1.0, 1.0, 0.2, 0.2],
     );
 
-    for hex in hex_space.map.data.keys() {
+    for hex in hex_space.map.inner.keys() {
         highlight_map
             .map
             .add_hex(*hex, [false; NUM_HIGHLIGHT_LAYERS]);
@@ -227,11 +227,11 @@ impl<const LAYERS: usize> HighlightMap<LAYERS> {
     }
 
     pub fn get(&self, pos: &IVec3) -> Option<&[bool; LAYERS]> {
-        return self.map.data.get(pos);
+        return self.map.inner.get(pos);
     }
 
     pub fn get_mut(&mut self, pos: &IVec3) -> Option<&mut [bool; LAYERS]> {
-        return self.map.data.get_mut(pos);
+        return self.map.inner.get_mut(pos);
     }
 
     fn set_highlight(&mut self, layer: Layer, value: bool, pos: IVec3) {
@@ -241,7 +241,7 @@ impl<const LAYERS: usize> HighlightMap<LAYERS> {
         }
     }
     fn clear_highlight(&mut self, layer: Layer) {
-        for (hex, layers) in self.map.data.iter_mut() {
+        for (hex, layers) in self.map.inner.iter_mut() {
             if layers[layer] {
                 layers[layer] = false;
                 self.needs_update.push(*hex);

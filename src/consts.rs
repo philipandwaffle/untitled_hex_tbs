@@ -1,3 +1,5 @@
+use crate::world::hex_map::hex::{EnvType, PropType};
+
 // z ordering
 pub const HEX_Z: f32 = -0.2;
 pub const VISUAL_Z: f32 = -0.1;
@@ -13,3 +15,7 @@ pub const UNIT_SCALE: f32 = 0.75;
 
 // UI
 pub const SCROLL_LINE_HEIGHT: f32 = 20.0;
+
+// Path finding
+pub const BLOCKING_ENV_TYPES: [EnvType; 1] = [EnvType::Water];
+pub const BLOCKING_PROP_TYPES: [PropType; 1] = [PropType::Wall];

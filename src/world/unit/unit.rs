@@ -42,15 +42,15 @@ impl Unit {
         return self.cur_move_dist;
     }
 
-    pub fn can_move(&self, from: IVec3, to: IVec3) -> bool {
-        return from.hex_distance(to) <= self.get_move_range();
+    pub fn can_move(&self, distance: usize) -> bool {
+        return distance as u32 <= self.get_move_range();
     }
 
-    pub fn apply_move_cost(&mut self, add: bool, from: IVec3, to: IVec3) {
+    pub fn apply_move_cost(&mut self, add: bool, distance: usize) {
         if add {
-            self.cur_move_dist += from.hex_distance(to);
+            self.cur_move_dist += distance as u32;
         } else {
-            self.cur_move_dist -= from.hex_distance(to);
+            self.cur_move_dist -= distance as u32;
         }
     }
 

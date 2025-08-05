@@ -131,21 +131,21 @@ fn queue_movement(
                     );
                     println!("{path:?}");
                     let path_len = path.len();
-                    if path_len > 1 {
-                        if u.can_move(path_len) {
-                            u.apply_move_cost(false, path_len);
+                    // if path_len > 1 {
+                    if u.can_move(path_len) {
+                        u.apply_move_cost(false, path_len);
 
-                            for i in 0..path_len - 1 {
-                                queue_movement_ev.write(QueueMovementEv::new(
-                                    unit_id[1],
-                                    path[i],
-                                    path[i + 1],
-                                ));
-                            }
-                        } else {
-                            next_state.set(TurnState::SelectUnit);
+                        for i in 0..path_len - 1 {
+                            queue_movement_ev.write(QueueMovementEv::new(
+                                unit_id[1],
+                                path[i],
+                                path[i + 1],
+                            ));
                         }
+                    } else {
+                        next_state.set(TurnState::SelectUnit);
                     }
+                    // }
                     update_traversable_ev.write(UpdateTraversableEv);
                 }
             } else {

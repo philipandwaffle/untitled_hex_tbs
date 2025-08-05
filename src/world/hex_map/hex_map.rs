@@ -86,37 +86,48 @@ impl HexMap<Hex> {
         prop_filter: &Vec<PropType>,
     ) -> HashMap<IVec3, u32> {
         let mut res = HashMap::new();
-        self.flood_fill_r(hex, r, &mut res, env_type_filter, prop_filter);
+        if let Some(h) = self.get_hex(&hex) {
+            if h.matches_filter(env_type_filter, prop_filter) {
+                return res;
+            }
+        }
+        res.insert(hex, r);
+
+        let r = r as i32;
+        self.flood_fill_r(&hex, r - 1, &mut res, env_type_filter, prop_filter);
         return res;
     }
 
     fn flood_fill_r(
         &self,
-        hex: IVec3,
-        cur_depth: u32,
+        hex: &IVec3,
+        cur_depth: i32,
         visited: &mut HashMap<IVec3, u32>,
         env_type_filter: &Vec<EnvType>,
         prop_filter: &Vec<PropType>,
     ) {
-        if cur_depth == 0 {
+        if cur_depth < 0 {
+            println!("skipping: {hex}, depth: {cur_depth}");
             return;
         }
 
-        for n in NEIGHBOURS {
+        for n in NEIGHBOURS.iter() {
             let cur_hex = hex + n;
 
             if visited.contains_key(&cur_hex) {
+                println!("skipping: {cur_hex}, visited");
                 continue;
             }
 
             if let Some(hex) = self.get_hex(&cur_hex) {
                 if hex.matches_filter(env_type_filter, prop_filter) {
+                    println!("skipping: {cur_hex}");
                     continue;
                 }
             }
-            visited.insert(cur_hex, cur_depth);
+            visited.insert(cur_hex, cur_depth as u32);
             self.flood_fill_r(
-                cur_hex,
+                &cur_hex,
                 cur_depth - 1,
                 visited,
                 env_type_filter,

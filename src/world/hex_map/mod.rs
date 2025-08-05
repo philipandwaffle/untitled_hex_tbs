@@ -25,14 +25,17 @@ pub struct HexMapPlugin;
 impl Plugin for HexMapPlugin {
     fn build(&self, app: &mut bevy::app::App) {
         let mut space = HexSpace::new(vec2(1.0, 1.0), Vec2::ZERO);
-        for hex in HexMap::<Hex>::fill(IVec3::ZERO, 10) {
-            let env_type = if random::<f32>() <= 0.6 {
+
+        let hexes = space.map.flood_fill(IVec3::ZERO, 2, &vec![], &vec![]);
+        println!("hexes: {hexes:?}");
+        for hex in hexes.keys() {
+            let env_type = if random::<f32>() <= 0.9 {
                 EnvType::Grass
             } else {
                 EnvType::Water
             };
 
-            space.map.inner.insert(hex, Hex::from_env(env_type));
+            space.map.inner.insert(*hex, Hex::from_env(env_type));
         }
 
         app.insert_resource(space)

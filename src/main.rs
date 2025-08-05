@@ -8,9 +8,9 @@ use bevy::{
 };
 
 use crate::{
-    assets::handles::HandlesPlugin, debug::DebugPlugin, highlight::HighlightPlugin,
-    panning_cam::PanningCamPlugin, state_machine::turn_sm::TurnSMPlugin, turn::TurnPlugin,
-    ui::UIPlugin, world::WorldPlugin,
+    assets::handles::HandlesPlugin, config::ConfigPlugin, debug::DebugPlugin,
+    highlight::HighlightPlugin, panning_cam::PanningCamPlugin,
+    state_machine::turn_sm::TurnSMPlugin, turn::TurnPlugin, ui::UIPlugin, world::WorldPlugin,
 };
 
 mod assets;
@@ -52,6 +52,7 @@ fn main() {
                     level: bevy::log::Level::INFO,
                     ..default()
                 }),
+            ConfigPlugin::new("config.json"),
             // TestingPlugin,
             HighlightPlugin,
             DebugPlugin,

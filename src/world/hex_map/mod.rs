@@ -26,10 +26,9 @@ impl Plugin for HexMapPlugin {
     fn build(&self, app: &mut bevy::app::App) {
         let mut space = HexSpace::new(vec2(1.0, 1.0), Vec2::ZERO);
 
-        let hexes = space.map.flood_fill(IVec3::ZERO, 2, &vec![], &vec![]);
-        println!("hexes: {hexes:?}");
+        let hexes = space.map.flood_fill(IVec3::ZERO, 10, &vec![], &vec![]);
         for hex in hexes.keys() {
-            let env_type = if random::<f32>() <= 0.9 {
+            let env_type = if random::<f32>() <= 0.5 {
                 EnvType::Grass
             } else {
                 EnvType::Water

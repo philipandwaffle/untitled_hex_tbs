@@ -7,6 +7,7 @@ use bevy::{
     ecs::resource::Resource,
     math::{IVec3, Quat, Vec3, VectorSpace},
     platform::sync,
+    tasks::{ParallelSlice, futures_lite::stream::UnzipFuture},
 };
 
 use crate::world::hex_map::hex::{CubeHex, EnvType, Hex, ICubeHex, PropType, Traversable};
@@ -107,25 +108,33 @@ impl HexMap<Hex> {
         prop_filter: &Vec<PropType>,
     ) {
         if cur_depth < 0 {
-            println!("skipping: {hex}, depth: {cur_depth}");
+            // println!("skipping: {hex}, depth: {cur_depth}");
             return;
         }
 
+        let mut to_add = vec![];
         for n in NEIGHBOURS.iter() {
             let cur_hex = hex + n;
 
-            if visited.contains_key(&cur_hex) {
-                println!("skipping: {cur_hex}, visited");
-                continue;
-            }
-
             if let Some(hex) = self.get_hex(&cur_hex) {
                 if hex.matches_filter(env_type_filter, prop_filter) {
-                    println!("skipping: {cur_hex}");
+                    // println!("skipping: {cur_hex}");
                     continue;
                 }
             }
-            visited.insert(cur_hex, cur_depth as u32);
+            to_add.push(cur_hex);
+
+            {
+                let cur_depth = cur_depth as u32;
+                if visited.contains_key(&cur_hex) {
+                    if visited[&cur_hex] <= cur_depth {
+                        visited.insert(cur_hex, cur_depth);
+                    }
+                } else {
+                    visited.insert(cur_hex, cur_depth);
+                }
+            }
+
             self.flood_fill_r(
                 &cur_hex,
                 cur_depth - 1,

@@ -2,7 +2,7 @@ use bevy::{
     app::{Plugin, Startup},
     asset::Assets,
     ecs::system::{Commands, Res, ResMut},
-    math::{IVec3, Vec2, vec2},
+    math::{vec2, IVec3, Vec2},
 };
 use rand::random;
 
@@ -49,4 +49,42 @@ fn setup_hex_space(
     mut commands: Commands,
 ) {
     HexSpaceBundle::new().spawn(&mut commands, (&handles, &hex_space, &mut mats));
+}
+
+#[cfg(test)]
+mod test_hex_space {
+    use bevy::math::IVec3;
+
+    use crate::world::hex_map::{
+        hex::{EnvType, Hex, ICubeHex},
+        hex_map::HexMap,
+    };
+
+    #[test]
+    fn flood_fill_dist() {
+        let hm = HexMap::<Hex>::new();
+
+        let r = 5;
+        for (h, d) in hm.flood_fill(IVec3::ZERO, r, &vec![], &vec![]) {
+            assert_eq!(h.hex_distance(IVec3::ZERO), r - d);
+        }
+    }
+
+    #[test]
+    fn flood_fill_blocked() {
+        let mut hm = HexMap::<Hex>::new();
+        let r = 5;
+
+        for h in HexMap::<Hex>::fill(IVec3::ZERO, r) {
+            hm.add_hex(h, Hex::from_env(EnvType::Grass));
+        }
+        for h in HexMap::<Hex>::ring(IVec3::ZERO, 2) {
+            hm.get_mut_hex(&h).unwrap().env_type = EnvType::Water;
+        }
+
+        let num_hexes = hm
+            .flood_fill(IVec3::ZERO, r, &vec![EnvType::Water], &vec![])
+            .len();
+        assert_eq!(num_hexes, 7);
+    }
 }

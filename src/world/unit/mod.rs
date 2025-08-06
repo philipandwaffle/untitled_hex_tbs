@@ -35,7 +35,7 @@ impl Plugin for UnitPlugin {
                 ivec3(-6, 0, 6),
                 10,
                 10,
-                3,
+                4,
                 [
                     Box::new(LOSAOE::new(
                         "Grenade",

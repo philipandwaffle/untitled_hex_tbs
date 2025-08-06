@@ -134,13 +134,18 @@ fn update_traversable(
                     source = last_move.to;
                 }
             }
-
-            for (hex, _) in hex_space.map.flood_fill(
+            let traversable_hexes = hex_space.map.flood_fill(
                 source,
                 u.get_move_range(),
                 &vec![EnvType::Water],
                 &vec![PropType::Wall],
-            ) {
+            );
+
+            if traversable_hexes.len() == 1 {
+                return;
+            }
+
+            for (hex, _) in traversable_hexes {
                 highlight_map.set_highlight(Layer::Traversable, true, hex);
             }
         }

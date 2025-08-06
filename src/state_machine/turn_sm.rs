@@ -1,3 +1,5 @@
+use std::ops::Sub;
+
 use bevy::{
     app::{First, Plugin, PostUpdate, PreUpdate, Update},
     ecs::{
@@ -111,46 +113,55 @@ fn queue_movement(
         if let Some(cur_hover_hex) = world_data.cur_hover_hex {
             let potential_unit = groups.find_unit(cur_hover_hex);
 
-            // No unit selected so assume trying to move current unit to there
-            if potential_unit.is_none() {
-                if let Some(unit_id) = turn_data.unit {
-                    let u = groups.get_unit_mut(unit_id);
-
-                    let mut from = u.pos;
-                    if let Some(last_movement) = turns.moves.get(&unit_id) {
-                        if let Some(last_move) = last_movement.last() {
-                            from = last_move.to;
-                        }
-                    }
-
-                    let path = hex_space.map.a_star(
-                        from,
-                        cur_hover_hex,
-                        &BLOCKING_ENV_TYPES.to_vec(),
-                        &BLOCKING_PROP_TYPES.to_vec(),
-                    );
-                    println!("{path:?}");
-                    let path_len = path.len();
-                    // if path_len > 1 {
-                    if u.can_move(path_len) {
-                        u.apply_move_cost(false, path_len);
-
-                        for i in 0..path_len - 1 {
-                            queue_movement_ev.write(QueueMovementEv::new(
-                                unit_id[1],
-                                path[i],
-                                path[i + 1],
-                            ));
-                        }
-                    } else {
-                        next_state.set(TurnState::SelectUnit);
-                    }
-                    // }
-                    update_traversable_ev.write(UpdateTraversableEv);
-                }
-            } else {
+            // Selected another unit
+            if potential_unit.is_some() {
                 select_unit_ev.write(SelectUnitEv(potential_unit));
                 update_traversable_ev.write(UpdateTraversableEv);
+                return;
+            }
+
+            // Attempt to move unit
+            if let Some(unit_id) = turn_data.unit {
+                let u = groups.get_unit_mut(unit_id);
+
+                // Calculate path unit will take
+                let mut from = u.pos;
+                if let Some(last_movement) = turns.moves.get(&unit_id) {
+                    if let Some(last_move) = last_movement.last() {
+                        from = last_move.to;
+                    }
+                }
+                let path = hex_space.map.a_star(
+                    from,
+                    cur_hover_hex,
+                    &BLOCKING_ENV_TYPES.to_vec(),
+                    &BLOCKING_PROP_TYPES.to_vec(),
+                );
+
+                if let Some(path_len) = path.len().checked_sub(1) {
+                    // If path can't be taken
+                    if path_len == 0 || !u.can_move(path_len) {
+                        next_state.set(TurnState::SelectUnit);
+                        select_unit_ev.write(SelectUnitEv(None));
+                        update_traversable_ev.write(UpdateTraversableEv);
+                        return;
+                    }
+
+                    // Apply cost and queue movement
+                    u.apply_move_cost(false, path_len);
+                    for i in 0..path_len {
+                        queue_movement_ev.write(QueueMovementEv::new(
+                            unit_id[1],
+                            path[i],
+                            path[i + 1],
+                        ));
+                        update_traversable_ev.write(UpdateTraversableEv);
+                    }
+                } else {
+                    next_state.set(TurnState::SelectUnit);
+                    select_unit_ev.write(SelectUnitEv(None));
+                    update_traversable_ev.write(UpdateTraversableEv);
+                }
             }
         }
     }

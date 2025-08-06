@@ -108,7 +108,6 @@ impl HexMap<Hex> {
         prop_filter: &Vec<PropType>,
     ) {
         if cur_depth < 0 {
-            // println!("skipping: {hex}, depth: {cur_depth}");
             return;
         }
 
@@ -118,7 +117,6 @@ impl HexMap<Hex> {
 
             if let Some(hex) = self.get_hex(&cur_hex) {
                 if hex.matches_filter(env_type_filter, prop_filter) {
-                    // println!("skipping: {cur_hex}");
                     continue;
                 }
             }
@@ -246,9 +244,8 @@ impl HexMap<Hex> {
     ) -> Vec<IVec3> {
         let mut path = vec![];
         let flow_field = self.generate_flow_field(from, to, env_type_filter, prop_filter);
-        println!("flow field:{flow_field:?}");
+
         if flow_field.get(&to).is_none_or(|val| val.is_none()) {
-            println!("from {from:?}, to {to:?}");
             return path;
         }
 

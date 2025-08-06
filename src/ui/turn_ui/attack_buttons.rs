@@ -20,8 +20,9 @@ use bevy::{
 };
 
 use crate::{
+    consts::{ACTION_BUTTON_HOVER_COLOR, ACTION_BUTTON_NORMAL_COLOR, ACTION_BUTTON_PRESS_COLOR},
     state_machine::turn_sm::{SelectAttackEv, TurnData},
-    ui::{ContainerBundle, TextContainer, turn_ui::is_ui_visible},
+    ui::{ButtonColors, ButtonContainer, ContainerBundle, TextContainer, turn_ui::is_ui_visible},
     world::unit::group::Groups,
 };
 
@@ -106,20 +107,26 @@ pub struct AttackButtonsRoot;
 #[derive(Bundle)]
 struct ActionButtonBundle {
     action_button: ActionButton,
-    button: Button,
-    container: ContainerBundle,
+    container: ButtonContainer,
 }
 impl ActionButtonBundle {
     pub fn new(action_index: usize) -> Self {
         return Self {
             action_button: ActionButton(action_index),
-            button: Button,
-            container: ContainerBundle::default()
-                .with_width(33.3)
-                .with_height(100.0)
-                .with_color(Color::hsla(40.0, 0.65, 0.65, 1.0))
-                .with_border(UiRect::all(Val::Px(10.0)))
-                .with_padding(UiRect::all(Val::Px(10.0))),
+            container: ButtonContainer::from_container(
+                ContainerBundle::default()
+                    .with_width(33.3)
+                    .with_height(100.0)
+                    .with_color(Color::hsla(40.0, 0.65, 0.65, 1.0))
+                    .with_border(UiRect::all(Val::Px(10.0)))
+                    .with_padding(UiRect::all(Val::Px(10.0))),
+            )
+            .with_colors(
+                ButtonColors::default()
+                    .with_normal(ACTION_BUTTON_NORMAL_COLOR)
+                    .with_hover(ACTION_BUTTON_HOVER_COLOR)
+                    .with_press(ACTION_BUTTON_PRESS_COLOR),
+            ),
         };
     }
 }

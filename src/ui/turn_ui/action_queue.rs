@@ -10,7 +10,7 @@ use bevy::{
         query::With,
         system::{Commands, Query},
     },
-    ui::{FlexDirection, Overflow, Val, widget::Button},
+    ui::{FlexDirection, Interaction, Overflow, Val, widget::Button},
 };
 
 use crate::{
@@ -69,6 +69,20 @@ fn queue_movement(
         }
     }
 }
+// fn dequeue_movement(
+//     interactions: Query<(&Interaction, &ActionButton), (Changed<Interaction>, With<Button>)>,
+//     mut select_action_ev: EventWriter<SelectAttackEv>,
+// ) {
+//     for (interaction, action_button) in interactions.iter() {
+//         match interaction {
+//             Interaction::Pressed => {
+//                 select_action_ev.write(SelectAttackEv(action_button.0));
+//             }
+//             Interaction::Hovered => {}
+//             _ => {}
+//         }
+//     }
+// }
 
 #[derive(Component)]
 pub struct QueuedActionsRoot;

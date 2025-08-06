@@ -1,10 +1,12 @@
 use bevy::{
     app::{Plugin, Update},
-    color::Color,
+    color::{self, Color},
     ecs::{
         bundle::Bundle,
         component::Component,
         event::EventReader,
+        query::{Changed, With},
+        schedule::IntoScheduleConfigs,
         system::{Query, Res},
     },
     input::{
@@ -16,7 +18,8 @@ use bevy::{
     render::view::Visibility,
     text::{TextColor, TextLayout},
     ui::{
-        BackgroundColor, FlexDirection, Node, Overflow, ScrollPosition, UiRect, Val, widget::Text,
+        BackgroundColor, FlexDirection, Interaction, Node, Overflow, ScrollPosition, UiRect, Val,
+        widget::{Button, Text},
     },
     utils::default,
 };
@@ -28,8 +31,10 @@ mod turn_ui;
 pub struct UIPlugin;
 impl Plugin for UIPlugin {
     fn build(&self, app: &mut bevy::app::App) {
-        app.add_plugins(TurnUIPlugin)
-            .add_systems(Update, update_scroll_position);
+        app.add_plugins(TurnUIPlugin).add_systems(
+            Update,
+            (update_scroll_position, update_button_color).chain(),
+        );
     }
 }
 
@@ -60,6 +65,27 @@ pub fn update_scroll_position(
                     scroll_position.offset_x -= dx;
                     scroll_position.offset_y -= dy;
                 }
+            }
+        }
+    }
+}
+
+fn update_button_color(
+    mut interaction_query: Query<
+        (&Interaction, &mut BackgroundColor, &ButtonColors),
+        (Changed<Interaction>, With<Button>),
+    >,
+) {
+    for (interaction, mut background_color, colors) in &mut interaction_query {
+        match *interaction {
+            Interaction::Pressed => {
+                *background_color = BackgroundColor(colors.press);
+            }
+            Interaction::Hovered => {
+                *background_color = BackgroundColor(colors.hover);
+            }
+            Interaction::None => {
+                *background_color = BackgroundColor(colors.normal);
             }
         }
     }
@@ -148,6 +174,49 @@ impl TextContainer {
 
     pub fn with_layout(mut self, layout: TextLayout) -> Self {
         self.layout = layout;
+        return self;
+    }
+}
+#[derive(Component, Default, Clone, Copy)]
+pub struct ButtonColors {
+    normal: Color,
+    hover: Color,
+    press: Color,
+}
+impl ButtonColors {
+    pub fn with_normal(mut self, normal: Color) -> Self {
+        self.normal = normal;
+        return self;
+    }
+
+    pub fn with_hover(mut self, hover: Color) -> Self {
+        self.hover = hover;
+        return self;
+    }
+
+    pub fn with_press(mut self, press: Color) -> Self {
+        self.press = press;
+        return self;
+    }
+}
+
+#[derive(Bundle, Default)]
+pub struct ButtonContainer {
+    pub container: ContainerBundle,
+    colors: ButtonColors,
+    button: Button,
+}
+impl ButtonContainer {
+    pub fn from_container(container: ContainerBundle) -> Self {
+        return Self {
+            container,
+            ..default()
+        };
+    }
+
+    pub fn with_colors(mut self, colors: ButtonColors) -> Self {
+        self.colors = colors;
+        self.container.color = BackgroundColor(colors.normal);
         return self;
     }
 }

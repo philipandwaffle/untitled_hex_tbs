@@ -1,28 +1,36 @@
+use std::process::CommandArgs;
+
 use bevy::{
-    app::{Plugin, PostStartup},
+    app::{Last, Plugin, PostStartup, PreUpdate},
     ecs::{
         bundle::Bundle,
         children,
         component::Component,
         entity::Entity,
-        event::EventReader,
+        event::{EventReader, EventWriter},
         prelude::SpawnRelated,
-        query::With,
-        system::{Commands, Query},
+        query::{Changed, With},
+        system::{Commands, Query, Res},
     },
-    ui::{FlexDirection, Interaction, Overflow, Val, widget::Button},
+    ui::{FlexDirection, Interaction, Overflow, Val},
 };
 
 use crate::{
-    consts::SCROLL_LINE_HEIGHT,
-    turn::events::QueueMovementEv,
-    ui::{ContainerBundle, TextContainer},
+    consts::{
+        DEQUEUE_MOVEMENT_BUTTON_HOVER, DEQUEUE_MOVEMENT_BUTTON_NORMAL,
+        DEQUEUE_MOVEMENT_BUTTON_PRESS, SCROLL_LINE_HEIGHT,
+    },
+    state_machine::turn_sm::TurnData,
+    turn::events::{DequeueMovementEv, QueueMovementEv},
+    ui::{ButtonColors, ButtonContainer, ContainerBundle, TextContainer},
 };
 
 pub struct ActionQueuePlugin;
 impl Plugin for ActionQueuePlugin {
     fn build(&self, app: &mut bevy::app::App) {
         app.add_systems(PostStartup, setup_action_queue);
+        app.add_systems(PreUpdate, dequeue_movement_pressed);
+        app.add_systems(Last, (queue_movement, dequeue_movement));
     }
 }
 
@@ -35,15 +43,15 @@ fn setup_action_queue(mut commands: Commands, root: Query<Entity, With<QueuedAct
                     .with_flex_dir(FlexDirection::Column),
                 children![
                     TextContainer::default().with_text("Selected unit's movements"),
-                    DequeueMovementButtonBundle::default(),
                     (
-                        (
-                            QueuedMovementsRoot::default(),
-                            ContainerBundle::default()
-                                .with_flex_dir(FlexDirection::Column)
-                                .with_overflow(Overflow::scroll_y())
-                        ),
+                        DequeueMovementButtonBundle::default(),
                         children![TextContainer::default().with_text("Dequeue last movement")]
+                    ),
+                    (
+                        QueuedMovementsRoot::default(),
+                        ContainerBundle::default()
+                            .with_flex_dir(FlexDirection::Column)
+                            .with_overflow(Overflow::scroll_y())
                     )
                 ],
             ));
@@ -59,37 +67,62 @@ fn setup_action_queue(mut commands: Commands, root: Query<Entity, With<QueuedAct
 fn queue_movement(
     mut commands: Commands,
     mut movement_events: EventReader<QueueMovementEv>,
-    movement_root: Query<Entity, With<QueuedMovementsRoot>>,
+    mut movement_root: Query<(Entity, &mut QueuedMovementsRoot)>,
 ) {
-    if let Ok(root_ent) = movement_root.single() {
+    if let Ok((root_ent, mut movements)) = movement_root.single_mut() {
         for m in movement_events.read() {
-            if let Ok(root_commands) = commands.get_entity(root_ent) {
-                // root_commands.add_child(child);
+            let ent = commands
+                .spawn(
+                    TextContainer::from_container(ContainerBundle::default().with_width(100.0))
+                        .with_text(&format!("to {:?}", m.queued_move.to)),
+                )
+                .id();
+            if let Ok(mut root_commands) = commands.get_entity(root_ent) {
+                root_commands.add_child(ent);
+                movements.inner.push(ent);
+            } else {
+                commands.entity(ent).despawn();
             }
         }
     }
 }
-// fn dequeue_movement(
-//     interactions: Query<(&Interaction, &ActionButton), (Changed<Interaction>, With<Button>)>,
-//     mut select_action_ev: EventWriter<SelectAttackEv>,
-// ) {
-//     for (interaction, action_button) in interactions.iter() {
-//         match interaction {
-//             Interaction::Pressed => {
-//                 select_action_ev.write(SelectAttackEv(action_button.0));
-//             }
-//             Interaction::Hovered => {}
-//             _ => {}
-//         }
-//     }
-// }
+fn dequeue_movement_pressed(
+    turn_data: Res<TurnData>,
+    interactions: Query<(&Interaction), (Changed<Interaction>, With<DequeueMovementButton>)>,
+    mut dequeue_movement_ev: EventWriter<DequeueMovementEv>,
+) {
+    for interaction in interactions.iter() {
+        match interaction {
+            Interaction::Pressed => {
+                dequeue_movement_ev.write(DequeueMovementEv::new(turn_data.group_id));
+            }
+            _ => {}
+        }
+    }
+}
+fn dequeue_movement(
+    mut commands: Commands,
+    mut queued_movement_root: Query<&mut QueuedMovementsRoot>,
+    mut dequeue_movement_ev: EventReader<DequeueMovementEv>,
+) {
+    if dequeue_movement_ev.is_empty() {
+        return;
+    }
+    if let Ok(mut root) = queued_movement_root.single_mut() {
+        for _ in dequeue_movement_ev.read() {
+            if let Some(ent) = root.inner.pop() {
+                commands.entity(ent).despawn();
+            }
+        }
+    }
+}
 
 #[derive(Component)]
 pub struct QueuedActionsRoot;
 
 #[derive(Component, Default)]
 struct QueuedMovementsRoot {
-    movements: Vec<Entity>,
+    inner: Vec<Entity>,
 }
 
 #[derive(Component, Default)]
@@ -132,15 +165,23 @@ impl QueuedMovementBundle {
 #[derive(Bundle)]
 struct DequeueMovementButtonBundle {
     dequeue_movement: DequeueMovementButton,
-    button: Button,
-    container: ContainerBundle,
+    container: ButtonContainer,
 }
 impl Default for DequeueMovementButtonBundle {
     fn default() -> Self {
         Self {
             dequeue_movement: DequeueMovementButton,
-            button: Default::default(),
-            container: ContainerBundle::default().with_height_px(SCROLL_LINE_HEIGHT),
+            container: ButtonContainer::from_container(
+                ContainerBundle::default()
+                    .with_height_px(SCROLL_LINE_HEIGHT)
+                    .with_width(100.0),
+            )
+            .with_colors(
+                ButtonColors::default()
+                    .with_normal(DEQUEUE_MOVEMENT_BUTTON_NORMAL)
+                    .with_hover(DEQUEUE_MOVEMENT_BUTTON_HOVER)
+                    .with_press(DEQUEUE_MOVEMENT_BUTTON_PRESS),
+            ),
         }
     }
 }

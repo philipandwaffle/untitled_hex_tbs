@@ -9,7 +9,7 @@ use bevy::{
 use crate::{
     state_machine::turn_sm::TurnData,
     turn::{
-        events::{QueueAttackEv, QueueMovementEv},
+        events::{DequeueMovementEv, QueueAttackEv, QueueMovementEv},
         turn::Turns,
         visuals::VisualsPlugin,
     },
@@ -24,6 +24,7 @@ pub struct TurnPlugin;
 impl Plugin for TurnPlugin {
     fn build(&self, app: &mut bevy::app::App) {
         app.add_event::<QueueMovementEv>()
+            .add_event::<DequeueMovementEv>()
             .add_event::<QueueAttackEv>()
             .insert_resource(Turns::default())
             .add_systems(Update, (queue_movement, queue_attacks))

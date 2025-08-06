@@ -20,7 +20,7 @@ use bevy::{
 };
 
 use crate::{
-    consts::{ACTION_BUTTON_HOVER_COLOR, ACTION_BUTTON_NORMAL_COLOR, ACTION_BUTTON_PRESS_COLOR},
+    consts::{ACTION_BUTTON_HOVER, ACTION_BUTTON_NORMAL, ACTION_BUTTON_PRESS},
     state_machine::turn_sm::{SelectAttackEv, TurnData},
     ui::{ButtonColors, ButtonContainer, ContainerBundle, TextContainer, turn_ui::is_ui_visible},
     world::unit::group::Groups,
@@ -123,9 +123,9 @@ impl ActionButtonBundle {
             )
             .with_colors(
                 ButtonColors::default()
-                    .with_normal(ACTION_BUTTON_NORMAL_COLOR)
-                    .with_hover(ACTION_BUTTON_HOVER_COLOR)
-                    .with_press(ACTION_BUTTON_PRESS_COLOR),
+                    .with_normal(ACTION_BUTTON_NORMAL)
+                    .with_hover(ACTION_BUTTON_HOVER)
+                    .with_press(ACTION_BUTTON_PRESS),
             ),
         };
     }

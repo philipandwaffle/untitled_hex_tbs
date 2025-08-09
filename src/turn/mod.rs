@@ -27,8 +27,7 @@ impl Plugin for TurnPlugin {
             .add_event::<DequeueMovementEv>()
             .add_event::<QueueAttackEv>()
             .insert_resource(Turns::default())
-            .add_systems(Update, (queue_movement, queue_attacks))
-            .add_systems(Last, dequeue_movement)
+            .add_systems(Update, (queue_movement, queue_attacks, dequeue_movement))
             .add_plugins(VisualsPlugin);
     }
 }

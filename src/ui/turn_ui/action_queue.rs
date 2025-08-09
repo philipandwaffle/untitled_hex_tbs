@@ -1,7 +1,7 @@
 use std::process::CommandArgs;
 
 use bevy::{
-    app::{Last, Plugin, PostStartup, PreUpdate},
+    app::{First, Last, Plugin, PostStartup, PreUpdate, Update},
     ecs::{
         bundle::Bundle,
         children,
@@ -33,8 +33,8 @@ pub struct ActionQueuePlugin;
 impl Plugin for ActionQueuePlugin {
     fn build(&self, app: &mut bevy::app::App) {
         app.add_systems(PostStartup, setup_action_queue);
-        app.add_systems(PreUpdate, dequeue_movement_pressed);
-        app.add_systems(Last, (queue_movement, dequeue_movement));
+        app.add_systems(First, dequeue_movement_pressed);
+        app.add_systems(PreUpdate, (queue_movement, dequeue_movement));
     }
 }
 

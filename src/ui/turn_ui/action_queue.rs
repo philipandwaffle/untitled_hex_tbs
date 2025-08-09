@@ -8,6 +8,7 @@ use bevy::{
         component::Component,
         entity::Entity,
         event::{EventReader, EventWriter},
+        hierarchy::Children,
         prelude::SpawnRelated,
         query::{Changed, With},
         system::{Commands, Query, Res},
@@ -21,7 +22,7 @@ use crate::{
         DEQUEUE_MOVEMENT_BUTTON_PRESS, SCROLL_LINE_HEIGHT,
     },
     highlight::UpdateTraversableEv,
-    state_machine::turn_sm::TurnData,
+    state_machine::turn_sm::{SelectUnitEv, TurnData},
     turn::{
         events::{DequeueMovementEv, QueueMovementEv},
         turn::Turns,
@@ -34,7 +35,7 @@ impl Plugin for ActionQueuePlugin {
     fn build(&self, app: &mut bevy::app::App) {
         app.add_systems(PostStartup, setup_action_queue);
         app.add_systems(First, dequeue_movement_pressed);
-        app.add_systems(PreUpdate, (queue_movement, dequeue_movement));
+        app.add_systems(PreUpdate, (queue_movement, dequeue_movement, change_unit));
     }
 }
 
@@ -64,6 +65,37 @@ fn setup_action_queue(mut commands: Commands, root: Query<Entity, With<QueuedAct
                 ContainerBundle::default().with_height(50.0),
                 children![TextContainer::default().with_text("Selected unit's attacks"),],
             ));
+        }
+    }
+}
+
+fn change_unit(
+    mut commands: Commands,
+    mut select_unit_ev: EventReader<SelectUnitEv>,
+    mut movement_root: Query<(Entity, &mut QueuedMovementsRoot)>,
+    turns: Res<Turns>,
+) {
+    for potential_unit_id in select_unit_ev.read() {
+        if let Ok((root_ent, mut queued_movements_root)) = movement_root.single_mut() {
+            commands.entity(root_ent).despawn_related::<Children>();
+            queued_movements_root.inner.clear();
+
+            if let Some(unit_id) = potential_unit_id.0 {
+                if let Some(moves) = turns.moves.get(&unit_id) {
+                    for m in moves.iter() {
+                        let ent = commands
+                            .spawn(
+                                TextContainer::from_container(
+                                    ContainerBundle::default().with_width(100.0),
+                                )
+                                .with_text(&format!("to {:?}", m.to)),
+                            )
+                            .id();
+                        queued_movements_root.inner.push(ent);
+                        commands.entity(root_ent).add_child(ent);
+                    }
+                }
+            }
         }
     }
 }
@@ -147,37 +179,37 @@ struct QueuedAttacksRoot {
     attacks: Vec<Entity>,
 }
 
-#[derive(Component, Default)]
-struct QueuedMovement {
-    unit_id: [usize; 2],
-    move_index: usize,
-}
-impl QueuedMovement {
-    pub fn new(unit_id: [usize; 2], move_index: usize) -> Self {
-        return Self {
-            unit_id,
-            move_index,
-        };
-    }
-}
+// #[derive(Component, Default)]
+// struct QueuedMovement {
+//     unit_id: [usize; 2],
+//     move_index: usize,
+// }
+// impl QueuedMovement {
+//     pub fn new(unit_id: [usize; 2], move_index: usize) -> Self {
+//         return Self {
+//             unit_id,
+//             move_index,
+//         };
+//     }
+// }
 
-#[derive(Bundle)]
-struct QueuedMovementBundle {
-    queued_movement: QueuedMovement,
-    container: ContainerBundle,
-}
-impl QueuedMovementBundle {
-    pub fn new(unit_id: [usize; 2], move_index: usize) -> Self {
-        let mut container = ContainerBundle::default();
-        container.node.min_height = Val::Px(SCROLL_LINE_HEIGHT);
-        container.node.max_height = Val::Px(SCROLL_LINE_HEIGHT);
+// #[derive(Bundle)]
+// struct QueuedMovementBundle {
+//     queued_movement: QueuedMovement,
+//     container: ContainerBundle,
+// }
+// impl QueuedMovementBundle {
+//     pub fn new(unit_id: [usize; 2], move_index: usize) -> Self {
+//         let mut container = ContainerBundle::default();
+//         container.node.min_height = Val::Px(SCROLL_LINE_HEIGHT);
+//         container.node.max_height = Val::Px(SCROLL_LINE_HEIGHT);
 
-        return Self {
-            queued_movement: QueuedMovement::new(unit_id, move_index),
-            container,
-        };
-    }
-}
+//         return Self {
+//             queued_movement: QueuedMovement::new(unit_id, move_index),
+//             container,
+//         };
+//     }
+// }
 
 #[derive(Bundle)]
 struct DequeueMovementButtonBundle {

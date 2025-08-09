@@ -7,13 +7,13 @@ use crate::{
 
 #[derive(Event, Debug)]
 pub struct QueueMovementEv {
-    pub unit_i: usize,
+    pub unit_id: [usize; 2],
     pub queued_move: QueuedMove,
 }
 impl QueueMovementEv {
-    pub fn new(unit_i: usize, source: IVec3, dest: IVec3) -> Self {
+    pub fn new(unit_id: [usize; 2], source: IVec3, dest: IVec3) -> Self {
         return Self {
-            unit_i,
+            unit_id,
             queued_move: QueuedMove::new(source, dest),
         };
     }
@@ -21,11 +21,11 @@ impl QueueMovementEv {
 
 #[derive(Event)]
 pub struct DequeueMovementEv {
-    unit_i: usize,
+    pub unit_id: [usize; 2],
 }
 impl DequeueMovementEv {
-    pub fn new(unit_i: usize) -> Self {
-        return Self { unit_i };
+    pub fn new(unit_id: [usize; 2]) -> Self {
+        return Self { unit_id };
     }
 }
 

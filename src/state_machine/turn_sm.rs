@@ -151,7 +151,7 @@ fn queue_movement(
                     u.apply_move_cost(false, path_len);
                     for i in 0..path_len {
                         queue_movement_ev.write(QueueMovementEv::new(
-                            unit_id[1],
+                            unit_id,
                             path[i],
                             path[i + 1],
                         ));

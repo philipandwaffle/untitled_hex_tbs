@@ -1,13 +1,14 @@
 use bevy::{
-    app::{Plugin, Startup, Update},
+    app::{Plugin, PostStartup, Startup, Update},
     ecs::{
         bundle::Bundle,
         component::Component,
         entity::Entity,
         event::EventReader,
+        query::With,
         resource::Resource,
         schedule::{IntoScheduleConfigs, common_conditions::resource_changed},
-        system::{Commands, Res, ResMut},
+        system::{Commands, Query, Res, ResMut},
     },
     math::{IVec3, Quat, vec3},
     platform::collections::HashMap,
@@ -20,10 +21,7 @@ use crate::{
     assets::handles::{Handles, MatKey, MeshKey},
     consts::{ATTACK_LINE_THICKNESS, MOVE_LINE_THICKNESS, VISUAL_Z},
     state_machine::turn_sm::TurnData,
-    turn::{
-        events::{QueueAttackEv, QueueMovementEv},
-        turn::Turns,
-    },
+    turn::events::{DequeueMovementEv, QueueAttackEv, QueueMovementEv},
     world::{hex_map::hex_space::HexSpace, unit::group::Groups},
 };
 
@@ -31,8 +29,11 @@ pub struct VisualsPlugin;
 impl Plugin for VisualsPlugin {
     fn build(&self, app: &mut bevy::app::App) {
         app.insert_resource(UnitLines::default())
-            .add_systems(Startup, setup_lines)
-            .add_systems(Update, (queue_movement, queue_attacks).chain());
+            .add_systems(PostStartup, setup_lines)
+            .add_systems(
+                Update,
+                (queue_movement, queue_attacks, dequeue_movement).chain(),
+            );
     }
 }
 
@@ -54,25 +55,48 @@ fn setup_lines(mut commands: Commands, groups: Res<Groups>, mut lines: ResMut<Un
 fn queue_movement(
     mut commands: Commands,
     mut movement_events: EventReader<QueueMovementEv>,
-    turn_data: Res<TurnData>,
+    mut line_roots: Query<&mut LineRoot>,
     handles: Res<Handles>,
     hex_space: Res<HexSpace>,
-    mut unit_lines: ResMut<UnitLines>,
+    unit_lines: Res<UnitLines>,
 ) {
     for m in movement_events.read() {
-        let line_ent = commands
-            .spawn(LineBundle::new(
-                &handles,
-                &hex_space,
-                MatKey::SkyBlue,
-                MOVE_LINE_THICKNESS,
-                m.queued_move.from,
-                m.queued_move.to,
-            ))
-            .id();
-        unit_lines
-            .roots
-            .insert([turn_data.group_id, m.unit_i], line_ent);
+        if let Some(line_root_ent) = unit_lines.roots.get(&m.unit_id) {
+            if let Ok(mut line_root) = line_roots.get_mut(*line_root_ent) {
+                let line_ent = commands
+                    .spawn(LineBundle::new(
+                        &handles,
+                        &hex_space,
+                        MatKey::SkyBlue,
+                        MOVE_LINE_THICKNESS,
+                        m.queued_move.from,
+                        m.queued_move.to,
+                    ))
+                    .id();
+
+                line_root.movement_lines.push(line_ent);
+            }
+        }
+    }
+}
+
+fn dequeue_movement(
+    mut commands: Commands,
+    mut dequeue_movement_events: EventReader<DequeueMovementEv>,
+    mut line_roots: Query<&mut LineRoot>,
+    lines: Query<Entity, With<Line>>,
+    unit_lines: Res<UnitLines>,
+) {
+    for m in dequeue_movement_events.read() {
+        if let Some(line_root_ent) = unit_lines.roots.get(&m.unit_id) {
+            if let Ok(mut line_root) = line_roots.get_mut(*line_root_ent) {
+                if let Some(line_ent) = line_root.movement_lines.pop() {
+                    if let Ok(line) = lines.get(line_ent) {
+                        commands.entity(line).despawn();
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -126,8 +150,12 @@ impl LineRoot {
     }
 }
 
+#[derive(Component)]
+pub struct Line;
+
 #[derive(Bundle)]
-pub struct LineBundle {
+struct LineBundle {
+    line: Line,
     trans: Transform,
     vis: Visibility,
     mesh: Mesh2d,
@@ -148,6 +176,7 @@ impl LineBundle {
         let dist = dir.length();
         let z_rot = dir.y.atan2(dir.x);
         return Self {
+            line: Line,
             trans: Transform::from_translation(from.midpoint(to).extend(VISUAL_Z))
                 .with_rotation(Quat::from_rotation_z(z_rot))
                 .with_scale(vec3(dist, thickness, 1.0)),

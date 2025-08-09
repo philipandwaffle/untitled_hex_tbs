@@ -1,5 +1,5 @@
 use bevy::{
-    app::{Plugin, Update},
+    app::{Last, Plugin, Update},
     ecs::{
         event::EventReader,
         system::{Res, ResMut},
@@ -28,17 +28,14 @@ impl Plugin for TurnPlugin {
             .add_event::<QueueAttackEv>()
             .insert_resource(Turns::default())
             .add_systems(Update, (queue_movement, queue_attacks))
+            .add_systems(Last, dequeue_movement)
             .add_plugins(VisualsPlugin);
     }
 }
 
-fn queue_movement(
-    mut movement_events: EventReader<QueueMovementEv>,
-    turn_data: Res<TurnData>,
-    mut turns: ResMut<Turns>,
-) {
+fn queue_movement(mut movement_events: EventReader<QueueMovementEv>, mut turns: ResMut<Turns>) {
     for m in movement_events.read() {
-        let unit_id = [turn_data.group_id, m.unit_i];
+        let unit_id = m.unit_id;
 
         if let Some(moves) = turns.moves.get_mut(&unit_id) {
             moves.push(m.queued_move.clone());
@@ -47,6 +44,23 @@ fn queue_movement(
         }
     }
 }
+
+fn dequeue_movement(
+    mut dequeue_movement_ev: EventReader<DequeueMovementEv>,
+    turn_data: Res<TurnData>,
+    mut turns: ResMut<Turns>,
+    mut groups: ResMut<Groups>,
+) {
+    for _ in dequeue_movement_ev.read() {
+        if let Some(unit_id) = turn_data.unit {
+            if let Some(moves) = turns.moves.get_mut(&unit_id) {
+                moves.pop();
+                groups.get_unit_mut(unit_id).apply_move_cost(true, 1);
+            }
+        }
+    }
+}
+
 fn queue_attacks(
     mut attack_events: EventReader<QueueAttackEv>,
     turn_data: Res<TurnData>,

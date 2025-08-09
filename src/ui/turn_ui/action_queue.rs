@@ -20,6 +20,7 @@ use crate::{
         DEQUEUE_MOVEMENT_BUTTON_HOVER, DEQUEUE_MOVEMENT_BUTTON_NORMAL,
         DEQUEUE_MOVEMENT_BUTTON_PRESS, SCROLL_LINE_HEIGHT,
     },
+    highlight::UpdateTraversableEv,
     state_machine::turn_sm::TurnData,
     turn::events::{DequeueMovementEv, QueueMovementEv},
     ui::{ButtonColors, ButtonContainer, ContainerBundle, TextContainer},
@@ -88,13 +89,17 @@ fn queue_movement(
 }
 fn dequeue_movement_pressed(
     turn_data: Res<TurnData>,
-    interactions: Query<(&Interaction), (Changed<Interaction>, With<DequeueMovementButton>)>,
+    interactions: Query<&Interaction, (Changed<Interaction>, With<DequeueMovementButton>)>,
     mut dequeue_movement_ev: EventWriter<DequeueMovementEv>,
+    mut update_traversable_ev: EventWriter<UpdateTraversableEv>,
 ) {
     for interaction in interactions.iter() {
         match interaction {
             Interaction::Pressed => {
-                dequeue_movement_ev.write(DequeueMovementEv::new(turn_data.group_id));
+                if let Some(unit_id) = turn_data.unit {
+                    dequeue_movement_ev.write(DequeueMovementEv::new(unit_id));
+                    update_traversable_ev.write(UpdateTraversableEv);
+                }
             }
             _ => {}
         }

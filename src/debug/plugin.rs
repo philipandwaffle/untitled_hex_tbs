@@ -1,39 +1,34 @@
 use std::fmt::Debug;
 
 use bevy::{
-    app::{App, Last, Plugin, Startup},
+    app::{App, Last, Plugin},
     ecs::{
-        event::{Event, EventReader, event_update_condition},
-        resource::Resource,
+        event::{Event, EventReader},
         schedule::{IntoScheduleConfigs, common_conditions::resource_exists},
-        system::Res,
-        world,
     },
-    gizmos::config,
     log::info,
 };
 
 use crate::{
-    config::MasterConfig,
-    highlight::{UpdateAttackingEv, UpdateHoverEv, UpdateTraversableEv},
-    state_machine::turn_sm::{SelectAttackEv, SelectUnitEv},
     actions::events::{QueueAttackEv, QueueMovementEv},
+    config::MasterConfig,
+    debug::{
+        resource::{
+            DebugQueueAttackEv, DebugQueueMovementEv, DebugSelectAttackEv, DebugSelectUnitEv,
+            DebugUpdateAttackingEv, DebugUpdateHoverEv, DebugUpdateTraversableEv,
+        },
+        state::StateDebugPlugin,
+    },
+    highlight::{UpdateAttackingEv, UpdateHoverEv, UpdateTraversableEv},
+    state_machine::turn_sm::event::{SelectAttackEv, SelectUnitEv},
 };
 
-#[derive(Resource)]
-struct DebugSelectUnitEv;
-#[derive(Resource)]
-struct DebugSelectAttackEv;
-#[derive(Resource)]
-struct DebugUpdateHoverEv;
-#[derive(Resource)]
-struct DebugUpdateTraversableEv;
-#[derive(Resource)]
-struct DebugUpdateAttackingEv;
-#[derive(Resource)]
-struct DebugQueueMovementEv;
-#[derive(Resource)]
-struct DebugQueueAttackEv;
+pub struct DebugPlugin;
+impl Plugin for DebugPlugin {
+    fn build(&self, app: &mut bevy::app::App) {
+        app.add_plugins((EventDebugPlugin, StateDebugPlugin));
+    }
+}
 
 pub struct EventDebugPlugin;
 impl Plugin for EventDebugPlugin {

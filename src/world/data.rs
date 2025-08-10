@@ -6,22 +6,16 @@ use bevy::{
         resource::Resource,
         system::{Query, Res, ResMut},
     },
-    input::{ButtonInput, mouse::MouseButton},
     math::{IVec3, Vec2},
-    render::{
-        camera::Camera,
-        view::{InheritedVisibility, Visibility},
-    },
+    render::{camera::Camera, view::InheritedVisibility},
     transform::components::GlobalTransform,
-    ui::{ComputedNode, Node},
+    ui::ComputedNode,
     window::{PrimaryWindow, Window},
 };
 
 use crate::{
-    highlight::UpdateHoverEv,
-    panning_cam::PanningCam,
-    ui::BlockMouseClick,
-    world::{hex_map::hex_space::HexSpace, unit::group::Groups},
+    highlight::UpdateHoverEv, panning_cam::PanningCam, ui::component::BlockMouseClick,
+    world::hex_map::hex_space::HexSpace,
 };
 
 pub struct WorldDataPlugin;

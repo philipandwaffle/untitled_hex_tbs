@@ -1,7 +1,6 @@
 use bevy::{
     app::{Plugin, PostStartup, Update},
     ecs::{
-        component::Component,
         entity::Entity,
         query::With,
         schedule::{Condition, IntoScheduleConfigs, common_conditions::resource_changed},
@@ -11,8 +10,14 @@ use bevy::{
 };
 
 use crate::{
-    state_machine::turn_sm::TurnData,
-    ui::{ContainerBundle, TextContainer, turn_ui::is_ui_visible},
+    state_machine::turn_sm::resource::TurnData,
+    ui::{
+        bundle::{ContainerBundle, TextContainer},
+        turn_ui::{
+            plugin::is_ui_visible,
+            stats::component::{APText, HPText, StatsRoot},
+        },
+    },
     world::unit::group::Groups,
 };
 
@@ -55,7 +60,7 @@ fn update_text(
     if let Some(unit_id) = turn_data.unit {
         let unit = groups.get_unit(unit_id);
         let hp_text = format!("HP: {}/{}", unit.cur_hp, unit.max_hp);
-        let ap_text = format!("HP: {}/{}", unit.cur_ap, unit.max_ap);
+        let ap_text = format!("AP: {}/{}", unit.cur_ap, unit.max_ap);
 
         for ent in hp_ents {
             *writer.text(ent, 0) = hp_text.clone();
@@ -65,12 +70,3 @@ fn update_text(
         }
     }
 }
-
-#[derive(Component)]
-pub struct StatsRoot;
-
-#[derive(Component)]
-struct HPText;
-
-#[derive(Component)]
-struct APText;

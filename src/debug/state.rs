@@ -8,7 +8,7 @@ use bevy::{
     state::state::{State, States},
 };
 
-use crate::state_machine::turn_sm::TurnState;
+use crate::state_machine::turn_sm::state::TurnState;
 
 pub struct StateDebugPlugin;
 impl Plugin for StateDebugPlugin {

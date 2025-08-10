@@ -18,10 +18,10 @@ use bevy::{
 };
 
 use crate::{
+    actions::events::{DequeueMovementEv, QueueAttackEv, QueueMovementEv},
     assets::handles::{Handles, MatKey, MeshKey},
     consts::{ATTACK_LINE_THICKNESS, MOVE_LINE_THICKNESS, VISUAL_Z},
-    state_machine::turn_sm::TurnData,
-    actions::events::{DequeueMovementEv, QueueAttackEv, QueueMovementEv},
+    state_machine::turn_sm::resource::TurnData,
     world::{hex_map::hex_space::HexSpace, unit::group::Groups},
 };
 

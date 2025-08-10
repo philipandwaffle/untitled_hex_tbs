@@ -1,33 +1,31 @@
-use std::process::CommandArgs;
-
 use bevy::{
-    app::{First, Last, Plugin, PostStartup, PreUpdate, Update},
+    app::{First, Plugin, PostStartup, PreUpdate},
     ecs::{
-        bundle::Bundle,
         children,
-        component::Component,
         entity::Entity,
         event::{EventReader, EventWriter},
         hierarchy::Children,
-        prelude::SpawnRelated,
         query::{Changed, With},
         system::{Commands, Query, Res},
     },
-    ui::{FlexDirection, Interaction, Overflow, Val},
+    prelude::{IntoScheduleConfigs, SpawnRelated},
+    ui::{FlexDirection, Interaction, Overflow},
 };
 
 use crate::{
     actions::{
-        actions::QueuedActions,
         events::{DequeueMovementEv, QueueMovementEv},
-    },
-    consts::{
-        DEQUEUE_MOVEMENT_BUTTON_HOVER, DEQUEUE_MOVEMENT_BUTTON_NORMAL,
-        DEQUEUE_MOVEMENT_BUTTON_PRESS, SCROLL_LINE_HEIGHT,
+        resource::QueuedActions,
     },
     highlight::UpdateTraversableEv,
-    state_machine::turn_sm::{SelectUnitEv, TurnData},
-    ui::{ButtonColors, ButtonContainer, ContainerBundle, TextContainer},
+    state_machine::turn_sm::{event::SelectUnitEv, resource::TurnData},
+    ui::{
+        bundle::{ContainerBundle, TextContainer},
+        turn_ui::queued_actions::{
+            bundle::DequeueMovementButtonBundle,
+            component::{DequeueMovementButton, QueuedActionsRoot, QueuedMovementsRoot},
+        },
+    },
 };
 
 pub struct ActionQueuePlugin;
@@ -165,75 +163,3 @@ fn dequeue_movement(
         }
     }
 }
-
-#[derive(Component)]
-pub struct QueuedActionsRoot;
-
-#[derive(Component, Default)]
-struct QueuedMovementsRoot {
-    inner: Vec<Entity>,
-}
-
-#[derive(Component, Default)]
-struct QueuedAttacksRoot {
-    attacks: Vec<Entity>,
-}
-
-// #[derive(Component, Default)]
-// struct QueuedMovement {
-//     unit_id: [usize; 2],
-//     move_index: usize,
-// }
-// impl QueuedMovement {
-//     pub fn new(unit_id: [usize; 2], move_index: usize) -> Self {
-//         return Self {
-//             unit_id,
-//             move_index,
-//         };
-//     }
-// }
-
-// #[derive(Bundle)]
-// struct QueuedMovementBundle {
-//     queued_movement: QueuedMovement,
-//     container: ContainerBundle,
-// }
-// impl QueuedMovementBundle {
-//     pub fn new(unit_id: [usize; 2], move_index: usize) -> Self {
-//         let mut container = ContainerBundle::default();
-//         container.node.min_height = Val::Px(SCROLL_LINE_HEIGHT);
-//         container.node.max_height = Val::Px(SCROLL_LINE_HEIGHT);
-
-//         return Self {
-//             queued_movement: QueuedMovement::new(unit_id, move_index),
-//             container,
-//         };
-//     }
-// }
-
-#[derive(Bundle)]
-struct DequeueMovementButtonBundle {
-    dequeue_movement: DequeueMovementButton,
-    container: ButtonContainer,
-}
-impl Default for DequeueMovementButtonBundle {
-    fn default() -> Self {
-        Self {
-            dequeue_movement: DequeueMovementButton,
-            container: ButtonContainer::from_container(
-                ContainerBundle::default()
-                    .with_height_px(SCROLL_LINE_HEIGHT)
-                    .with_width(100.0),
-            )
-            .with_colors(
-                ButtonColors::default()
-                    .with_normal(DEQUEUE_MOVEMENT_BUTTON_NORMAL)
-                    .with_hover(DEQUEUE_MOVEMENT_BUTTON_HOVER)
-                    .with_press(DEQUEUE_MOVEMENT_BUTTON_PRESS),
-            ),
-        }
-    }
-}
-
-#[derive(Component)]
-struct DequeueMovementButton;

@@ -1,14 +1,8 @@
 use std::fmt::Debug;
 
-use bevy::{ecs::resource::Resource, math::IVec3, platform::collections::HashMap};
+use bevy::math::IVec3;
 
 use crate::world::attack::Attack;
-
-#[derive(Resource, Default, Clone)]
-pub struct QueuedActions {
-    pub movements: HashMap<[usize; 2], Vec<QueuedMovement>>,
-    pub attacks: HashMap<[usize; 2], Vec<QueuedAttack>>,
-}
 
 #[derive(Clone, Debug)]
 pub struct QueuedMovement {

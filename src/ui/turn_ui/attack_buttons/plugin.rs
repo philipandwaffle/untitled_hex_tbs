@@ -1,28 +1,33 @@
 use bevy::{
     app::{Plugin, PostStartup, Update},
-    color::Color,
     ecs::{
-        bundle::Bundle,
         children,
-        component::Component,
         entity::Entity,
         event::EventWriter,
         hierarchy::Children,
         query::{Changed, With},
-        schedule::{Condition, IntoScheduleConfigs, common_conditions::resource_changed},
+        schedule::{Condition, common_conditions::resource_changed},
         system::{Commands, Query, Res},
     },
-    prelude::SpawnRelated,
+    prelude::{IntoScheduleConfigs, SpawnRelated},
     ui::{
-        Interaction, UiRect, Val,
+        Interaction,
         widget::{Button, Text, TextUiWriter},
     },
 };
 
 use crate::{
-    consts::{ACTION_BUTTON_HOVER, ACTION_BUTTON_NORMAL, ACTION_BUTTON_PRESS},
-    state_machine::turn_sm::{SelectAttackEv, TurnData},
-    ui::{ButtonColors, ButtonContainer, ContainerBundle, TextContainer, turn_ui::is_ui_visible},
+    state_machine::turn_sm::{event::SelectAttackEv, resource::TurnData},
+    ui::{
+        bundle::{ContainerBundle, TextContainer},
+        turn_ui::{
+            attack_buttons::{
+                bundle::ActionButtonBundle,
+                component::{ActionButton, AttackButtonsRoot},
+            },
+            plugin::is_ui_visible,
+        },
+    },
     world::unit::group::Groups,
 };
 
@@ -75,7 +80,7 @@ fn select_attack(
     for (interaction, action_button) in interactions.iter() {
         match interaction {
             Interaction::Pressed => {
-                select_action_ev.write(SelectAttackEv(action_button.0));
+                select_action_ev.write(SelectAttackEv(action_button.index));
             }
             Interaction::Hovered => {}
             _ => {}
@@ -95,41 +100,8 @@ fn update_attack_text(
         let attack_text = unit.get_attack_text();
         for (action_button, children) in action_ents.iter() {
             for text_ent in text_ents.iter_many(children) {
-                *writer.text(text_ent, 0) = attack_text[action_button.0 as usize].clone();
+                *writer.text(text_ent, 0) = attack_text[action_button.index].clone();
             }
         }
     }
 }
-
-#[derive(Component)]
-pub struct AttackButtonsRoot;
-
-#[derive(Bundle)]
-struct ActionButtonBundle {
-    action_button: ActionButton,
-    container: ButtonContainer,
-}
-impl ActionButtonBundle {
-    pub fn new(action_index: usize) -> Self {
-        return Self {
-            action_button: ActionButton(action_index),
-            container: ButtonContainer::from_container(
-                ContainerBundle::default()
-                    .with_width(33.3)
-                    .with_height(100.0)
-                    .with_color(Color::hsla(40.0, 0.65, 0.65, 1.0))
-                    .with_border(UiRect::all(Val::Px(10.0)))
-                    .with_padding(UiRect::all(Val::Px(10.0))),
-            )
-            .with_colors(
-                ButtonColors::default()
-                    .with_normal(ACTION_BUTTON_NORMAL)
-                    .with_hover(ACTION_BUTTON_HOVER)
-                    .with_press(ACTION_BUTTON_PRESS),
-            ),
-        };
-    }
-}
-
-#[derive(Component)]
-struct ActionButton(pub(crate) usize);

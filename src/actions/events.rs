@@ -1,7 +1,7 @@
 use bevy::{ecs::event::Event, math::IVec3};
 
 use crate::{
-    actions::actions::{QueuedAttack, QueuedMovement},
+    actions::queued_actions::{QueuedAttack, QueuedMovement},
     world::attack::Attack,
 };
 

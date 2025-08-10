@@ -6,14 +6,14 @@ use bevy::{
     ecs::{bundle::Bundle, component::Component, entity::Entity, system::Commands},
     math::{IVec3, Quat, Vec2, Vec3, ivec3, vec3},
     render::{mesh::Mesh2d, view::Visibility},
-    sprite::{ColorMaterial, MeshMaterial2d},
+    sprite::MeshMaterial2d,
     transform::components::Transform,
 };
 
 use crate::{
     assets::handles::{Handles, MatKey, MeshKey},
     consts::{HEX_SCALE, HEX_Z},
-    highlight::{HighlightMat, HighlightMatHandle},
+    highlight::HighlightMat,
     spawnable::Spawnable,
     world::effect::Effect,
 };

@@ -3,7 +3,7 @@ use bevy::{
     ecs::{
         bundle::Bundle, component::Component, entity::Entity, resource::Resource, system::Commands,
     },
-    math::{IVec3, Vec2, Vec3, ivec3, vec2, vec3},
+    math::{IVec3, Vec2, Vec3, vec2, vec3},
     platform::collections::HashMap,
     transform::components::Transform,
 };
@@ -14,7 +14,7 @@ use crate::{
     spawnable::Spawnable,
     world::hex_map::{
         HexMap,
-        hex::{CubeHex, Hex, HexBundle, HexMarker},
+        hex::{CubeHex, Hex, HexBundle},
     },
 };
 

@@ -9,12 +9,12 @@ use bevy::{
 };
 
 use crate::{
-    state_machine::turn_sm::{SelectUnitEv, TurnData},
-    actions::actions::QueuedActions,
+    actions::resource::QueuedActions,
+    state_machine::turn_sm::resource::TurnData,
     world::{
         data::WorldData,
         hex_map::{
-            hex::{EnvType, Hex, HexMarker, PropType},
+            hex::{EnvType, HexMarker, PropType},
             hex_map::HexMap,
             hex_space::{HexEnts, HexSpace},
         },
@@ -254,9 +254,6 @@ impl<const LAYERS: usize> HighlightMap<LAYERS> {
         }
     }
 }
-
-#[derive(Resource)]
-pub struct HighlightMatHandle(Handle<HighlightMat>);
 
 #[derive(Asset, TypePath, AsBindGroup, Debug, Clone)]
 pub struct HighlightMat {

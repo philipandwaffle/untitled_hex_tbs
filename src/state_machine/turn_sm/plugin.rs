@@ -1,50 +1,25 @@
-use std::ops::Sub;
-
 use bevy::{
-    app::{First, Plugin, PostUpdate, PreUpdate, Update},
+    app::{First, Plugin, PreUpdate},
     ecs::{
-        event::{Event, EventReader, EventWriter},
-        resource::Resource,
-        schedule::{IntoScheduleConfigs, common_conditions::resource_changed},
+        event::{EventReader, EventWriter},
+        schedule::IntoScheduleConfigs,
         system::{Res, ResMut},
     },
     input::{ButtonInput, mouse::MouseButton},
-    log::{self, info},
-    state::{
-        app::AppExtStates,
-        condition::in_state,
-        state::{NextState, State, States},
-    },
+    state::{app::AppExtStates, condition::in_state, state::NextState},
 };
 
 use crate::{
-    actions::{actions::QueuedActions, events::QueueMovementEv},
+    actions::{resource::QueuedActions, events::QueueMovementEv},
     consts::{BLOCKING_ENV_TYPES, BLOCKING_PROP_TYPES},
     highlight::UpdateTraversableEv,
+    state_machine::turn_sm::{
+        event::{SelectAttackEv, SelectUnitEv},
+        resource::TurnData,
+        state::TurnState,
+    },
     world::{data::WorldData, hex_map::hex_space::HexSpace, unit::group::Groups},
 };
-
-#[derive(Event, Debug)]
-pub struct SelectUnitEv(pub Option<[usize; 2]>);
-
-#[derive(Event, Debug)]
-pub struct SelectAttackEv(pub usize);
-
-#[derive(Resource)]
-pub struct TurnData {
-    pub group_id: usize,
-    pub unit: Option<[usize; 2]>,
-    pub attack: Option<usize>,
-}
-impl Default for TurnData {
-    fn default() -> Self {
-        Self {
-            group_id: 0,
-            unit: None,
-            attack: None,
-        }
-    }
-}
 
 pub struct TurnSMPlugin;
 impl Plugin for TurnSMPlugin {
@@ -60,15 +35,6 @@ impl Plugin for TurnSMPlugin {
             )
             .add_systems(PreUpdate, update_turn_data);
     }
-}
-
-#[derive(States, Default, Debug, Clone, PartialEq, Eq, Hash)]
-pub enum TurnState {
-    #[default]
-    SelectUnit,
-    QueueMovement,
-    QueueAttacks,
-    EndTurn,
 }
 
 fn select_unit(

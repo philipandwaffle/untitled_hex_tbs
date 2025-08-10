@@ -8,11 +8,12 @@ use bevy::{
 };
 
 use crate::{
-    assets::handles::HandlesPlugin, config::ConfigPlugin, debug::DebugPlugin,
-    highlight::HighlightPlugin, panning_cam::PanningCamPlugin,
-    state_machine::turn_sm::TurnSMPlugin, actions::TurnPlugin, ui::UIPlugin, world::WorldPlugin,
+    actions::plugin::TurnPlugin, assets::handles::HandlesPlugin, config::ConfigPlugin,
+    debug::plugin::DebugPlugin, highlight::HighlightPlugin, panning_cam::PanningCamPlugin,
+    state_machine::turn_sm::plugin::TurnSMPlugin, ui::plugin::UIPlugin, world::WorldPlugin,
 };
 
+mod actions;
 mod assets;
 mod config;
 mod consts;
@@ -21,7 +22,6 @@ mod highlight;
 mod panning_cam;
 mod spawnable;
 mod state_machine;
-mod actions;
 mod ui;
 mod world;
 
@@ -53,7 +53,6 @@ fn main() {
                     ..default()
                 }),
             ConfigPlugin::new("config.json"),
-            // TestingPlugin,
             HighlightPlugin,
             DebugPlugin,
             HandlesPlugin,
@@ -65,27 +64,3 @@ fn main() {
         ))
         .run();
 }
-
-// pub struct TestingPlugin;
-// impl Plugin for TestingPlugin {
-//     fn build(&self, app: &mut App) {
-//         app.add_systems(Startup, test);
-//     }
-// }
-
-// fn test(handles: Res<Handles>, mut mats: ResMut<Assets<HighlightMat>>, mut commands: Commands) {
-//     HexBundle::new(
-//         &handles,
-//         &mut mats,
-//         &Hex::from_env(world::hex_map::hex::EnvType::Grass),
-//         vec2(0.0, 0.0),
-//     )
-//     .spawn(&mut commands, ());
-//     HexBundle::new(
-//         &handles,
-//         &mut mats,
-//         &Hex::from_env(world::hex_map::hex::EnvType::Grass),
-//         vec2(0.0, 20.0),
-//     )
-//     .spawn(&mut commands, ());
-// }

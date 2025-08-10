@@ -186,7 +186,7 @@ fn update_attacking(
                         .keys()
                         .into_iter()
                     {
-                        highlight_map.set_highlight(Layer::Traversable, true, *hex);
+                        highlight_map.set_highlight(Layer::Attacking, true, *hex);
                     }
                 }
             }

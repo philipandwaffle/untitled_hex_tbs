@@ -10,7 +10,7 @@ use bevy::{
 };
 
 use crate::{
-    actions::{resource::QueuedActions, events::QueueMovementEv},
+    actions::{events::QueueMovementEv, resource::QueuedActions},
     consts::{BLOCKING_ENV_TYPES, BLOCKING_PROP_TYPES},
     highlight::UpdateTraversableEv,
     state_machine::turn_sm::{
@@ -48,7 +48,7 @@ fn select_unit(
     if mouse_input.just_released(MouseButton::Left) {
         if let Some(cur_hover_hex) = world_data.cur_hover_hex {
             let next_unit = groups.find_unit(cur_hover_hex);
-            select_unit_ev.write(SelectUnitEv(next_unit));
+            select_unit_ev.write(SelectUnitEv::new(next_unit));
 
             if next_unit.is_some() {
                 next_state.set(TurnState::QueueMovement);
@@ -81,7 +81,7 @@ fn queue_movement(
 
             // Selected another unit
             if potential_unit.is_some() {
-                select_unit_ev.write(SelectUnitEv(potential_unit));
+                select_unit_ev.write(SelectUnitEv::new(potential_unit));
                 update_traversable_ev.write(UpdateTraversableEv);
                 return;
             }
@@ -108,7 +108,7 @@ fn queue_movement(
                     // If path can't be taken
                     if path_len == 0 || !u.can_move(path_len) {
                         next_state.set(TurnState::SelectUnit);
-                        select_unit_ev.write(SelectUnitEv(None));
+                        select_unit_ev.write(SelectUnitEv::new(None));
                         update_traversable_ev.write(UpdateTraversableEv);
                         return;
                     }
@@ -125,7 +125,7 @@ fn queue_movement(
                     }
                 } else {
                     next_state.set(TurnState::SelectUnit);
-                    select_unit_ev.write(SelectUnitEv(None));
+                    select_unit_ev.write(SelectUnitEv::new(None));
                     update_traversable_ev.write(UpdateTraversableEv);
                 }
             }
@@ -141,9 +141,9 @@ fn update_turn_data(
     mut select_attack_ev: EventReader<SelectAttackEv>,
 ) {
     for select_unit in select_unit_ev.read() {
-        turn_data.unit = select_unit.0;
+        turn_data.unit = select_unit.unit
     }
     for select_attack in select_attack_ev.read() {
-        turn_data.attack = Some(select_attack.0);
+        turn_data.attack = Some(select_attack.index);
     }
 }

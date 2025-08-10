@@ -80,7 +80,7 @@ fn select_attack(
     for (interaction, action_button) in interactions.iter() {
         match interaction {
             Interaction::Pressed => {
-                select_action_ev.write(SelectAttackEv(action_button.index));
+                select_action_ev.write(SelectAttackEv::new(action_button.index));
             }
             Interaction::Hovered => {}
             _ => {}

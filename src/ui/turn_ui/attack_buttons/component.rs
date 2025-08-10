@@ -1,10 +1,10 @@
 use bevy::ecs::component::Component;
 
 #[derive(Component)]
-pub struct ActionButton {
+pub struct AttackButton {
     pub index: usize,
 }
-impl ActionButton {
+impl AttackButton {
     pub fn new(index: usize) -> Self {
         return Self { index };
     }

@@ -9,19 +9,19 @@ use crate::{
     ui::{
         bundle::{ButtonContainer, ContainerBundle},
         component::ButtonColors,
-        turn_ui::attack_buttons::component::ActionButton,
+        turn_ui::attack_buttons::component::AttackButton,
     },
 };
 
 #[derive(Bundle)]
 pub struct ActionButtonBundle {
-    action_button: ActionButton,
+    action_button: AttackButton,
     container: ButtonContainer,
 }
 impl ActionButtonBundle {
     pub fn new(action_index: usize) -> Self {
         return Self {
-            action_button: ActionButton::new(action_index),
+            action_button: AttackButton::new(action_index),
             container: ButtonContainer::from_container(
                 ContainerBundle::default()
                     .with_width(33.3)

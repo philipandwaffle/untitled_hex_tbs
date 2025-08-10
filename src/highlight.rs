@@ -62,6 +62,9 @@ pub struct UpdateHoverEv;
 pub struct UpdateTraversableEv;
 
 #[derive(Event, Debug)]
+pub struct ClearTraversableEv;
+
+#[derive(Event, Debug)]
 pub struct UpdateAttackingEv;
 
 pub struct HighlightPlugin;
@@ -70,6 +73,7 @@ impl Plugin for HighlightPlugin {
         app.add_plugins(Material2dPlugin::<HighlightMat>::default())
             .add_event::<UpdateHoverEv>()
             .add_event::<UpdateTraversableEv>()
+            .add_event::<ClearTraversableEv>()
             .add_event::<UpdateAttackingEv>()
             .add_systems(Startup, setup_highlight_map)
             .add_systems(
@@ -78,8 +82,10 @@ impl Plugin for HighlightPlugin {
                     update_hover,
                     update_attacking,
                     update_traversable,
+                    clear_traversable,
                     update_materials,
-                ),
+                )
+                    .chain(),
             );
     }
 }
@@ -149,6 +155,15 @@ fn update_traversable(
                 highlight_map.set_highlight(Layer::Traversable, true, hex);
             }
         }
+    }
+}
+
+fn clear_traversable(
+    mut ev: EventReader<ClearTraversableEv>,
+    mut highlight_map: ResMut<HighlightMap>,
+) {
+    for _ in ev.read() {
+        highlight_map.clear_highlight(Layer::Traversable);
     }
 }
 

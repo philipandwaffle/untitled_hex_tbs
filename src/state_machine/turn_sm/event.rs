@@ -12,10 +12,10 @@ impl SelectUnitEv {
 
 #[derive(Event, Debug)]
 pub struct SelectAttackEv {
-    pub index: usize,
+    pub index: Option<usize>,
 }
 impl SelectAttackEv {
-    pub fn new(index: usize) -> Self {
+    pub fn new(index: Option<usize>) -> Self {
         return Self { index };
     }
 }

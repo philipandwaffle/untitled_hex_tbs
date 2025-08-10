@@ -144,6 +144,6 @@ fn update_turn_data(
         turn_data.unit = select_unit.unit
     }
     for select_attack in select_attack_ev.read() {
-        turn_data.attack = Some(select_attack.index);
+        turn_data.attack = select_attack.index;
     }
 }

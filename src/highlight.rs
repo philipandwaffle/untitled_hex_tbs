@@ -10,7 +10,7 @@ use bevy::{
 
 use crate::{
     state_machine::turn_sm::{SelectUnitEv, TurnData},
-    turn::turn::Turns,
+    actions::actions::QueuedActions,
     world::{
         data::WorldData,
         hex_map::{
@@ -121,7 +121,7 @@ fn update_traversable(
     mut highlight_map: ResMut<HighlightMap>,
     turn_data: Res<TurnData>,
     groups: Res<Groups>,
-    turns: Res<Turns>,
+    turns: Res<QueuedActions>,
     hex_space: Res<HexSpace>,
 ) {
     for _ in update_traversable_ev.read() {
@@ -129,7 +129,7 @@ fn update_traversable(
         if let Some(unit_id) = turn_data.unit {
             let u = groups.get_unit(unit_id);
             let mut source = u.pos;
-            if let Some(queued_moves) = turns.moves.get(&unit_id) {
+            if let Some(queued_moves) = turns.movements.get(&unit_id) {
                 if let Some(last_move) = queued_moves.last() {
                     source = last_move.to;
                 }

@@ -18,9 +18,9 @@ use bevy::{
 };
 
 use crate::{
+    actions::{actions::QueuedActions, events::QueueMovementEv},
     consts::{BLOCKING_ENV_TYPES, BLOCKING_PROP_TYPES},
     highlight::UpdateTraversableEv,
-    turn::{events::QueueMovementEv, turn::Turns},
     world::{data::WorldData, hex_map::hex_space::HexSpace, unit::group::Groups},
 };
 
@@ -98,7 +98,7 @@ fn queue_movement(
     mut groups: ResMut<Groups>,
     hex_space: Res<HexSpace>,
     world_data: Res<WorldData>,
-    turns: Res<Turns>,
+    turns: Res<QueuedActions>,
     mut next_state: ResMut<NextState<TurnState>>,
     mut select_attack_ev: EventReader<SelectAttackEv>,
     mut select_unit_ev: EventWriter<SelectUnitEv>,
@@ -126,7 +126,7 @@ fn queue_movement(
 
                 // Calculate path unit will take
                 let mut from = u.pos;
-                if let Some(last_movement) = turns.moves.get(&unit_id) {
+                if let Some(last_movement) = turns.movements.get(&unit_id) {
                     if let Some(last_move) = last_movement.last() {
                         from = last_move.to;
                     }

@@ -17,16 +17,16 @@ use bevy::{
 };
 
 use crate::{
+    actions::{
+        actions::QueuedActions,
+        events::{DequeueMovementEv, QueueMovementEv},
+    },
     consts::{
         DEQUEUE_MOVEMENT_BUTTON_HOVER, DEQUEUE_MOVEMENT_BUTTON_NORMAL,
         DEQUEUE_MOVEMENT_BUTTON_PRESS, SCROLL_LINE_HEIGHT,
     },
     highlight::UpdateTraversableEv,
     state_machine::turn_sm::{SelectUnitEv, TurnData},
-    turn::{
-        events::{DequeueMovementEv, QueueMovementEv},
-        turn::Turns,
-    },
     ui::{ButtonColors, ButtonContainer, ContainerBundle, TextContainer},
 };
 
@@ -73,7 +73,7 @@ fn change_unit(
     mut commands: Commands,
     mut select_unit_ev: EventReader<SelectUnitEv>,
     mut movement_root: Query<(Entity, &mut QueuedMovementsRoot)>,
-    turns: Res<Turns>,
+    turns: Res<QueuedActions>,
 ) {
     for potential_unit_id in select_unit_ev.read() {
         if let Ok((root_ent, mut queued_movements_root)) = movement_root.single_mut() {
@@ -81,7 +81,7 @@ fn change_unit(
             queued_movements_root.inner.clear();
 
             if let Some(unit_id) = potential_unit_id.0 {
-                if let Some(moves) = turns.moves.get(&unit_id) {
+                if let Some(moves) = turns.movements.get(&unit_id) {
                     for m in moves.iter() {
                         let ent = commands
                             .spawn(
@@ -124,7 +124,7 @@ fn queue_movement(
 }
 fn dequeue_movement_pressed(
     turn_data: Res<TurnData>,
-    turns: Res<Turns>,
+    turns: Res<QueuedActions>,
     interactions: Query<&Interaction, (Changed<Interaction>, With<DequeueMovementButton>)>,
     mut dequeue_movement_ev: EventWriter<DequeueMovementEv>,
     mut update_traversable_ev: EventWriter<UpdateTraversableEv>,
@@ -134,7 +134,7 @@ fn dequeue_movement_pressed(
             Interaction::Pressed => {
                 if let Some(unit_id) = turn_data.unit {
                     if turns
-                        .moves
+                        .movements
                         .get(&unit_id)
                         .is_none_or(|moves| moves.len() == 0)
                     {

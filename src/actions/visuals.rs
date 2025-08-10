@@ -1,5 +1,5 @@
 use bevy::{
-    app::{Plugin, PostStartup, Startup, Update},
+    app::{Plugin, PostStartup, Update},
     ecs::{
         bundle::Bundle,
         component::Component,
@@ -7,7 +7,7 @@ use bevy::{
         event::EventReader,
         query::With,
         resource::Resource,
-        schedule::{IntoScheduleConfigs, common_conditions::resource_changed},
+        schedule::IntoScheduleConfigs,
         system::{Commands, Query, Res, ResMut},
     },
     math::{IVec3, Quat, vec3},
@@ -21,7 +21,7 @@ use crate::{
     assets::handles::{Handles, MatKey, MeshKey},
     consts::{ATTACK_LINE_THICKNESS, MOVE_LINE_THICKNESS, VISUAL_Z},
     state_machine::turn_sm::TurnData,
-    turn::events::{DequeueMovementEv, QueueAttackEv, QueueMovementEv},
+    actions::events::{DequeueMovementEv, QueueAttackEv, QueueMovementEv},
     world::{hex_map::hex_space::HexSpace, unit::group::Groups},
 };
 

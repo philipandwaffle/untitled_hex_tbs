@@ -10,7 +10,7 @@ use bevy::{
 use crate::{
     assets::handles::HandlesPlugin, config::ConfigPlugin, debug::DebugPlugin,
     highlight::HighlightPlugin, panning_cam::PanningCamPlugin,
-    state_machine::turn_sm::TurnSMPlugin, turn::TurnPlugin, ui::UIPlugin, world::WorldPlugin,
+    state_machine::turn_sm::TurnSMPlugin, actions::TurnPlugin, ui::UIPlugin, world::WorldPlugin,
 };
 
 mod assets;
@@ -21,7 +21,7 @@ mod highlight;
 mod panning_cam;
 mod spawnable;
 mod state_machine;
-mod turn;
+mod actions;
 mod ui;
 mod world;
 

@@ -17,7 +17,7 @@ use crate::{
     config::MasterConfig,
     highlight::{UpdateAttackingEv, UpdateHoverEv, UpdateTraversableEv},
     state_machine::turn_sm::{SelectAttackEv, SelectUnitEv},
-    turn::events::{QueueAttackEv, QueueMovementEv},
+    actions::events::{QueueAttackEv, QueueMovementEv},
 };
 
 #[derive(Resource)]

@@ -1,27 +1,27 @@
+use std::collections::HashMap;
+
 use bevy::{
     app::{Plugin, PostStartup, Update},
     ecs::{
-        bundle::Bundle,
-        component::Component,
         entity::Entity,
         event::EventReader,
         query::With,
-        resource::Resource,
         schedule::IntoScheduleConfigs,
         system::{Commands, Query, Res, ResMut},
     },
-    math::{IVec3, Quat, vec3},
-    platform::collections::HashMap,
-    render::{mesh::Mesh2d, view::Visibility},
-    sprite::{ColorMaterial, MeshMaterial2d},
-    transform::components::Transform,
 };
 
 use crate::{
-    actions::events::{DequeueMovementEv, QueueAttackEv, QueueMovementEv},
-    assets::handles::{Handles, MatKey, MeshKey},
-    consts::{ATTACK_LINE_THICKNESS, MOVE_LINE_THICKNESS, VISUAL_Z},
-    state_machine::turn_sm::resource::TurnData,
+    actions::{
+        events::{DequeueMovementEv, QueueAttackEv, QueueMovementEv},
+        visuals::{
+            bundle::LineBundle,
+            component::{Line, LineRoot},
+            resource::UnitLines,
+        },
+    },
+    assets::handles::{Handles, MatKey},
+    consts::{ATTACK_LINE_THICKNESS, MOVE_LINE_THICKNESS},
     world::{hex_map::hex_space::HexSpace, unit::group::Groups},
 };
 
@@ -103,86 +103,22 @@ fn dequeue_movement(
 fn queue_attacks(
     mut commands: Commands,
     mut attack_events: EventReader<QueueAttackEv>,
-    turn_data: Res<TurnData>,
     groups: Res<Groups>,
     handles: Res<Handles>,
     hex_space: Res<HexSpace>,
     mut unit_lines: ResMut<UnitLines>,
 ) {
     for a in attack_events.read() {
-        let unit_id = [turn_data.group_id, a.unit_i];
         let line_ent = commands
             .spawn(LineBundle::new(
                 &handles,
                 &hex_space,
                 MatKey::Red,
                 ATTACK_LINE_THICKNESS,
-                groups.get_unit(unit_id).pos,
+                groups.get_unit(a.unit_id).pos,
                 a.queued_attack.target,
             ))
             .id();
-        unit_lines.roots.insert(unit_id, line_ent);
-    }
-}
-
-#[derive(Resource, Default)]
-pub struct UnitLines {
-    roots: HashMap<[usize; 2], Entity>,
-}
-
-#[derive(Component)]
-pub struct LineRoot {
-    unit_id: [usize; 2],
-    trans: Transform,
-    vis: Visibility,
-    movement_lines: Vec<Entity>,
-    attack_lines: Vec<Entity>,
-}
-impl LineRoot {
-    pub fn new(unit_id: [usize; 2]) -> Self {
-        return Self {
-            unit_id: unit_id,
-            trans: Transform::default(),
-            vis: Visibility::Visible,
-            movement_lines: vec![],
-            attack_lines: vec![],
-        };
-    }
-}
-
-#[derive(Component)]
-pub struct Line;
-
-#[derive(Bundle)]
-struct LineBundle {
-    line: Line,
-    trans: Transform,
-    vis: Visibility,
-    mesh: Mesh2d,
-    mat: MeshMaterial2d<ColorMaterial>,
-}
-impl LineBundle {
-    pub fn new(
-        handles: &Handles,
-        hex_space: &HexSpace,
-        mat_key: MatKey,
-        thickness: f32,
-        from: IVec3,
-        to: IVec3,
-    ) -> Self {
-        let from = hex_space.ihex_to_pixel(from);
-        let to = hex_space.ihex_to_pixel(to);
-        let dir = to - from;
-        let dist = dir.length();
-        let z_rot = dir.y.atan2(dir.x);
-        return Self {
-            line: Line,
-            trans: Transform::from_translation(from.midpoint(to).extend(VISUAL_Z))
-                .with_rotation(Quat::from_rotation_z(z_rot))
-                .with_scale(vec3(dist, thickness, 1.0)),
-            vis: Visibility::Inherited,
-            mesh: Mesh2d(handles.get_mesh(MeshKey::Rectangle)),
-            mat: MeshMaterial2d(handles.get_mat(mat_key)),
-        };
+        unit_lines.roots.insert(a.unit_id, line_ent);
     }
 }

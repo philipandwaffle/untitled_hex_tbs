@@ -45,16 +45,13 @@ fn queue_movement(
 
 fn dequeue_movement(
     mut dequeue_movement_ev: EventReader<DequeueMovementEv>,
-    turn_data: Res<TurnData>,
     mut turns: ResMut<QueuedActions>,
     mut groups: ResMut<Groups>,
 ) {
-    for _ in dequeue_movement_ev.read() {
-        if let Some(unit_id) = turn_data.unit {
-            if let Some(moves) = turns.movements.get_mut(&unit_id) {
-                moves.pop();
-                groups.get_unit_mut(unit_id).apply_move_cost(true, 1);
-            }
+    for ev in dequeue_movement_ev.read() {
+        if let Some(moves) = turns.movements.get_mut(&ev.unit_id) {
+            moves.pop();
+            groups.get_unit_mut(ev.unit_id).apply_move_cost(true, 1);
         }
     }
 }

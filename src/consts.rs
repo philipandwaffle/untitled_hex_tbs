@@ -1,4 +1,4 @@
-use bevy::color::Color;
+use bevy::color::{Color, Hsla};
 
 use crate::world::hex_map::hex::{EnvType, PropType};
 
@@ -28,3 +28,14 @@ pub const DEQUEUE_MOVEMENT_BUTTON_PRESS: Color = Color::hsla(240.0, 0.65, 0.65, 
 // Path finding
 pub const BLOCKING_ENV_TYPES: [EnvType; 1] = [EnvType::Water];
 pub const BLOCKING_PROP_TYPES: [PropType; 1] = [PropType::Wall];
+
+// Highlights
+pub const NUM_HIGHLIGHT_LAYERS: usize = 5;
+pub const HIGHLIGHT_COLORS: [Hsla; NUM_HIGHLIGHT_LAYERS] = [
+    Hsla::hsl(0.0, 1.0, 1.0),
+    Hsla::hsl(0.0, 1.0, 1.0),
+    Hsla::hsl(0.0, 1.0, 1.0),
+    Hsla::hsl(135.0, 1.0, 1.0),
+    Hsla::hsl(135.0, 1.0, 1.0),
+];
+pub const HIGHLIGHT_INTENSITIES: [f32; NUM_HIGHLIGHT_LAYERS] = [1.0, 1.0, 0.2, 0.2, 0.2];

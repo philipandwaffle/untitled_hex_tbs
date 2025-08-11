@@ -13,7 +13,7 @@ use bevy::{
 use crate::{
     assets::handles::{Handles, MatKey, MeshKey},
     consts::{HEX_SCALE, HEX_Z},
-    highlight::HighlightMat,
+    highlight::asset::HighlightMat,
     spawnable::Spawnable,
     world::effect::Effect,
 };

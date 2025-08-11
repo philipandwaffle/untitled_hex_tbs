@@ -17,7 +17,7 @@ use crate::{
         events::{DequeueMovementEv, QueueMovementEv},
         resource::QueuedActions,
     },
-    highlight::UpdateTraversableEv,
+    highlight::event::UpdateTraversableEv,
     state_machine::turn_sm::{event::SelectUnitEv, resource::TurnData},
     ui::{
         bundle::{ContainerBundle, TextContainer},

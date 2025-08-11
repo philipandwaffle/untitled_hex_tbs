@@ -15,7 +15,7 @@ use crate::{
         resource::QueuedActions,
     },
     consts::{BLOCKING_ENV_TYPES, BLOCKING_PROP_TYPES},
-    highlight::{UpdateAttackingEv, UpdateTraversableEv},
+    highlight::event::{UpdateAttackingEv, UpdateTraversableEv},
     state_machine::turn_sm::{
         event::{SelectAttackEv, SelectUnitEv},
         resource::TurnData,

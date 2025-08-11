@@ -19,8 +19,8 @@ use crate::{
         },
         state::StateDebugPlugin,
     },
-    highlight::{UpdateAttackingEv, UpdateHoverEv, UpdateTraversableEv},
-    state_machine::turn_sm::event::{SelectAttackEv, SelectUnitEv},
+    highlight::event::*,
+    state_machine::turn_sm::event::*,
 };
 
 pub struct DebugPlugin;

@@ -1,12 +1,16 @@
 use bevy::{
     app::{First, Plugin, PreUpdate},
     ecs::{
-        event::{EventReader, EventWriter},
+        event::{Event, EventReader, EventWriter},
         schedule::IntoScheduleConfigs,
         system::{Res, ResMut},
     },
     input::{ButtonInput, mouse::MouseButton},
-    state::{app::AppExtStates, condition::in_state, state::NextState},
+    state::{
+        app::AppExtStates,
+        condition::in_state,
+        state::{NextState, OnEnter, OnExit},
+    },
 };
 
 use crate::{
@@ -15,13 +19,20 @@ use crate::{
         resource::QueuedActions,
     },
     consts::{BLOCKING_ENV_TYPES, BLOCKING_PROP_TYPES},
-    highlight::event::{UpdateAttackingEv, UpdateTraversableEv},
+    highlight::{
+        event::{ClearLayerEv, UpdateAttackableEv, UpdateAttackingEv, UpdateTraversableEv},
+        layers::Layer,
+    },
     state_machine::turn_sm::{
         event::{SelectAttackEv, SelectUnitEv},
         resource::TurnData,
         state::TurnState,
     },
-    world::{data::WorldData, hex_map::hex_space::HexSpace, unit::group::Groups},
+    world::{
+        data::WorldData,
+        hex_map::{hex::Traversable, hex_space::HexSpace},
+        unit::group::Groups,
+    },
 };
 
 pub struct TurnSMPlugin;
@@ -36,9 +47,22 @@ impl Plugin for TurnSMPlugin {
                 First,
                 queue_movement.run_if(in_state(TurnState::QueueMovement)),
             )
-            .add_systems(First, attack_hex.run_if(in_state(TurnState::QueueAttacks)))
+            .add_systems(OnExit(TurnState::QueueMovement), clear_traversable)
+            .add_systems(
+                OnEnter(TurnState::QueueAttack),
+                send_event::<UpdateAttackableEv>,
+            )
+            .add_systems(First, queue_attack.run_if(in_state(TurnState::QueueAttack)))
             .add_systems(PreUpdate, update_turn_data);
     }
+}
+
+fn clear_traversable(mut clear_layer_ev: EventWriter<ClearLayerEv>) {
+    clear_layer_ev.write(ClearLayerEv::new(Layer::Traversable));
+}
+
+fn send_event<E: Event + Default>(mut ev: EventWriter<E>) {
+    ev.write(E::default());
 }
 
 fn select_unit(
@@ -78,7 +102,7 @@ fn queue_movement(
     if !select_attack_ev.is_empty() {
         select_attack_ev.clear();
 
-        next_state.set(TurnState::QueueAttacks);
+        next_state.set(TurnState::QueueAttack);
     } else if mouse_input.just_released(MouseButton::Left) {
         if let Some(cur_hover_hex) = world_data.cur_hover_hex {
             let potential_unit = groups.find_unit(cur_hover_hex);
@@ -137,7 +161,7 @@ fn queue_movement(
     }
 }
 
-fn attack_hex(
+fn queue_attack(
     turn_data: Res<TurnData>,
     mouse_input: Res<ButtonInput<MouseButton>>,
     mut groups: ResMut<Groups>,
@@ -149,6 +173,7 @@ fn attack_hex(
     mut select_unit_ev: EventWriter<SelectUnitEv>,
     mut queue_attack_ev: EventWriter<QueueAttackEv>,
     mut update_attacking_ev: EventWriter<UpdateAttackingEv>,
+    mut update_attackable_ev: EventWriter<UpdateAttackableEv>,
 ) {
     if world_data.cur_hover_hex != world_data.prev_hover_hex {
         update_attacking_ev.write(UpdateAttackingEv);

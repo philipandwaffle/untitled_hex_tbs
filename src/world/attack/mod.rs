@@ -1,9 +1,14 @@
 use std::collections::HashMap;
 
 use bevy::math::IVec3;
+
+mod applicator;
+mod foo;
 pub mod line_of_sight;
+mod rangefinder;
 
 use crate::world::{
+    attack::{applicator::Applicator, rangefinder::Rangefinder},
     effect::{Damage, Effect},
     hex_map::{
         hex::{ICubeHex, PropType},
@@ -56,6 +61,15 @@ impl Attack for Grenade {
         }
     }
 
+    fn get_attackable_hexes(&self, target_hex: IVec3, hex_space: &HexSpace) -> Vec<IVec3> {
+        return hex_space
+            .map
+            .flood_fill(target_hex, self.radius, &vec![], &vec![])
+            .keys()
+            .map(|h| *h)
+            .collect();
+    }
+
     fn usable(&self, unit: &Unit) -> bool {
         return self.ap_cost <= unit.cur_ap;
     }
@@ -83,9 +97,12 @@ impl Attack for Grenade {
 
 pub struct Melee {}
 
+pub trait A: Applicator + Rangefinder {}
+
 pub trait Attack {
     fn can_target(&self, source: IVec3, target: IVec3) -> bool;
     fn get_effected_hexes(&self, target_hex: IVec3, hex_space: &HexSpace) -> HashMap<IVec3, u32>;
+    fn get_attackable_hexes(&self, target_hex: IVec3, hex_space: &HexSpace) -> Vec<IVec3>;
     fn apply_effects(&self, target_hex: IVec3, hex_space: &mut HexSpace);
 
     fn usable(&self, unit: &Unit) -> bool;

@@ -68,6 +68,12 @@ impl<const NUM_EFFECTS: usize> Attack for LOSAOE<NUM_EFFECTS> {
             .collect::<HashMap<IVec3, u32>>();
     }
 
+    fn get_attackable_hexes(&self, source: IVec3, hex_space: &HexSpace) -> Vec<IVec3> {
+        hex_space
+            .map
+            .los_fill(source, self.range, 0.1, &vec![], &vec![PropType::Wall])
+    }
+
     fn apply_effects(&self, target_hex: IVec3, hex_space: &mut HexSpace) {
         let effected_hexes = self.get_effected_hexes(target_hex, hex_space);
         if let Some(max_dist) = effected_hexes.into_iter().map(|(_, dist)| dist).max() {

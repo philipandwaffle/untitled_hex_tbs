@@ -30,18 +30,20 @@ pub struct HighlightPlugin;
 impl Plugin for HighlightPlugin {
     fn build(&self, app: &mut App) {
         app.add_plugins(Material2dPlugin::<HighlightMat>::default())
+            .add_event::<ClearLayerEv>()
             .add_event::<UpdateHoverEv>()
             .add_event::<UpdateTraversableEv>()
-            .add_event::<ClearTraversableEv>()
+            .add_event::<UpdateAttackableEv>()
             .add_event::<UpdateAttackingEv>()
             .add_systems(Startup, setup_highlight_map)
             .add_systems(
                 PostUpdate,
                 (
+                    clear_layer,
                     update_hover,
-                    update_attacking,
                     update_traversable,
-                    clear_traversable,
+                    update_attackable,
+                    update_attacking,
                     update_materials,
                 )
                     .chain(),
@@ -58,6 +60,12 @@ fn setup_highlight_map(mut commands: Commands, hex_space: Res<HexSpace>) {
             .add_hex(*hex, [false; NUM_HIGHLIGHT_LAYERS]);
     }
     commands.insert_resource(highlight_map);
+}
+
+fn clear_layer(mut ev: EventReader<ClearLayerEv>, mut highlight_map: ResMut<HighlightMap>) {
+    for layer in ev.read() {
+        highlight_map.clear_highlight(layer.inner);
+    }
 }
 
 fn update_hover(
@@ -109,23 +117,24 @@ fn update_traversable(
     }
 }
 
-fn clear_traversable(
-    mut ev: EventReader<ClearTraversableEv>,
-    mut highlight_map: ResMut<HighlightMap>,
-) {
-    for _ in ev.read() {
-        highlight_map.clear_highlight(Layer::Traversable);
-    }
-}
-
 fn update_attackable(
-    mut update_attacking_ev: EventReader<UpdateAttackingEv>,
+    mut update_attackable_ev: EventReader<UpdateAttackableEv>,
     mut highlight_map: ResMut<HighlightMap>,
     turn_data: Res<TurnData>,
-    world_data: Res<WorldData>,
     groups: Res<Groups>,
     hex_space: Res<HexSpace>,
 ) {
+    for _ in update_attackable_ev.read() {
+        highlight_map.clear_highlight(Layer::Attackable);
+        if let Some(unit_id) = turn_data.unit {
+            if let Some(attack_index) = turn_data.attack {
+                let u = groups.get_unit(unit_id);
+                for hex in u.attacks[attack_index].get_attackable_hexes(u.pos, &hex_space) {
+                    highlight_map.set_highlight(Layer::Attackable, true, hex);
+                }
+            }
+        }
+    }
 }
 
 fn update_attacking(

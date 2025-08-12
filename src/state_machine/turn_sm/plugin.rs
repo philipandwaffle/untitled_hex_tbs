@@ -1,11 +1,12 @@
 use bevy::{
-    app::{First, Plugin, PreUpdate},
+    app::{First, Plugin, PreUpdate, Update},
     ecs::{
         event::{Event, EventReader, EventWriter},
-        schedule::IntoScheduleConfigs,
+        schedule::{Condition, IntoScheduleConfigs, common_conditions::resource_changed},
         system::{Res, ResMut},
     },
     input::{ButtonInput, mouse::MouseButton},
+    render::batching::gpu_preprocessing::InstanceInputUniformBuffer,
     state::{
         app::AppExtStates,
         condition::in_state,
@@ -49,8 +50,12 @@ impl Plugin for TurnSMPlugin {
             )
             .add_systems(OnExit(TurnState::QueueMovement), clear_traversable)
             .add_systems(
-                OnEnter(TurnState::QueueAttack),
-                send_event::<UpdateAttackableEv>,
+                Update,
+                send_event::<UpdateAttackableEv>.run_if(
+                    resource_changed::<TurnData>.and(
+                        in_state(TurnState::QueueMovement).or(in_state(TurnState::QueueAttack)),
+                    ),
+                ),
             )
             .add_systems(First, queue_attack.run_if(in_state(TurnState::QueueAttack)))
             .add_systems(PreUpdate, update_turn_data);
@@ -161,6 +166,10 @@ fn queue_movement(
     }
 }
 
+// fn update_attack_highlights(mut update_attackable_ev: EventWriter<UpdateAttackableEv>) {
+//     update_attackable_ev.write(UpdateAttackableEv);
+// }
+
 fn queue_attack(
     turn_data: Res<TurnData>,
     mouse_input: Res<ButtonInput<MouseButton>>,
@@ -169,7 +178,7 @@ fn queue_attack(
     world_data: Res<WorldData>,
     turns: Res<QueuedActions>,
     mut next_state: ResMut<NextState<TurnState>>,
-    mut select_attack_ev: EventWriter<SelectAttackEv>,
+    mut select_attack_ev_w: EventWriter<SelectAttackEv>,
     mut select_unit_ev: EventWriter<SelectUnitEv>,
     mut queue_attack_ev: EventWriter<QueueAttackEv>,
     mut update_attacking_ev: EventWriter<UpdateAttackingEv>,
@@ -185,7 +194,7 @@ fn queue_attack(
             if let Some(unit_id) = groups.find_unit(cur_hover_hex) {
                 if unit_id[0] == turn_data.group_id {
                     select_unit_ev.write(SelectUnitEv::new(Some(unit_id)));
-                    select_attack_ev.write(SelectAttackEv::new(None));
+                    select_attack_ev_w.write(SelectAttackEv::new(None));
 
                     next_state.set(TurnState::QueueMovement);
                     return;
@@ -200,6 +209,17 @@ fn queue_attack(
                     ));
                 }
             }
+        }
+    }
+}
+
+fn attack_deselected(
+    mut select_attack_ev: EventReader<SelectAttackEv>,
+    mut next_state: ResMut<NextState<TurnState>>,
+) {
+    for ev in select_attack_ev.read() {
+        if ev.index.is_none() {
+        } else {
         }
     }
 }

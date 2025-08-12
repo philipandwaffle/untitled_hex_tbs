@@ -1,7 +1,7 @@
 use std::f32::INFINITY;
 
 use bevy::{
-    app::{Plugin, Startup, Update},
+    app::{Plugin, PostStartup, Startup, Update},
     core_pipeline::core_2d::Camera2d,
     ecs::{
         bundle::Bundle,
@@ -15,19 +15,29 @@ use bevy::{
     transform::components::Transform,
 };
 
-const PAN_SPEED: f32 = 10.0;
-const ZOOM_SPEED: f32 = 0.5;
-const MIN_ZOOM: Option<f32> = Some(0.02);
+use crate::consts::{MIN_ZOOM, PAN_SPEED, START_ZOOM, ZOOM_SPEED};
+
 pub struct PanningCamPlugin;
 impl Plugin for PanningCamPlugin {
     fn build(&self, app: &mut bevy::app::App) {
         app.add_systems(Startup, spawn_cam)
+            .add_systems(PostStartup, set_cam_zoom)
             .add_systems(Update, pan_cam);
     }
 }
 
 pub fn spawn_cam(mut commands: Commands) {
     commands.spawn(PanningCamBundle::default());
+}
+
+pub fn set_cam_zoom(mut cam: Query<(&mut Projection, &PanningCam)>) {
+    if let Ok((mut p, pc)) = cam.single_mut() {
+        if let Some(start_zoom) = pc.start_zoom {
+            if let Projection::Orthographic(op) = p.as_mut() {
+                op.scale = start_zoom;
+            }
+        }
+    }
 }
 
 pub fn pan_cam(
@@ -94,6 +104,7 @@ impl Default for PanningCamBundle {
 
 #[derive(Component)]
 pub struct PanningCam {
+    start_zoom: Option<f32>,
     max_zoom: Option<f32>,
     min_zoom: Option<f32>,
     panning_speed: f32,
@@ -102,6 +113,7 @@ pub struct PanningCam {
 impl Default for PanningCam {
     fn default() -> Self {
         Self {
+            start_zoom: START_ZOOM,
             max_zoom: None,
             min_zoom: MIN_ZOOM,
             panning_speed: PAN_SPEED,

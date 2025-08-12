@@ -9,6 +9,8 @@ pub struct DebugUpdateHoverEv;
 #[derive(Resource)]
 pub struct DebugUpdateTraversableEv;
 #[derive(Resource)]
+pub struct DebugUpdateAttackableEv;
+#[derive(Resource)]
 pub struct DebugUpdateAttackingEv;
 #[derive(Resource)]
 pub struct DebugQueueMovementEv;

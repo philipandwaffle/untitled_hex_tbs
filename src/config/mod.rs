@@ -22,6 +22,7 @@ pub struct Events {
     pub select_attack_ev: bool,
     pub update_hover_ev: bool,
     pub update_traversable_ev: bool,
+    pub update_attackable_ev: bool,
     pub update_attacking_ev: bool,
     pub queue_movement_ev: bool,
     pub queue_attack_ev: bool,

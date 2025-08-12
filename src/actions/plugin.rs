@@ -10,9 +10,8 @@ use crate::{
     actions::{
         events::{DequeueMovementEv, QueueAttackEv, QueueMovementEv},
         resource::QueuedActions,
-        visuals::VisualsPlugin,
+        visuals::plugin::VisualsPlugin,
     },
-    state_machine::turn_sm::resource::TurnData,
     world::unit::group::Groups,
 };
 
@@ -56,11 +55,7 @@ fn dequeue_movement(
     }
 }
 
-fn queue_attacks(
-    mut attack_events: EventReader<QueueAttackEv>,
-    turn_data: Res<TurnData>,
-    mut turns: ResMut<QueuedActions>,
-) {
+fn queue_attacks(mut attack_events: EventReader<QueueAttackEv>, mut turns: ResMut<QueuedActions>) {
     for a in attack_events.read() {
         // turns.inner[turn_data.group_id].push_attack(&a.unit_i, a.queued_attack.clone());
     }

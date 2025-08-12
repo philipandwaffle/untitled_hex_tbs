@@ -9,7 +9,7 @@ use bevy::{
 
 use crate::{
     actions::plugin::TurnPlugin, assets::handles::HandlesPlugin, config::ConfigPlugin,
-    debug::plugin::DebugPlugin, highlight::HighlightPlugin, panning_cam::PanningCamPlugin,
+    debug::plugin::DebugPlugin, highlight::plugin::HighlightPlugin, panning_cam::PanningCamPlugin,
     state_machine::turn_sm::plugin::TurnSMPlugin, ui::plugin::UIPlugin, world::WorldPlugin,
 };
 

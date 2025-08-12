@@ -1,99 +1,58 @@
-use std::ops::{Index, IndexMut};
-
 use bevy::{
-    asset::Handle,
-    prelude::*,
-    reflect::TypePath,
-    render::render_resource::{AsBindGroup, ShaderRef},
-    sprite::{Material2d, Material2dPlugin},
+    app::{App, Plugin, PostUpdate, Startup},
+    asset::Assets,
+    ecs::{
+        event::EventReader,
+        query::With,
+        schedule::IntoScheduleConfigs,
+        system::{Commands, Query, Res, ResMut},
+    },
+    math::vec3,
+    sprite::{Material2dPlugin, MeshMaterial2d},
 };
 
 use crate::{
     actions::resource::QueuedActions,
+    consts::{HIGHLIGHT_COLORS, HIGHLIGHT_INTENSITIES, NUM_HIGHLIGHT_LAYERS},
+    highlight::{asset::HighlightMat, event::*, layers::Layer, resource::HighlightMap},
     state_machine::turn_sm::resource::TurnData,
     world::{
         data::WorldData,
         hex_map::{
             hex::{EnvType, HexMarker, PropType},
-            hex_map::HexMap,
             hex_space::{HexEnts, HexSpace},
         },
         unit::group::Groups,
     },
 };
 
-pub const SHADER_ASSET_PATH: &str = "shaders/highlight.wgsl";
-pub const NUM_HIGHLIGHT_LAYERS: usize = 4;
-
-#[derive(Clone, Copy)]
-enum Layer {
-    Debug,
-    Hover,
-    Attacking,
-    Traversable,
-}
-
-impl<T> Index<Layer> for [T] {
-    type Output = T;
-    fn index(&self, index: Layer) -> &Self::Output {
-        match index {
-            Layer::Debug => &self[0],
-            Layer::Hover => &self[1],
-            Layer::Attacking => &self[2],
-            Layer::Traversable => &self[3],
-        }
-    }
-}
-impl<T> IndexMut<Layer> for [T] {
-    fn index_mut(&mut self, index: Layer) -> &mut Self::Output {
-        match index {
-            Layer::Debug => &mut self[0],
-            Layer::Hover => &mut self[1],
-            Layer::Attacking => &mut self[2],
-            Layer::Traversable => &mut self[3],
-        }
-    }
-}
-
-#[derive(Event, Debug)]
-pub struct UpdateHoverEv;
-
-#[derive(Event, Debug)]
-pub struct UpdateTraversableEv;
-
-#[derive(Event, Debug)]
-pub struct UpdateAttackingEv;
-
 pub struct HighlightPlugin;
 impl Plugin for HighlightPlugin {
     fn build(&self, app: &mut App) {
         app.add_plugins(Material2dPlugin::<HighlightMat>::default())
+            .add_event::<ClearLayerEv>()
             .add_event::<UpdateHoverEv>()
             .add_event::<UpdateTraversableEv>()
+            .add_event::<UpdateAttackableEv>()
             .add_event::<UpdateAttackingEv>()
             .add_systems(Startup, setup_highlight_map)
             .add_systems(
                 PostUpdate,
                 (
+                    clear_layer,
                     update_hover,
-                    update_attacking,
                     update_traversable,
+                    update_attackable,
+                    update_attacking,
                     update_materials,
-                ),
+                )
+                    .chain(),
             );
     }
 }
 
 fn setup_highlight_map(mut commands: Commands, hex_space: Res<HexSpace>) {
-    let mut highlight_map = HighlightMap::new(
-        [
-            Hsla::hsl(0.0, 1.0, 1.0),
-            Hsla::hsl(0.0, 1.0, 1.0),
-            Hsla::hsl(0.0, 1.0, 1.0),
-            Hsla::hsl(135.0, 1.0, 1.0),
-        ],
-        [1.0, 1.0, 0.2, 0.2],
-    );
+    let mut highlight_map = HighlightMap::new(HIGHLIGHT_COLORS, HIGHLIGHT_INTENSITIES);
 
     for hex in hex_space.map.inner.keys() {
         highlight_map
@@ -101,6 +60,12 @@ fn setup_highlight_map(mut commands: Commands, hex_space: Res<HexSpace>) {
             .add_hex(*hex, [false; NUM_HIGHLIGHT_LAYERS]);
     }
     commands.insert_resource(highlight_map);
+}
+
+fn clear_layer(mut ev: EventReader<ClearLayerEv>, mut highlight_map: ResMut<HighlightMap>) {
+    for layer in ev.read() {
+        highlight_map.clear_highlight(layer.inner);
+    }
 }
 
 fn update_hover(
@@ -152,6 +117,29 @@ fn update_traversable(
     }
 }
 
+fn update_attackable(
+    mut update_attackable_ev: EventReader<UpdateAttackableEv>,
+    mut highlight_map: ResMut<HighlightMap>,
+    turn_data: Res<TurnData>,
+    groups: Res<Groups>,
+    hex_space: Res<HexSpace>,
+) {
+    for _ in update_attackable_ev.read() {
+        highlight_map.clear_highlight(Layer::Attackable);
+        if let Some(unit_id) = turn_data.unit {
+            if let Some(attack_index) = turn_data.attack {
+                let u = groups.get_unit(unit_id);
+                for hex in u.attacks[attack_index]
+                    .rangefinder
+                    .get_attackable(u.pos, &hex_space)
+                {
+                    highlight_map.set_highlight(Layer::Attackable, true, hex);
+                }
+            }
+        }
+    }
+}
+
 fn update_attacking(
     mut update_attacking_ev: EventReader<UpdateAttackingEv>,
     mut highlight_map: ResMut<HighlightMap>,
@@ -167,11 +155,12 @@ fn update_attacking(
                 if let Some(hover_pos) = world_data.cur_hover_hex {
                     let u = groups.get_unit(unit_id);
                     for hex in u.attacks[attack_index]
+                        .applicator
                         .get_effected_hexes(hover_pos, &hex_space)
                         .keys()
                         .into_iter()
                     {
-                        highlight_map.set_highlight(Layer::Traversable, true, *hex);
+                        highlight_map.set_highlight(Layer::Attacking, true, *hex);
                     }
                 }
             }
@@ -187,7 +176,7 @@ fn update_materials(
 ) {
     if let Ok(hexc_ents) = hex_ents.single() {
         while !highlight_map.needs_update.is_empty() {
-            let hex: IVec3 = highlight_map.needs_update.pop().unwrap();
+            let hex = highlight_map.needs_update.pop().unwrap();
 
             if let Ok(mat) = hexes.get(hexc_ents.ents[&hex]) {
                 if let Some(mat) = mats.get_mut(mat) {
@@ -211,71 +200,5 @@ fn update_materials(
                 }
             }
         }
-    }
-}
-
-#[derive(Resource)]
-pub struct HighlightMap<const LAYERS: usize = NUM_HIGHLIGHT_LAYERS> {
-    map: HexMap<[bool; LAYERS]>,
-    tints: [Hsla; LAYERS],
-    intensities: [f32; LAYERS],
-    needs_update: Vec<IVec3>,
-}
-impl<const LAYERS: usize> HighlightMap<LAYERS> {
-    pub fn new(tints: [Hsla; LAYERS], intensities: [f32; LAYERS]) -> Self {
-        return Self {
-            map: HexMap::new(),
-            tints,
-            intensities,
-            needs_update: vec![],
-        };
-    }
-
-    pub fn get(&self, pos: &IVec3) -> Option<&[bool; LAYERS]> {
-        return self.map.inner.get(pos);
-    }
-
-    pub fn get_mut(&mut self, pos: &IVec3) -> Option<&mut [bool; LAYERS]> {
-        return self.map.inner.get_mut(pos);
-    }
-
-    fn set_highlight(&mut self, layer: Layer, value: bool, pos: IVec3) {
-        if let Some(highlight) = self.get_mut(&pos) {
-            highlight[layer] = value;
-            self.needs_update.push(pos);
-        }
-    }
-    fn clear_highlight(&mut self, layer: Layer) {
-        for (hex, layers) in self.map.inner.iter_mut() {
-            if layers[layer] {
-                layers[layer] = false;
-                self.needs_update.push(*hex);
-            }
-        }
-    }
-}
-
-#[derive(Asset, TypePath, AsBindGroup, Debug, Clone)]
-pub struct HighlightMat {
-    #[uniform(0)]
-    pub color: Vec3,
-    #[uniform(1)]
-    pub tint_color: Vec3,
-    #[uniform(2)]
-    pub intensity: f32,
-}
-impl HighlightMat {
-    pub fn new(color: Vec3, tint_color: Vec3) -> Self {
-        return Self {
-            color,
-            tint_color,
-            intensity: 0.0,
-        };
-    }
-}
-
-impl Material2d for HighlightMat {
-    fn fragment_shader() -> ShaderRef {
-        SHADER_ASSET_PATH.into()
     }
 }

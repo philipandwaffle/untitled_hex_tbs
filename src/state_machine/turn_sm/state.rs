@@ -5,6 +5,6 @@ pub enum TurnState {
     #[default]
     SelectUnit,
     QueueMovement,
-    QueueAttacks,
+    QueueAttack,
     EndTurn,
 }

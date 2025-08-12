@@ -15,6 +15,7 @@ use bevy::{
         widget::{Button, Text, TextUiWriter},
     },
 };
+use serde_json::value::Index;
 
 use crate::{
     state_machine::turn_sm::{event::SelectAttackEv, resource::TurnData},
@@ -23,7 +24,7 @@ use crate::{
         turn_ui::{
             attack_buttons::{
                 bundle::ActionButtonBundle,
-                component::{ActionButton, AttackButtonsRoot},
+                component::{AttackButton, AttackButtonsRoot},
             },
             plugin::is_ui_visible,
         },
@@ -35,12 +36,10 @@ pub struct AttackButtonsPlugin;
 impl Plugin for AttackButtonsPlugin {
     fn build(&self, app: &mut bevy::app::App) {
         app.add_systems(PostStartup, setup_attack_buttons)
-            // .add_systems(Update, update_attack_text)
+            .add_systems(Update, select_attack.run_if(is_ui_visible))
             .add_systems(
                 Update,
-                (select_attack, update_attack_text)
-                    .chain()
-                    .run_if(is_ui_visible.and(resource_changed::<TurnData>)),
+                update_attack_text.run_if(is_ui_visible.and(resource_changed::<TurnData>)),
             );
     }
 }
@@ -74,24 +73,31 @@ fn setup_attack_buttons(mut commands: Commands, root: Query<Entity, With<AttackB
 }
 
 fn select_attack(
-    interactions: Query<(&Interaction, &ActionButton), (Changed<Interaction>, With<Button>)>,
+    interactions: Query<(&Interaction, &AttackButton), (Changed<Interaction>, With<Button>)>,
+    turn_data: Res<TurnData>,
     mut select_action_ev: EventWriter<SelectAttackEv>,
 ) {
-    for (interaction, action_button) in interactions.iter() {
-        match interaction {
-            Interaction::Pressed => {
-                select_action_ev.write(SelectAttackEv(action_button.index));
+    for (_, action_button) in interactions
+        .iter()
+        .filter(|(i, _)| **i == Interaction::Pressed)
+    {
+        let index = action_button.index;
+
+        if let Some(cur_index) = turn_data.attack {
+            if cur_index == index {
+                select_action_ev.write(SelectAttackEv::new(None));
+                return;
             }
-            Interaction::Hovered => {}
-            _ => {}
         }
+
+        select_action_ev.write(SelectAttackEv::new(Some(index)));
     }
 }
 
 fn update_attack_text(
     turn_data: Res<TurnData>,
     groups: Res<Groups>,
-    action_ents: Query<(&ActionButton, &Children)>,
+    action_ents: Query<(&AttackButton, &Children)>,
     text_ents: Query<Entity, With<Text>>,
     mut writer: TextUiWriter,
 ) {

@@ -10,7 +10,7 @@ use bevy::{
 
 use crate::{
     assets::handles::Handles,
-    highlight::HighlightMat,
+    highlight::asset::HighlightMat,
     spawnable::Spawnable,
     world::hex_map::{
         HexMap,

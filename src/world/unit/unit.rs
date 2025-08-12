@@ -1,11 +1,8 @@
-use std::{
-    fmt::Display,
-    ops::{Index, IndexMut},
-};
+use std::fmt::Display;
 
-use bevy::{ecs::resource::Resource, math::IVec3};
+use bevy::math::IVec3;
 
-use crate::world::{attack::Attack, hex_map::hex::ICubeHex};
+use crate::world::attack::attacks::Attack;
 
 // #[derive(Debug)]
 pub struct Unit {
@@ -16,7 +13,7 @@ pub struct Unit {
     pub max_ap: u32,
     pub cur_move_dist: u32,
     pub max_move_dist: u32,
-    pub attacks: [Box<dyn Attack + Send + Sync>; 3],
+    pub attacks: [Attack; 3],
 }
 impl Unit {
     pub fn new(
@@ -24,7 +21,7 @@ impl Unit {
         max_hp: u32,
         max_ap: u32,
         max_move_dist: u32,
-        attacks: [Box<dyn Attack + Send + Sync>; 3],
+        attacks: [Attack; 3],
     ) -> Self {
         return Self {
             pos,
@@ -44,6 +41,20 @@ impl Unit {
 
     pub fn can_move(&self, distance: usize) -> bool {
         return distance as u32 <= self.get_move_range();
+    }
+
+    pub fn can_attack(&self, attack_index: usize) -> bool {
+        return self.attacks[attack_index].get_ap_cost() <= self.cur_ap;
+    }
+
+    pub fn apply_attack_cost(&mut self, add: bool, attack_index: usize) {
+        let ap_cost = self.attacks[attack_index].get_ap_cost();
+
+        if add {
+            self.cur_move_dist += ap_cost
+        } else {
+            self.cur_move_dist -= ap_cost
+        }
     }
 
     pub fn apply_move_cost(&mut self, add: bool, distance: usize) {

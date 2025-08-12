@@ -14,7 +14,7 @@ use bevy::{
 };
 
 use crate::{
-    highlight::UpdateHoverEv, panning_cam::PanningCam, ui::component::BlockMouseClick,
+    highlight::event::UpdateHoverEv, panning_cam::PanningCam, ui::component::BlockMouseClick,
     world::hex_map::hex_space::HexSpace,
 };
 

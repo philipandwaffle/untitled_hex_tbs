@@ -1,10 +1,11 @@
 {
     "debug": {
         "events": {
-            "select_unit_ev": false,
-            "select_attack_ev": false,
+            "select_unit_ev": true,
+            "select_attack_ev": true,
             "update_hover_ev": false,
             "update_traversable_ev": false,
+            "update_attackable_ev": true,
             "update_attacking_ev": false,
             "queue_movement_ev": false,
             "queue_attack_ev": false

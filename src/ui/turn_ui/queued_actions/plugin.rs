@@ -17,7 +17,7 @@ use crate::{
         events::{DequeueMovementEv, QueueMovementEv},
         resource::QueuedActions,
     },
-    highlight::UpdateTraversableEv,
+    highlight::event::UpdateTraversableEv,
     state_machine::turn_sm::{event::SelectUnitEv, resource::TurnData},
     ui::{
         bundle::{ContainerBundle, TextContainer},
@@ -73,12 +73,12 @@ fn change_unit(
     mut movement_root: Query<(Entity, &mut QueuedMovementsRoot)>,
     turns: Res<QueuedActions>,
 ) {
-    for potential_unit_id in select_unit_ev.read() {
+    for ev in select_unit_ev.read() {
         if let Ok((root_ent, mut queued_movements_root)) = movement_root.single_mut() {
             commands.entity(root_ent).despawn_related::<Children>();
             queued_movements_root.inner.clear();
 
-            if let Some(unit_id) = potential_unit_id.0 {
+            if let Some(unit_id) = ev.unit {
                 if let Some(moves) = turns.movements.get(&unit_id) {
                     for m in moves.iter() {
                         let ent = commands

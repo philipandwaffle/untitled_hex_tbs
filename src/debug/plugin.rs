@@ -12,15 +12,9 @@ use bevy::{
 use crate::{
     actions::events::{QueueAttackEv, QueueMovementEv},
     config::MasterConfig,
-    debug::{
-        resource::{
-            DebugQueueAttackEv, DebugQueueMovementEv, DebugSelectAttackEv, DebugSelectUnitEv,
-            DebugUpdateAttackingEv, DebugUpdateHoverEv, DebugUpdateTraversableEv,
-        },
-        state::StateDebugPlugin,
-    },
-    highlight::{UpdateAttackingEv, UpdateHoverEv, UpdateTraversableEv},
-    state_machine::turn_sm::event::{SelectAttackEv, SelectUnitEv},
+    debug::{resource::*, state::StateDebugPlugin},
+    highlight::event::*,
+    state_machine::turn_sm::event::*,
 };
 
 pub struct DebugPlugin;
@@ -52,6 +46,9 @@ impl Plugin for EventDebugPlugin {
         if events.update_traversable_ev {
             app.insert_resource(DebugUpdateTraversableEv);
         }
+        if events.update_attackable_ev {
+            app.insert_resource(DebugUpdateAttackableEv);
+        }
         if events.update_attacking_ev {
             app.insert_resource(DebugUpdateAttackingEv);
         }
@@ -70,6 +67,8 @@ impl Plugin for EventDebugPlugin {
                 debug_event::<UpdateHoverEv>.run_if(resource_exists::<DebugUpdateHoverEv>),
                 debug_event::<UpdateTraversableEv>
                     .run_if(resource_exists::<DebugUpdateTraversableEv>),
+                debug_event::<UpdateAttackableEv>
+                    .run_if(resource_exists::<DebugUpdateAttackableEv>),
                 debug_event::<UpdateAttackingEv>.run_if(resource_exists::<DebugUpdateAttackingEv>),
                 debug_event::<QueueMovementEv>.run_if(resource_exists::<DebugQueueMovementEv>),
                 debug_event::<QueueAttackEv>.run_if(resource_exists::<DebugQueueAttackEv>),

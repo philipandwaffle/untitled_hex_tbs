@@ -11,7 +11,7 @@ use crate::{
     highlight::asset::HighlightMat,
     spawnable::Spawnable,
     world::hex_map::{
-        hex::{EnvType, Hex},
+        hex::{env::r#type::EnvType, hex::Hex},
         hex_map::HexMap,
         hex_space::{HexSpace, HexSpaceBundle},
     },
@@ -57,7 +57,7 @@ mod test_hex_space {
     use bevy::math::IVec3;
 
     use crate::world::hex_map::{
-        hex::{EnvType, Hex, ICubeHex},
+        hex::{env::r#type::EnvType, hex::Hex, hex_extension::ICubeHex},
         hex_map::HexMap,
     };
 

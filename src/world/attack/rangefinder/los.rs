@@ -3,7 +3,7 @@ use bevy::math::IVec3;
 use crate::world::{
     attack::rangefinder::Rangefinder,
     hex_map::{
-        hex::{EnvType, PropType},
+        hex::{env::r#type::EnvType, prop::r#type::PropType},
         hex_space::HexSpace,
     },
 };

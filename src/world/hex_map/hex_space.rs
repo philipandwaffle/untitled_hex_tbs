@@ -14,7 +14,7 @@ use crate::{
     spawnable::Spawnable,
     world::hex_map::{
         HexMap,
-        hex::{CubeHex, Hex, HexBundle},
+        hex::{bundle::HexBundle, hex::Hex, hex_extension::CubeHex},
     },
 };
 

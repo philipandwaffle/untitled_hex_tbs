@@ -19,7 +19,7 @@ use crate::{
     world::{
         data::WorldData,
         hex_map::{
-            hex::{EnvType, HexMarker, PropType},
+            hex::{component::HexMarker, env::r#type::EnvType, prop::r#type::PropType},
             hex_space::{HexEnts, HexSpace},
         },
         unit::group::Groups,
@@ -185,14 +185,14 @@ fn update_materials(
                         for i in 0..NUM_HIGHLIGHT_LAYERS {
                             if highlight_vec[i] {
                                 highlight_layer = Some(i);
-                                continue;
+                                break;
                             }
                         }
                     }
 
                     if let Some(layer) = highlight_layer {
                         let hsla = highlight_map.tints[layer];
-                        mat.tint_color = vec3(hsla.alpha, hsla.saturation, hsla.lightness);
+                        mat.tint_color = vec3(hsla.hue, hsla.saturation, hsla.lightness);
                         mat.intensity = highlight_map.intensities[layer];
                     } else {
                         mat.intensity = 0.0;

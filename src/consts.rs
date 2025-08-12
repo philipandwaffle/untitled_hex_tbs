@@ -1,6 +1,6 @@
 use bevy::color::{Color, Hsla};
 
-use crate::world::hex_map::hex::{EnvType, PropType};
+use crate::world::hex_map::hex::{env::r#type::EnvType, prop::r#type::PropType};
 
 // z ordering
 pub const HEX_Z: f32 = -0.2;
@@ -33,15 +33,15 @@ pub const BLOCKING_PROP_TYPES: [PropType; 1] = [PropType::Wall];
 pub const NUM_HIGHLIGHT_LAYERS: usize = 5;
 pub const HIGHLIGHT_COLORS: [Hsla; NUM_HIGHLIGHT_LAYERS] = [
     Hsla::hsl(0.0, 1.0, 1.0),   // Debug
+    Hsla::hsl(40.0, 1.0, 0.6),  // Attacking
     Hsla::hsl(0.0, 1.0, 1.0),   // Hover
-    Hsla::hsl(0.0, 1.0, 1.0),   // Attacking
-    Hsla::hsl(135.0, 1.0, 1.0), // Attackable
-    Hsla::hsl(135.0, 1.0, 1.0), // Traversable
+    Hsla::hsl(0.0, 1.0, 0.6),   // Attackable
+    Hsla::hsl(135.0, 1.0, 0.6), // Traversable
 ];
 pub const HIGHLIGHT_INTENSITIES: [f32; NUM_HIGHLIGHT_LAYERS] = [
     1.0, // Debug
-    1.0, // Hover
-    0.2, // Attacking
+    0.5, // Attacking
+    0.2, // Hover
     0.2, // Attackable
     0.2, // Traversable
 ];
@@ -50,4 +50,4 @@ pub const HIGHLIGHT_INTENSITIES: [f32; NUM_HIGHLIGHT_LAYERS] = [
 pub const PAN_SPEED: f32 = 10.0;
 pub const ZOOM_SPEED: f32 = 0.5;
 pub const MIN_ZOOM: Option<f32> = Some(0.02);
-pub const START_ZOOM: Option<f32> = Some(0.1);
+pub const START_ZOOM: Option<f32> = Some(0.05);

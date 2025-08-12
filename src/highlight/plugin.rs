@@ -129,7 +129,10 @@ fn update_attackable(
         if let Some(unit_id) = turn_data.unit {
             if let Some(attack_index) = turn_data.attack {
                 let u = groups.get_unit(unit_id);
-                for hex in u.attacks[attack_index].get_attackable_hexes(u.pos, &hex_space) {
+                for hex in u.attacks[attack_index]
+                    .rangefinder
+                    .get_attackable(u.pos, &hex_space)
+                {
                     highlight_map.set_highlight(Layer::Attackable, true, hex);
                 }
             }
@@ -152,6 +155,7 @@ fn update_attacking(
                 if let Some(hover_pos) = world_data.cur_hover_hex {
                     let u = groups.get_unit(unit_id);
                     for hex in u.attacks[attack_index]
+                        .applicator
                         .get_effected_hexes(hover_pos, &hex_space)
                         .keys()
                         .into_iter()

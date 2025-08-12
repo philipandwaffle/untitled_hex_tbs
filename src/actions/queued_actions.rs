@@ -2,7 +2,7 @@ use std::fmt::Debug;
 
 use bevy::math::IVec3;
 
-use crate::world::attack::Attack;
+use crate::world::attack::attacks::Attack;
 
 #[derive(Clone, Debug)]
 pub struct QueuedMovement {
@@ -18,21 +18,14 @@ impl QueuedMovement {
     }
 }
 
+#[derive(Clone)]
 pub struct QueuedAttack {
     pub target: IVec3,
-    pub attack: Box<dyn Attack + Send + Sync>,
+    pub attack: Attack,
 }
 impl QueuedAttack {
-    pub fn new(target: IVec3, attack: Box<dyn Attack + Send + Sync>) -> Self {
+    pub fn new(target: IVec3, attack: Attack) -> Self {
         return Self { target, attack };
-    }
-}
-impl Clone for QueuedAttack {
-    fn clone(&self) -> Self {
-        return Self {
-            target: self.target,
-            attack: self.attack.clone_attack(),
-        };
     }
 }
 impl Debug for QueuedAttack {

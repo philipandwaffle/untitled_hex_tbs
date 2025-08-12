@@ -12,7 +12,7 @@ use crate::{
     assets::handles::Handles,
     spawnable::Spawnable,
     world::{
-        attack::{Grenade, line_of_sight::LOSAOE},
+        attack::attacks::{AsAttack, grenade::Grenade, gunshot::Gunshot, melee::Melee},
         effect::Damage,
         hex_map::{hex::PropType, hex_space::HexSpace},
         unit::{group::Groups, unit::Unit, unit_bundle::UnitBundle},
@@ -36,32 +36,14 @@ impl Plugin for UnitPlugin {
                 10,
                 10,
                 4,
-                [
-                    Box::new(LOSAOE::new(
-                        "Grenade",
-                        "Throw an explosive that is blocked by walls",
-                        [Box::new(Damage::new(3))],
-                        [|x| x],
-                        vec![],
-                        vec![PropType::Wall],
-                        2,
-                        5,
-                        2,
-                    )),
-                    Box::new(Grenade::default()),
-                    Box::new(Grenade::default()),
-                ],
+                [Gunshot.as_attack(), Grenade.as_attack(), Melee.as_attack()],
             ),
             Unit::new(
                 ivec3(-6, 6, 0),
                 10,
                 10,
                 4,
-                [
-                    Box::new(Grenade::default()),
-                    Box::new(Grenade::default()),
-                    Box::new(Grenade::default()),
-                ],
+                [Gunshot.as_attack(), Grenade.as_attack(), Melee.as_attack()],
             ),
         ]]);
         app.add_event::<MoveUnitEv>()

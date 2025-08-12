@@ -196,7 +196,7 @@ fn queue_attack(
                     queue_attack_ev.write(QueueAttackEv::new(
                         unit_id,
                         unit.pos,
-                        unit.attacks[attack_i].clone_attack(),
+                        unit.attacks[attack_i].clone(),
                     ));
                 }
             }

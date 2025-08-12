@@ -2,7 +2,7 @@ use bevy::{ecs::event::Event, math::IVec3};
 
 use crate::{
     actions::queued_actions::{QueuedAttack, QueuedMovement},
-    world::attack::Attack,
+    world::attack::attacks::Attack,
 };
 
 #[derive(Event, Debug)]
@@ -35,7 +35,7 @@ pub struct QueueAttackEv {
     pub queued_attack: QueuedAttack,
 }
 impl QueueAttackEv {
-    pub fn new(unit_id: [usize; 2], source: IVec3, attack: Box<dyn Attack + Send + Sync>) -> Self {
+    pub fn new(unit_id: [usize; 2], source: IVec3, attack: Attack) -> Self {
         return Self {
             unit_id,
             queued_attack: QueuedAttack::new(source, attack),

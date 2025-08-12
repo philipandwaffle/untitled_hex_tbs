@@ -2,16 +2,16 @@ use std::collections::HashMap;
 
 use bevy::math::IVec3;
 
-use crate::world::hex_map::{
-    hex::{EnvType, ICubeHex, PropType},
-    hex_space::HexSpace,
+use crate::world::{
+    attack::applicator::Applicator,
+    effect::Effect,
+    hex_map::{
+        hex::{EnvType, ICubeHex, PropType},
+        hex_space::HexSpace,
+    },
 };
 
-pub trait Applicator {
-    fn get_effected_hexes(&self, target_hex: IVec3, hex_space: &HexSpace) -> HashMap<IVec3, u32>;
-    fn apply_effects(&self, target_hex: IVec3, hex_space: &mut HexSpace);
-}
-
+#[derive(Clone)]
 pub struct LOSAOE {
     r: u32,
     los_thickness: f32,
@@ -34,8 +34,22 @@ impl Applicator for LOSAOE {
             .collect();
     }
 
-    fn apply_effects(&self, target_hex: IVec3, hex_space: &mut HexSpace) {
-        todo!()
+    fn apply_effects(
+        &self,
+        effects: Vec<Box<dyn Effect + Sync + Send>>,
+        target_hex: IVec3,
+        hex_space: &mut HexSpace,
+    ) {
+        for (hex, dist) in self.get_effected_hexes(target_hex, hex_space) {
+            let scale = dist as f32 / self.r as f32;
+            if let Some(hex) = hex_space.map.get_mut_hex(&hex) {
+                hex.apply_effects(effects.iter().map(|e| e.scale(scale)).collect());
+            }
+        }
+    }
+
+    fn clone_applicator(&self) -> Box<dyn Applicator + Sync + Send> {
+        return Box::new(self.clone());
     }
 }
 impl LOSAOE {

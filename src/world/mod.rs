@@ -3,7 +3,6 @@ use bevy::app::Plugin;
 use crate::world::{data::WorldDataPlugin, hex_map::HexMapPlugin, unit::UnitPlugin};
 
 pub mod attack;
-mod consts;
 pub mod data;
 pub mod effect;
 pub mod hex_map;

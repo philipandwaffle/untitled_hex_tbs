@@ -3,18 +3,18 @@ use bevy::{
     ecs::{
         bundle::Bundle, component::Component, entity::Entity, resource::Resource, system::Commands,
     },
-    math::{IVec3, Vec2, Vec3, ivec3, vec2, vec3},
+    math::{IVec3, Vec2, Vec3, vec2, vec3},
     platform::collections::HashMap,
     transform::components::Transform,
 };
 
 use crate::{
     assets::handles::Handles,
-    highlight::HighlightMat,
+    highlight::asset::HighlightMat,
     spawnable::Spawnable,
     world::hex_map::{
         HexMap,
-        hex::{CubeHex, Hex, HexBundle, HexMarker},
+        hex::{CubeHex, Hex, HexBundle},
     },
 };
 
@@ -66,7 +66,7 @@ impl Spawnable<(&Handles, &HexSpace, &mut Assets<HighlightMat>)> for HexSpaceBun
         // let mut hex_ents = Vec::with_capacity(hex_space.map.data.len());
         let mut hex_ents = HashMap::<IVec3, Entity>::new();
 
-        for (pos, hex) in hex_space.map.data.iter() {
+        for (pos, hex) in hex_space.map.inner.iter() {
             hex_ents.insert(
                 *pos,
                 HexBundle::new(handles, mats, hex, *pos, hex_space.ihex_to_pixel(*pos))

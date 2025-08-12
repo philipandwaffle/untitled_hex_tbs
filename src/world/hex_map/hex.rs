@@ -6,18 +6,16 @@ use bevy::{
     ecs::{bundle::Bundle, component::Component, entity::Entity, system::Commands},
     math::{IVec3, Quat, Vec2, Vec3, ivec3, vec3},
     render::{mesh::Mesh2d, view::Visibility},
-    sprite::{ColorMaterial, MeshMaterial2d},
+    sprite::MeshMaterial2d,
     transform::components::Transform,
 };
 
 use crate::{
     assets::handles::{Handles, MatKey, MeshKey},
-    highlight::{HighlightMat, HighlightMatHandle},
+    consts::{HEX_SCALE, HEX_Z},
+    highlight::asset::HighlightMat,
     spawnable::Spawnable,
-    world::{
-        consts::{HEX_SCALE, HEX_Z},
-        effect::Effect,
-    },
+    world::effect::Effect,
 };
 
 #[derive(Component)]
@@ -65,7 +63,7 @@ impl Spawnable<()> for HexBundle {
 
 #[derive(Default)]
 pub struct Hex {
-    pub props: Vec<Prop>,
+    pub props: Vec<PropType>,
     pub env_type: EnvType,
     pub effects: Vec<Box<dyn Effect + Sync + Send>>,
 }
@@ -82,7 +80,11 @@ impl Hex {
         self.effects.append(&mut effects);
     }
 
-    pub fn matches_filter(&self, env_type_filter: &Vec<EnvType>, prop_filter: &Vec<Prop>) -> bool {
+    pub fn matches_filter(
+        &self,
+        env_type_filter: &Vec<EnvType>,
+        prop_filter: &Vec<PropType>,
+    ) -> bool {
         return env_type_filter.contains(&self.env_type)
             || prop_filter.iter().any(|p| self.props.contains(p));
     }
@@ -94,15 +96,15 @@ impl Traversable for Hex {
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
-pub enum Prop {
+pub enum PropType {
     Wall,
     Fire,
 }
-impl Traversable for Prop {
+impl Traversable for PropType {
     fn traversable(&self) -> bool {
         match self {
-            Prop::Wall => false,
-            Prop::Fire => false,
+            PropType::Wall => false,
+            PropType::Fire => false,
         }
     }
 }

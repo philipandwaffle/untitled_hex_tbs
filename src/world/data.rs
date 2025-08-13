@@ -73,11 +73,14 @@ fn update_world_data(
         }
     }
 
-    if world_data.cur_hover_hex != new_hover_hex {
+    if world_data.hover_hex != new_hover_hex {
         update_event.write(UpdateHoverEv);
-        world_data.prev_hover_hex = world_data.cur_hover_hex;
-        world_data.cur_hover_hex = new_hover_hex;
+        world_data.hover_hex = new_hover_hex;
+        world_data.hover_hex_changed = true;
+    } else {
+        world_data.hover_hex_changed = false;
     }
+
     if world_data.mouse_pos != new_mouse_pos {
         world_data.mouse_pos = new_mouse_pos;
     }
@@ -85,15 +88,15 @@ fn update_world_data(
 
 #[derive(Resource)]
 pub struct WorldData {
-    pub cur_hover_hex: Option<IVec3>,
-    pub prev_hover_hex: Option<IVec3>,
+    pub hover_hex: Option<IVec3>,
+    pub hover_hex_changed: bool,
     pub mouse_pos: Option<Vec2>,
 }
 impl Default for WorldData {
     fn default() -> Self {
         Self {
-            cur_hover_hex: None,
-            prev_hover_hex: None,
+            hover_hex: None,
+            hover_hex_changed: false,
             mouse_pos: None,
         }
     }

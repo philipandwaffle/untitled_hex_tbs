@@ -33,17 +33,17 @@ pub const BLOCKING_PROP_TYPES: [PropType; 1] = [PropType::Wall];
 pub const NUM_HIGHLIGHT_LAYERS: usize = 5;
 pub const HIGHLIGHT_COLORS: [Hsla; NUM_HIGHLIGHT_LAYERS] = [
     Hsla::hsl(0.0, 1.0, 1.0),   // Debug
-    Hsla::hsl(40.0, 1.0, 0.6),  // Attacking
+    Hsla::hsl(0.0, 1.0, 0.5),   // Attacking
     Hsla::hsl(0.0, 1.0, 1.0),   // Hover
-    Hsla::hsl(0.0, 1.0, 0.6),   // Attackable
-    Hsla::hsl(135.0, 1.0, 0.6), // Traversable
+    Hsla::hsl(40.0, 1.0, 0.5),  // Attackable
+    Hsla::hsl(235.0, 1.0, 0.5), // Traversable
 ];
 pub const HIGHLIGHT_INTENSITIES: [f32; NUM_HIGHLIGHT_LAYERS] = [
-    1.0, // Debug
+    0.3, // Debug
     0.5, // Attacking
-    0.2, // Hover
-    0.2, // Attackable
-    0.2, // Traversable
+    0.3, // Hover
+    0.4, // Attackable
+    0.3, // Traversable
 ];
 
 // Camera

@@ -75,7 +75,7 @@ fn update_hover(
 ) {
     for _ in update_event.read() {
         highlight_map.clear_highlight(Layer::Hover);
-        if let Some(cur_hover_hex) = world_data.cur_hover_hex {
+        if let Some(cur_hover_hex) = world_data.hover_hex {
             highlight_map.set_highlight(Layer::Hover, true, cur_hover_hex);
         }
     }
@@ -152,7 +152,7 @@ fn update_attacking(
         highlight_map.clear_highlight(Layer::Attacking);
         if let Some(unit_id) = turn_data.unit {
             if let Some(attack_index) = turn_data.attack {
-                if let Some(hover_pos) = world_data.cur_hover_hex {
+                if let Some(hover_pos) = world_data.hover_hex {
                     let u = groups.get_unit(unit_id);
                     for hex in u.attacks[attack_index]
                         .applicator

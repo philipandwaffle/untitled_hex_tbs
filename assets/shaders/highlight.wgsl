@@ -14,24 +14,24 @@
 @group(2) @binding(1) var<uniform> tint: vec3<f32>;
 @group(2) @binding(2) var<uniform> intensity: f32;
 
-fn hsl_to_rgb(hsl: vec3<f32>) -> vec4<f32>{
+fn hsl_to_rgb(hsl: vec3<f32>) -> vec3<f32>{
     let c = (1.0-abs((2.0*hsl.z)-1.0)) * hsl.y;
     let x = c * (1.0 - abs(((hsl.x/60.0) % 2.0) - 1.0));
     let m = hsl.z - (c/2.0);
-    const a = 1.0;
+    let delta = vec3<f32>(m,m,m);
     
     if (hsl.x < 60.0){
-        return vec4<f32>(c, x, 0.0, a);
+        return vec3<f32>(c, x, 0.0) + delta;
     }else if (hsl.x < 120.0){
-        return vec4<f32>(x, c, 0.0, a);
+        return vec3<f32>(x, c, 0.0) + delta;
     }else if (hsl.x < 180.0){
-        return vec4<f32>(0.0, c, x, a);
+        return vec3<f32>(0.0, c, x) + delta;
     }else if (hsl.x < 240.0){
-        return vec4<f32>(0.0, x, c, a);
+        return vec3<f32>(0.0, x, c) + delta;
     }else if (hsl.x < 300.0){
-        return vec4<f32>(x, 0.0, c, a);
+        return vec3<f32>(x, 0.0, c) + delta;
     }else {
-        return vec4<f32>(c, 0.0, x, a);
+        return vec3<f32>(c, 0.0, x) + delta;
     }
 }
 
@@ -47,7 +47,8 @@ fn lerp(source: vec3<f32>, dest: vec3<f32>, intensity: f32) -> vec3<f32> {
 fn fragment(    
 ) -> @location(0) vec4<f32> {
     if intensity == 0{
-        return hsl_to_rgb(color);
+        return vec4<f32>(hsl_to_rgb(color.xyz),1.0);
     }
-    return hsl_to_rgb(lerp(color,tint,intensity));
+    // return hsl_to_rgb(lerp(color,tint,intensity));
+    return vec4<f32>(lerp(hsl_to_rgb(color.xyz),hsl_to_rgb(tint),intensity), 1.0);
 }

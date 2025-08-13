@@ -80,7 +80,7 @@ fn select_unit(
     mut update_traversable_ev: EventWriter<UpdateTraversableEv>,
 ) {
     if mouse_input.just_released(MouseButton::Left) {
-        if let Some(cur_hover_hex) = world_data.cur_hover_hex {
+        if let Some(cur_hover_hex) = world_data.hover_hex {
             let next_unit = groups.find_unit(cur_hover_hex);
             select_unit_ev.write(SelectUnitEv::new(next_unit));
 
@@ -112,7 +112,7 @@ fn queue_movement(
             }
         }
     } else if mouse_input.just_released(MouseButton::Left) {
-        if let Some(cur_hover_hex) = world_data.cur_hover_hex {
+        if let Some(cur_hover_hex) = world_data.hover_hex {
             let potential_unit = groups.find_unit(cur_hover_hex);
 
             // Selected another unit
@@ -187,13 +187,13 @@ fn queue_attack(
     mut update_attacking_ev: EventWriter<UpdateAttackingEv>,
     mut update_attackable_ev: EventWriter<UpdateAttackableEv>,
 ) {
-    if world_data.cur_hover_hex != world_data.prev_hover_hex {
+    if world_data.hover_hex_changed {
         update_attacking_ev.write(UpdateAttackingEv);
     }
 
     if let Some(attack_i) = turn_data.attack {
         if mouse_input.just_pressed(MouseButton::Left) {
-            if let Some(cur_hover_hex) = world_data.cur_hover_hex {
+            if let Some(cur_hover_hex) = world_data.hover_hex {
                 // A unit on the same team was selected, assume you want to change units
                 if let Some(unit_id) = groups.find_unit(cur_hover_hex) {
                     if unit_id[0] == turn_data.group_id {

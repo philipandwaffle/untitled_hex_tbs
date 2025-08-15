@@ -23,12 +23,8 @@ impl Hex {
         self.effects.append(&mut effects);
     }
 
-    pub fn matches_filter(
-        &self,
-        env_type_filter: &Vec<EnvType>,
-        prop_filter: &Vec<PropType>,
-    ) -> bool {
-        return env_type_filter.contains(&self.env_type)
+    pub fn matches_filter(&self, env_filter: &Vec<EnvType>, prop_filter: &Vec<PropType>) -> bool {
+        return env_filter.contains(&self.env_type)
             || prop_filter.iter().any(|p| self.props.contains(p));
     }
 }

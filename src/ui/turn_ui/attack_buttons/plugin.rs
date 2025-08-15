@@ -15,7 +15,6 @@ use bevy::{
         widget::{Button, Text, TextUiWriter},
     },
 };
-use serde_json::value::Index;
 
 use crate::{
     state_machine::turn_sm::{event::SelectAttackEv, resource::TurnData},

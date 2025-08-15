@@ -18,7 +18,7 @@ impl AsAttack for Gunshot {
             5,
             vec![Box::new(Damage::new(5))],
             Box::new(SingleTarget::new(vec![], vec![PropType::Wall])),
-            Box::new(LineOfSight::new(5, 0.1, vec![], vec![PropType::Wall])),
+            Box::new(LineOfSight::new(7, 0.1, vec![], vec![PropType::Wall])),
         );
     }
 }

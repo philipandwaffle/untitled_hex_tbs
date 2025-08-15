@@ -1,25 +1,26 @@
 use bevy::{
     app::{App, Plugin, PostUpdate, Startup},
-    asset::Assets,
     ecs::{
         event::EventReader,
-        query::With,
         schedule::IntoScheduleConfigs,
         system::{Commands, Query, Res, ResMut},
     },
     math::vec3,
-    sprite::{Material2dPlugin, MeshMaterial2d},
+    sprite::Material2dPlugin,
 };
 
 use crate::{
     actions::resource::QueuedActions,
     consts::{HIGHLIGHT_COLORS, HIGHLIGHT_INTENSITIES, NUM_HIGHLIGHT_LAYERS},
-    highlight::{asset::HighlightMat, event::*, layers::Layer, resource::HighlightMap},
+    highlight::{
+        asset::HighlightMat, component::PropagateHighlight, event::*, layers::Layer,
+        resource::HighlightMap,
+    },
     state_machine::turn_sm::resource::TurnData,
     world::{
         data::WorldData,
         hex_map::{
-            hex::{EnvType, HexMarker, PropType},
+            hex::{env::r#type::EnvType, prop::r#type::PropType},
             hex_space::{HexEnts, HexSpace},
         },
         unit::group::Groups,
@@ -75,7 +76,7 @@ fn update_hover(
 ) {
     for _ in update_event.read() {
         highlight_map.clear_highlight(Layer::Hover);
-        if let Some(cur_hover_hex) = world_data.cur_hover_hex {
+        if let Some(cur_hover_hex) = world_data.hover_hex {
             highlight_map.set_highlight(Layer::Hover, true, cur_hover_hex);
         }
     }
@@ -152,7 +153,7 @@ fn update_attacking(
         highlight_map.clear_highlight(Layer::Attacking);
         if let Some(unit_id) = turn_data.unit {
             if let Some(attack_index) = turn_data.attack {
-                if let Some(hover_pos) = world_data.cur_hover_hex {
+                if let Some(hover_pos) = world_data.hover_hex {
                     let u = groups.get_unit(unit_id);
                     for hex in u.attacks[attack_index]
                         .applicator
@@ -169,36 +170,58 @@ fn update_attacking(
 }
 
 fn update_materials(
+    mut commands: Commands,
     hex_ents: Query<&HexEnts>,
-    hexes: Query<&mut MeshMaterial2d<HighlightMat>, With<HexMarker>>,
-    mut mats: ResMut<Assets<HighlightMat>>,
+    // hexes: Query<&mut MeshMaterial2d<HighlightMat>, With<HexMarker>>,
+    // mut mats: ResMut<Assets<HighlightMat>>,
     mut highlight_map: ResMut<HighlightMap>,
 ) {
-    if let Ok(hexc_ents) = hex_ents.single() {
+    if let Ok(hex_ents) = hex_ents.single() {
         while !highlight_map.needs_update.is_empty() {
             let hex = highlight_map.needs_update.pop().unwrap();
+            let hex_ent = hex_ents.ents[&hex];
 
-            if let Ok(mat) = hexes.get(hexc_ents.ents[&hex]) {
-                if let Some(mat) = mats.get_mut(mat) {
-                    let mut highlight_layer = None;
-                    if let Some(highlight_vec) = highlight_map.map.get_hex(&hex) {
-                        for i in 0..NUM_HIGHLIGHT_LAYERS {
-                            if highlight_vec[i] {
-                                highlight_layer = Some(i);
-                                continue;
-                            }
-                        }
-                    }
-
-                    if let Some(layer) = highlight_layer {
-                        let hsla = highlight_map.tints[layer];
-                        mat.tint_color = vec3(hsla.alpha, hsla.saturation, hsla.lightness);
-                        mat.intensity = highlight_map.intensities[layer];
-                    } else {
-                        mat.intensity = 0.0;
+            let mut highlight_layer = None;
+            if let Some(highlight_vec) = highlight_map.map.get_hex(&hex) {
+                for i in 0..NUM_HIGHLIGHT_LAYERS {
+                    if highlight_vec[i] {
+                        highlight_layer = Some(i);
+                        break;
                     }
                 }
             }
+            let propagate = if let Some(layer) = highlight_layer {
+                let hsla = highlight_map.tints[layer];
+                PropagateHighlight::new(
+                    Some(vec3(hsla.hue, hsla.saturation, hsla.lightness)),
+                    highlight_map.intensities[layer],
+                )
+            } else {
+                PropagateHighlight::new(None, 0.0)
+            };
+
+            commands.entity(hex_ent).insert(propagate);
+            // if let Ok(mat) = hexes.get(hex_ent) {
+            //     if let Some(mat) = mats.get_mut(mat) {
+            //         let mut highlight_layer = None;
+            //         if let Some(highlight_vec) = highlight_map.map.get_hex(&hex) {
+            //             for i in 0..NUM_HIGHLIGHT_LAYERS {
+            //                 if highlight_vec[i] {
+            //                     highlight_layer = Some(i);
+            //                     break;
+            //                 }
+            //             }
+            //         }
+
+            //         if let Some(layer) = highlight_layer {
+            //             let hsla = highlight_map.tints[layer];
+            //             mat.tint_color = vec3(hsla.hue, hsla.saturation, hsla.lightness);
+            //             mat.intensity = highlight_map.intensities[layer];
+            //         } else {
+            //             mat.intensity = 0.0;
+            //         }
+            //     }
+            // }
         }
     }
 }

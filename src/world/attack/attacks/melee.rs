@@ -1,11 +1,11 @@
 use crate::world::{
     attack::{
-        applicator::{aoe::LOSAOE, single_target::SingleTarget},
+        applicator::single_target::SingleTarget,
         attacks::{AsAttack, Attack},
         rangefinder::melee::Melee as M,
     },
     effect::Damage,
-    hex_map::hex::PropType,
+    hex_map::hex::prop::r#type::PropType,
 };
 
 pub struct Melee;

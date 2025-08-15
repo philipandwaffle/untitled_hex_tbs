@@ -14,7 +14,7 @@ use crate::{
     spawnable::Spawnable,
     world::hex_map::{
         HexMap,
-        hex::{CubeHex, Hex, HexBundle},
+        hex::{bundle::HexBundle, hex::Hex, hex_extension::CubeHex},
     },
 };
 
@@ -69,8 +69,8 @@ impl Spawnable<(&Handles, &HexSpace, &mut Assets<HighlightMat>)> for HexSpaceBun
         for (pos, hex) in hex_space.map.inner.iter() {
             hex_ents.insert(
                 *pos,
-                HexBundle::new(handles, mats, hex, *pos, hex_space.ihex_to_pixel(*pos))
-                    .spawn(commands, ()),
+                HexBundle::new(*pos, hex_space.ihex_to_pixel(*pos))
+                    .spawn(commands, (handles, mats, hex)),
             );
         }
 

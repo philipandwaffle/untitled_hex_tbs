@@ -5,14 +5,17 @@ use std::{
 
 use bevy::{
     ecs::resource::Resource,
-    math::{IVec3, Quat, Vec3, VectorSpace},
-    platform::sync,
-    tasks::{ParallelSlice, futures_lite::stream::UnzipFuture},
+    math::{IVec3, Quat},
 };
 
-use crate::world::hex_map::hex::{CubeHex, EnvType, Hex, ICubeHex, PropType, Traversable};
+use crate::world::hex_map::hex::{
+    env::r#type::EnvType,
+    hex::Hex,
+    hex_extension::{CubeHex, ICubeHex},
+    prop::r#type::PropType,
+};
 
-const NEIGHBOURS: [IVec3; 6] = [
+pub const NEIGHBOURS: [IVec3; 6] = [
     IVec3::new(1, -1, 0),
     IVec3::new(1, 0, -1),
     IVec3::new(0, 1, -1),

@@ -6,7 +6,7 @@ use crate::world::{
     attack::applicator::Applicator,
     effect::Effect,
     hex_map::{
-        hex::{EnvType, ICubeHex, PropType},
+        hex::{env::r#type::EnvType, hex_extension::ICubeHex, prop::r#type::PropType},
         hex_space::HexSpace,
     },
 };

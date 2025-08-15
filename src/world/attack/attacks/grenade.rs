@@ -5,7 +5,7 @@ use crate::world::{
         rangefinder::los::LineOfSight,
     },
     effect::Damage,
-    hex_map::hex::PropType,
+    hex_map::hex::prop::r#type::PropType,
 };
 
 pub struct Grenade;

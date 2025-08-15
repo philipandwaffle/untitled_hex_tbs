@@ -13,6 +13,7 @@ use bevy::{
         state::{NextState, OnEnter, OnExit},
     },
 };
+use bevy_inspector_egui::bevy_egui::input::egui_wants_any_keyboard_input;
 
 use crate::{
     actions::{
@@ -29,11 +30,7 @@ use crate::{
         resource::TurnData,
         state::TurnState,
     },
-    world::{
-        data::WorldData,
-        hex_map::{hex::Traversable, hex_space::HexSpace},
-        unit::group::Groups,
-    },
+    world::{data::WorldData, hex_map::hex_space::HexSpace, unit::group::Groups},
 };
 
 pub struct TurnSMPlugin;
@@ -44,6 +41,10 @@ impl Plugin for TurnSMPlugin {
             .insert_resource(TurnData::default())
             .init_state::<TurnState>()
             .add_systems(First, select_unit.run_if(in_state(TurnState::SelectUnit)))
+            .add_systems(
+                OnEnter(TurnState::QueueMovement),
+                send_event::<UpdateTraversableEv>,
+            )
             .add_systems(
                 First,
                 queue_movement.run_if(in_state(TurnState::QueueMovement)),
@@ -79,7 +80,7 @@ fn select_unit(
     mut update_traversable_ev: EventWriter<UpdateTraversableEv>,
 ) {
     if mouse_input.just_released(MouseButton::Left) {
-        if let Some(cur_hover_hex) = world_data.cur_hover_hex {
+        if let Some(cur_hover_hex) = world_data.hover_hex {
             let next_unit = groups.find_unit(cur_hover_hex);
             select_unit_ev.write(SelectUnitEv::new(next_unit));
 
@@ -105,11 +106,13 @@ fn queue_movement(
     mut update_traversable_ev: EventWriter<UpdateTraversableEv>,
 ) {
     if !select_attack_ev.is_empty() {
-        select_attack_ev.clear();
-
-        next_state.set(TurnState::QueueAttack);
+        for ev in select_attack_ev.read() {
+            if ev.index.is_some() {
+                next_state.set(TurnState::QueueAttack);
+            }
+        }
     } else if mouse_input.just_released(MouseButton::Left) {
-        if let Some(cur_hover_hex) = world_data.cur_hover_hex {
+        if let Some(cur_hover_hex) = world_data.hover_hex {
             let potential_unit = groups.find_unit(cur_hover_hex);
 
             // Selected another unit
@@ -184,24 +187,24 @@ fn queue_attack(
     mut update_attacking_ev: EventWriter<UpdateAttackingEv>,
     mut update_attackable_ev: EventWriter<UpdateAttackableEv>,
 ) {
-    if world_data.cur_hover_hex != world_data.prev_hover_hex {
+    if world_data.hover_hex_changed {
         update_attacking_ev.write(UpdateAttackingEv);
     }
 
-    if mouse_input.just_pressed(MouseButton::Left) {
-        if let Some(cur_hover_hex) = world_data.cur_hover_hex {
-            // A unit on the same team was selected, assume you want to change units
-            if let Some(unit_id) = groups.find_unit(cur_hover_hex) {
-                if unit_id[0] == turn_data.group_id {
-                    select_unit_ev.write(SelectUnitEv::new(Some(unit_id)));
-                    select_attack_ev_w.write(SelectAttackEv::new(None));
+    if let Some(attack_i) = turn_data.attack {
+        if mouse_input.just_pressed(MouseButton::Left) {
+            if let Some(cur_hover_hex) = world_data.hover_hex {
+                // A unit on the same team was selected, assume you want to change units
+                if let Some(unit_id) = groups.find_unit(cur_hover_hex) {
+                    if unit_id[0] == turn_data.group_id {
+                        select_unit_ev.write(SelectUnitEv::new(Some(unit_id)));
+                        select_attack_ev_w.write(SelectAttackEv::new(None));
 
-                    next_state.set(TurnState::QueueMovement);
-                    return;
-                }
+                        next_state.set(TurnState::QueueMovement);
+                        return;
+                    }
 
-                let unit = groups.get_unit(unit_id);
-                if let Some(attack_i) = turn_data.attack {
+                    let unit = groups.get_unit(unit_id);
                     queue_attack_ev.write(QueueAttackEv::new(
                         unit_id,
                         unit.pos,
@@ -210,19 +213,25 @@ fn queue_attack(
                 }
             }
         }
+    } else {
+        next_state.set(TurnState::QueueMovement);
+        return;
     }
 }
 
-fn attack_deselected(
-    mut select_attack_ev: EventReader<SelectAttackEv>,
-    mut next_state: ResMut<NextState<TurnState>>,
-) {
-    for ev in select_attack_ev.read() {
-        if ev.index.is_none() {
-        } else {
-        }
-    }
-}
+// fn attack_deselected(
+//     mut select_attack_ev: EventReader<SelectAttackEv>,
+//     mut next_state: ResMut<NextState<TurnState>>,
+// ) {
+//     for ev in select_attack_ev.read() {
+//         if ev.index.is_none() {
+//         } else {
+//             next_state.set(TurnState::QueueMovement);
+//             select_attack_ev.clear();
+//             return;
+//         }
+//     }
+// }
 
 fn update_turn_data(
     mut turn_data: ResMut<TurnData>,

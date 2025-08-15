@@ -2,10 +2,9 @@ use bevy::{
     app::{Plugin, Startup},
     ecs::{
         event::Event,
-        resource::Resource,
         system::{Commands, Res},
     },
-    math::{IVec3, ivec3},
+    math::ivec3,
 };
 
 use crate::{
@@ -13,8 +12,7 @@ use crate::{
     spawnable::Spawnable,
     world::{
         attack::attacks::{AsAttack, grenade::Grenade, gunshot::Gunshot, melee::Melee},
-        effect::Damage,
-        hex_map::{hex::PropType, hex_space::HexSpace},
+        hex_map::hex_space::HexSpace,
         unit::{group::Groups, unit::Unit, unit_bundle::UnitBundle},
     },
 };

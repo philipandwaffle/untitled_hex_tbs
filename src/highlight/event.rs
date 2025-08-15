@@ -15,7 +15,7 @@ impl ClearLayerEv {
 #[derive(Event, Debug)]
 pub struct UpdateHoverEv;
 
-#[derive(Event, Debug)]
+#[derive(Event, Debug, Default)]
 pub struct UpdateTraversableEv;
 
 #[derive(Event, Debug)]

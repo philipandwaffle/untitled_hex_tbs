@@ -203,11 +203,15 @@ fn queue_attack(
                         next_state.set(TurnState::QueueMovement);
                         return;
                     }
+                }
 
+                // Queue an attack
+                if let Some(unit_id) = turn_data.unit {                    
                     let unit = groups.get_unit(unit_id);
                     queue_attack_ev.write(QueueAttackEv::new(
                         unit_id,
-                        unit.pos,
+                        attack_i,
+                        cur_hover_hex,
                         unit.attacks[attack_i].clone(),
                     ));
                 }

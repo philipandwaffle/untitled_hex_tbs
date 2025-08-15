@@ -6,7 +6,7 @@ use crate::world::hex_map::hex::{env::r#type::EnvType, prop::r#type::PropType};
 pub const HEX_Z: f32 = -0.2;
 pub const ENV_Z: f32 = -0.2;
 pub const PROP_Z: f32 = -0.1;
-pub const VISUAL_Z: f32 = -0.1;
+pub const LINE_Z: f32 = -0.1;
 pub const UNIT_Z: f32 = 0.0;
 
 // Visuals

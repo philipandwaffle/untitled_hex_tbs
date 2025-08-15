@@ -32,7 +32,7 @@ impl Plugin for VisualsPlugin {
             .add_systems(PostStartup, setup_lines)
             .add_systems(
                 Update,
-                (queue_movement, queue_attacks, dequeue_movement).chain(),
+                (queue_movement, dequeue_movement, queue_attacks).chain(),
             );
     }
 }
@@ -103,22 +103,27 @@ fn dequeue_movement(
 fn queue_attacks(
     mut commands: Commands,
     mut attack_events: EventReader<QueueAttackEv>,
+    mut line_roots: Query<&mut LineRoot>,
     groups: Res<Groups>,
     handles: Res<Handles>,
     hex_space: Res<HexSpace>,
-    mut unit_lines: ResMut<UnitLines>,
+    unit_lines: Res<UnitLines>,
 ) {
     for a in attack_events.read() {
-        let line_ent = commands
-            .spawn(LineBundle::new(
-                &handles,
-                &hex_space,
-                MatKey::Red,
-                ATTACK_LINE_THICKNESS,
-                groups.get_unit(a.unit_id).pos,
-                a.queued_attack.target,
-            ))
-            .id();
-        unit_lines.roots.insert(a.unit_id, line_ent);
+        if let Some(line_root_ent) = unit_lines.roots.get(&a.unit_id) {
+            if let Ok(mut line_root) = line_roots.get_mut(*line_root_ent) {
+                let line_ent = commands
+                    .spawn(LineBundle::new(
+                        &handles,
+                        &hex_space,
+                        MatKey::Red,
+                        ATTACK_LINE_THICKNESS,
+                        groups.get_unit(a.unit_id).pos,
+                        a.queued_attack.target,
+                    ))
+                    .id();
+                line_root.attack_lines[a.attack_i] = line_ent;
+            }
+        }
     }
 }

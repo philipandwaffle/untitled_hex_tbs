@@ -9,7 +9,7 @@ use bevy::{
 use crate::{
     actions::visuals::component::Line,
     assets::handles::{Handles, MatKey, MeshKey},
-    consts::VISUAL_Z,
+    consts::LINE_Z,
     world::hex_map::hex_space::HexSpace,
 };
 
@@ -37,7 +37,7 @@ impl LineBundle {
         let z_rot = dir.y.atan2(dir.x);
         return Self {
             line: Line,
-            trans: Transform::from_translation(from.midpoint(to).extend(VISUAL_Z))
+            trans: Transform::from_translation(from.midpoint(to).extend(LINE_Z))
                 .with_rotation(Quat::from_rotation_z(z_rot))
                 .with_scale(vec3(dist, thickness, 1.0)),
             vis: Visibility::Inherited,

@@ -1,4 +1,8 @@
-use bevy::{ecs::{component::Component, entity::Entity}, render::view::Visibility, transform::components::Transform};
+use bevy::{
+    ecs::{component::Component, entity::Entity},
+    render::view::Visibility,
+    transform::components::Transform,
+};
 
 #[derive(Component)]
 pub struct LineRoot {
@@ -6,7 +10,7 @@ pub struct LineRoot {
     trans: Transform,
     vis: Visibility,
     pub(crate) movement_lines: Vec<Entity>,
-    attack_lines: Vec<Entity>,
+    pub(crate) attack_lines: [Entity; 3],
 }
 impl LineRoot {
     pub fn new(unit_id: [usize; 2]) -> Self {
@@ -15,7 +19,7 @@ impl LineRoot {
             trans: Transform::default(),
             vis: Visibility::Visible,
             movement_lines: vec![],
-            attack_lines: vec![],
+            attack_lines: [Entity::PLACEHOLDER; 3],
         };
     }
 }

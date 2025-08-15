@@ -1,10 +1,9 @@
 use std::f32::consts::PI;
 
 use bevy::{
-    color::Color,
     ecs::{bundle::Bundle, entity::Entity, system::Commands},
-    math::{Quat, Vec3, vec3},
-    render::{mesh::Mesh2d, storage, view::Visibility},
+    math::{Quat, vec3},
+    render::{mesh::Mesh2d, view::Visibility},
     sprite::{ColorMaterial, MeshMaterial2d},
     transform::components::Transform,
 };

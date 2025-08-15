@@ -1,7 +1,7 @@
 use bevy::math::Vec3;
 
 pub mod bundle;
-mod component;
+pub mod component;
 pub mod plugin;
 pub mod r#type;
 

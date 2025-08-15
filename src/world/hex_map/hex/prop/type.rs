@@ -1,6 +1,5 @@
 use bevy::{
     ecs::{children, entity::Entity, system::Commands},
-    math::vec3,
     prelude::SpawnRelated,
     render::view::Visibility,
     transform::components::Transform,

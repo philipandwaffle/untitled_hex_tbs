@@ -1,31 +1,23 @@
-use std::f32::consts::PI;
-
 use bevy::{
     asset::Assets,
     color::{Hue, Luminance, Saturation},
-    ecs::{bundle::Bundle, component::Component, entity::Entity, system::Commands},
-    math::{IVec3, Quat, Vec2, Vec3, ivec3, vec3},
-    render::{mesh::Mesh2d, view::Visibility},
+    ecs::{bundle::Bundle, entity::Entity, system::Commands},
+    math::{IVec3, Vec2, vec3},
+    render::view::Visibility,
     sprite::MeshMaterial2d,
     transform::components::Transform,
 };
 
 use crate::{
-    assets::handles::{Handles, MatKey, MeshKey},
-    consts::{HEX_SCALE, HEX_Z},
+    assets::handles::{Handles, MatKey},
+    consts::HEX_Z,
     highlight::asset::HighlightMat,
     spawnable::Spawnable,
-    world::{
-        effect::Effect,
-        hex_map::{
-            hex::{
-                component::HexMarker,
-                env::{bundle::EnvBundle, r#type::EnvType},
-                hex::Hex,
-                prop::bundle::{PropRootBundle, WallBundle, WallSegBundle},
-            },
-            hex_space::{self, HexSpace},
-        },
+    world::hex_map::hex::{
+        component::HexMarker,
+        env::{bundle::EnvBundle, r#type::EnvType},
+        hex::Hex,
+        prop::bundle::{PropRootBundle, WallBundle},
     },
 };
 
@@ -34,28 +26,28 @@ pub struct HexBundle {
     marker: HexMarker,
     trans: Transform,
     vis: Visibility,
-    mat: MeshMaterial2d<HighlightMat>,
+    // mat: MeshMaterial2d<HighlightMat>,
 }
 impl HexBundle {
     pub fn new(
-        handles: &Handles,
-        mats: &mut Assets<HighlightMat>,
-        hex: &Hex,
+        // handles: &Handles,
+        // mats: &mut Assets<HighlightMat>,
+        // hex: &Hex,
         hex_pos: IVec3,
         pixel_pos: Vec2,
     ) -> Self {
-        let color = match hex.env_type {
-            EnvType::None => handles.colors[&MatKey::Black],
-            EnvType::Grass => handles.colors[&MatKey::Green],
-            EnvType::Water => handles.colors[&MatKey::SkyBlue],
-        };
-        let color = vec3(color.hue(), color.saturation(), color.luminance());
+        // let color = match hex.env_type {
+        //     EnvType::None => handles.colors[&MatKey::Black],
+        //     EnvType::Grass => handles.colors[&MatKey::Green],
+        //     EnvType::Water => handles.colors[&MatKey::SkyBlue],
+        // };
+        // let color = vec3(color.hue(), color.saturation(), color.luminance());
 
         return Self {
             marker: HexMarker::new(hex_pos),
             trans: Transform::from_translation(pixel_pos.extend(HEX_Z)),
             vis: Visibility::Inherited,
-            mat: MeshMaterial2d(mats.add(HighlightMat::new(color, vec3(0.5, 0.5, 0.5)))),
+            // mat: MeshMaterial2d(mats.add(HighlightMat::new(color, vec3(0.5, 0.5, 0.5)))),
         };
     }
 }

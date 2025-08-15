@@ -70,7 +70,7 @@ impl Spawnable<(&Handles, &HexSpace, &mut Assets<HighlightMat>)> for HexSpaceBun
             hex_ents.insert(
                 *pos,
                 HexBundle::new(handles, mats, hex, *pos, hex_space.ihex_to_pixel(*pos))
-                    .spawn(commands, ()),
+                    .spawn(commands, (handles, mats, hex)),
             );
         }
 

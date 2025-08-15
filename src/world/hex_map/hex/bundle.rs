@@ -17,7 +17,15 @@ use crate::{
     spawnable::Spawnable,
     world::{
         effect::Effect,
-        hex_map::hex::{component::HexMarker, env::r#type::EnvType, hex::Hex},
+        hex_map::{
+            hex::{
+                component::HexMarker,
+                env::{bundle::EnvBundle, r#type::EnvType},
+                hex::Hex,
+                prop::bundle::{PropRootBundle, WallBundle, WallSegBundle},
+            },
+            hex_space::{self, HexSpace},
+        },
     },
 };
 
@@ -26,7 +34,6 @@ pub struct HexBundle {
     marker: HexMarker,
     trans: Transform,
     vis: Visibility,
-    mesh: Mesh2d,
     mat: MeshMaterial2d<HighlightMat>,
 }
 impl HexBundle {
@@ -46,17 +53,42 @@ impl HexBundle {
 
         return Self {
             marker: HexMarker::new(hex_pos),
-            trans: Transform::from_translation(pixel_pos.extend(HEX_Z))
-                .with_rotation(Quat::from_rotation_z(PI / 6.0))
-                .with_scale(vec3(HEX_SCALE, HEX_SCALE, 1.0)),
+            trans: Transform::from_translation(pixel_pos.extend(HEX_Z)),
             vis: Visibility::Inherited,
-            mesh: Mesh2d(handles.get_mesh(MeshKey::Hex)),
             mat: MeshMaterial2d(mats.add(HighlightMat::new(color, vec3(0.5, 0.5, 0.5)))),
         };
     }
 }
-impl Spawnable<()> for HexBundle {
-    fn spawn(self, commands: &mut Commands, _: ()) -> Entity {
-        return commands.spawn(self).id();
+impl Spawnable<(&Handles, &mut Assets<HighlightMat>, &Hex)> for HexBundle {
+    fn spawn(
+        self,
+        commands: &mut Commands,
+        args: (&Handles, &mut Assets<HighlightMat>, &Hex),
+    ) -> Entity {
+        let (handles, mats, hex) = args;
+        let me = commands.spawn(self).id();
+
+        let mut hex_children = vec![];
+        let env_ent = EnvBundle::new(handles, mats, &hex.env_type).spawn(commands, ());
+        hex_children.push(env_ent);
+
+        let prop_root_ent = PropRootBundle::default().spawn(commands, ());
+        hex_children.push(prop_root_ent);
+
+        if !hex.props.is_empty() {
+            let mut prop_children = vec![];
+            for prop in hex.props.iter() {
+                match prop {
+                    super::prop::r#type::PropType::Wall => {
+                        prop_children.push(WallBundle::default().spawn(commands, handles));
+                    }
+                    super::prop::r#type::PropType::Fire => todo!(),
+                }
+            }
+            commands.entity(prop_root_ent).add_children(&prop_children);
+        }
+
+        commands.entity(me).add_children(&hex_children);
+        return me;
     }
 }

@@ -10,12 +10,13 @@ pub struct Hex {
     pub effects: Vec<Box<dyn Effect + Sync + Send>>,
 }
 impl Hex {
-    pub fn from_env(env_type: EnvType) -> Self {
-        return Self {
-            env_type,
-            props: vec![],
-            effects: vec![],
-        };
+    pub fn with_env(mut self, env_type: EnvType) -> Self {
+        self.env_type = env_type;
+        return self;
+    }
+    pub fn with_props(mut self, props: Vec<PropType>) -> Self {
+        self.props = props;
+        return self;
     }
 
     pub fn apply_effects(&mut self, mut effects: Vec<Box<dyn Effect + Sync + Send>>) {

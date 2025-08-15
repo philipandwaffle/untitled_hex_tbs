@@ -4,6 +4,8 @@ use crate::world::hex_map::hex::{env::r#type::EnvType, prop::r#type::PropType};
 
 // z ordering
 pub const HEX_Z: f32 = -0.2;
+pub const ENV_Z: f32 = -0.2;
+pub const PROP_Z: f32 = -0.1;
 pub const VISUAL_Z: f32 = -0.1;
 pub const UNIT_Z: f32 = 0.0;
 
@@ -13,6 +15,7 @@ pub const ATTACK_LINE_THICKNESS: f32 = 0.1;
 
 // Scales
 pub const HEX_SCALE: f32 = 0.95;
+pub const HEX_ENV_SCALE: f32 = 0.95;
 pub const UNIT_SCALE: f32 = 0.75;
 
 // UI

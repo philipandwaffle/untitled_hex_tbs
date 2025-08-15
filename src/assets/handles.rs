@@ -30,6 +30,9 @@ pub enum MatKey {
     Magenta,
     Crimson,
     White,
+    LightGrey,
+    Grey,
+    DarkGrey,
     Black,
 }
 
@@ -134,7 +137,10 @@ impl Handles {
         self.insert_mat(MatKey::Crimson, mats, color);
         self.colors.insert(MatKey::Crimson, color);
 
-        self.insert_mat(MatKey::White, mats, Color::hsla(0.0, 0.0, 1.0, 1.0));
+        self.insert_mat(MatKey::White, mats, Color::hsla(0.0, 0.0, 0.0, 1.0));
+        self.insert_mat(MatKey::LightGrey, mats, Color::hsla(0.0, 0.0, 0.75, 1.0));
+        self.insert_mat(MatKey::Grey, mats, Color::hsla(0.0, 0.0, 0.5, 1.0));
+        self.insert_mat(MatKey::DarkGrey, mats, Color::hsla(0.0, 0.0, 0.25, 1.0));
         self.insert_mat(MatKey::Black, mats, Color::hsla(0.0, 0.0, 0.0, 1.0));
     }
 }

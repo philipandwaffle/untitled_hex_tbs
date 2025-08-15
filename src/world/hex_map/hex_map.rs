@@ -15,7 +15,7 @@ use crate::world::hex_map::hex::{
     prop::r#type::PropType,
 };
 
-const NEIGHBOURS: [IVec3; 6] = [
+pub const NEIGHBOURS: [IVec3; 6] = [
     IVec3::new(1, -1, 0),
     IVec3::new(1, 0, -1),
     IVec3::new(0, 1, -1),

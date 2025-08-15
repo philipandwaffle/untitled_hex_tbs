@@ -1,14 +1,12 @@
 use bevy::{
     app::{App, Plugin, PostUpdate, Startup},
-    asset::Assets,
     ecs::{
         event::EventReader,
-        query::With,
         schedule::IntoScheduleConfigs,
         system::{Commands, Query, Res, ResMut},
     },
     math::vec3,
-    sprite::{Material2dPlugin, MeshMaterial2d},
+    sprite::Material2dPlugin,
 };
 
 use crate::{
@@ -22,7 +20,7 @@ use crate::{
     world::{
         data::WorldData,
         hex_map::{
-            hex::{component::HexMarker, env::r#type::EnvType, prop::r#type::PropType},
+            hex::{env::r#type::EnvType, prop::r#type::PropType},
             hex_space::{HexEnts, HexSpace},
         },
         unit::group::Groups,

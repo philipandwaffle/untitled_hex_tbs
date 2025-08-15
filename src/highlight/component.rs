@@ -1,21 +1,15 @@
 use bevy::{
-    asset::{Assets, DirectAssetAccessExt},
+    asset::Assets,
     ecs::{
         component::{Component, HookContext},
-        entity::Entity,
         hierarchy::Children,
-        query::QueryState,
-        system::{Commands, Query, ResMut},
         world::DeferredWorld,
     },
     math::Vec3,
     sprite::MeshMaterial2d,
 };
 
-use crate::{
-    highlight::asset::HighlightMat,
-    world::hex_map::hex::prop::{self, component::PropRoot},
-};
+use crate::highlight::asset::HighlightMat;
 
 #[derive(Component, Clone, Copy)]
 #[component(on_add = propagate_custom_data)]

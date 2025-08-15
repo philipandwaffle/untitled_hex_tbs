@@ -3,18 +3,18 @@ use bevy::{
     ecs::{
         bundle::Bundle, component::Component, entity::Entity, resource::Resource, system::Commands,
     },
-    math::{IVec3, Vec2, Vec3, ivec3, vec2, vec3},
+    math::{IVec3, Vec2, Vec3, vec2, vec3},
     platform::collections::HashMap,
     transform::components::Transform,
 };
 
 use crate::{
     assets::handles::Handles,
-    highlight::HighlightMat,
+    highlight::asset::HighlightMat,
     spawnable::Spawnable,
     world::hex_map::{
         HexMap,
-        hex::{Hex, HexBundle, HexMarker},
+        hex::{bundle::HexBundle, hex::Hex, hex_extension::CubeHex},
     },
 };
 
@@ -66,11 +66,11 @@ impl Spawnable<(&Handles, &HexSpace, &mut Assets<HighlightMat>)> for HexSpaceBun
         // let mut hex_ents = Vec::with_capacity(hex_space.map.data.len());
         let mut hex_ents = HashMap::<IVec3, Entity>::new();
 
-        for (pos, hex) in hex_space.map.data.iter() {
+        for (pos, hex) in hex_space.map.inner.iter() {
             hex_ents.insert(
                 *pos,
-                HexBundle::new(handles, mats, hex, *pos, hex_space.ihex_to_pixel(*pos))
-                    .spawn(commands, ()),
+                HexBundle::new(*pos, hex_space.ihex_to_pixel(*pos))
+                    .spawn(commands, (handles, mats, hex)),
             );
         }
 
@@ -122,26 +122,6 @@ impl HexSpace {
         let q = ORIENTATION[4] * pt.x + ORIENTATION[5] * pt.y;
         let r = ORIENTATION[6] * pt.x + ORIENTATION[7] * pt.y;
 
-        return Self::round_hex(vec3(q, r, -q - r));
-    }
-
-    fn round_hex(hex: Vec3) -> IVec3 {
-        let mut x_round = hex.x.round();
-        let mut y_round = hex.y.round();
-        let mut z_round = hex.z.round();
-
-        let x_diff = (x_round - hex.x).abs();
-        let y_diff = (y_round - hex.y).abs();
-        let z_diff = (z_round - hex.z).abs();
-
-        if x_diff > y_diff && x_diff > z_diff {
-            x_round = -y_round - z_round;
-        } else if y_diff > z_diff {
-            y_round = -x_round - z_round;
-        } else {
-            z_round = -x_round - y_round;
-        }
-
-        return ivec3(x_round as i32, y_round as i32, z_round as i32);
+        return vec3(q, r, -q - r).hex_round();
     }
 }

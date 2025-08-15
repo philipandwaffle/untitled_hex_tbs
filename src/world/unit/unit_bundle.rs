@@ -8,12 +8,9 @@ use bevy::{
 
 use crate::{
     assets::handles::{Handles, MatKey, MeshKey},
+    consts::{UNIT_SCALE, UNIT_Z},
     spawnable::Spawnable,
-    world::{
-        consts::{UNIT_SCALE, UNIT_Z},
-        hex_map::hex_space::HexSpace,
-        unit::unit::Unit,
-    },
+    world::{hex_map::hex_space::HexSpace, unit::unit::Unit},
 };
 
 #[derive(Component)]
@@ -31,10 +28,8 @@ impl UnitBundle {
     pub fn new(unit: &Unit, unit_id: [usize; 2], hex_space: &HexSpace, handles: &Handles) -> Self {
         return Self {
             unit_marker: UnitMarker(unit_id),
-            trans: Transform::from_translation(
-                hex_space.ihex_to_pixel(unit.pos_hex).extend(UNIT_Z),
-            )
-            .with_scale(vec3(UNIT_SCALE, UNIT_SCALE, 1.0)),
+            trans: Transform::from_translation(hex_space.ihex_to_pixel(unit.pos).extend(UNIT_Z))
+                .with_scale(vec3(UNIT_SCALE, UNIT_SCALE, 1.0)),
             vis: Visibility::Inherited,
             mesh: Mesh2d(handles.get_mesh(MeshKey::Circle)),
             mat: MeshMaterial2d(handles.get_mat(MatKey::Purple)),

@@ -1,46 +1,44 @@
-use bevy::{
-    app::{Plugin, Startup},
-    asset::Assets,
-    ecs::system::{Commands, Res, ResMut},
-    math::{IVec3, Vec2, vec2},
-};
-
-use crate::{
-    assets::handles::Handles,
-    highlight::HighlightMat,
-    spawnable::Spawnable,
-    world::hex_map::{
-        hex::Hex,
-        hex_map::HexMap,
-        hex_space::{HexSpace, HexSpaceBundle},
-    },
-};
+use crate::world::hex_map::hex_map::HexMap;
 
 pub mod hex;
 pub mod hex_map;
 pub mod hex_space;
+pub mod plugin;
 
-pub struct HexMapPlugin;
-impl Plugin for HexMapPlugin {
-    fn build(&self, app: &mut bevy::app::App) {
-        let mut space = HexSpace::new(vec2(1.0, 1.0), Vec2::ZERO);
-        for hex in HexMap::<Hex>::fill(IVec3::ZERO, 100) {
-            space
-                .map
-                .data
-                .insert(hex, Hex::from_env(hex::EnvType::Grass));
+#[cfg(test)]
+mod test_hex_space {
+    use bevy::math::IVec3;
+
+    use crate::world::hex_map::{
+        hex::{env::r#type::EnvType, hex::Hex, hex_extension::ICubeHex},
+        hex_map::HexMap,
+    };
+
+    #[test]
+    fn flood_fill_dist() {
+        let hm = HexMap::<Hex>::new();
+
+        let r = 5;
+        for (h, d) in hm.flood_fill(IVec3::ZERO, r, &vec![], &vec![]) {
+            assert_eq!(h.hex_distance(IVec3::ZERO), r - d);
+        }
+    }
+
+    #[test]
+    fn flood_fill_blocked() {
+        let mut hm = HexMap::<Hex>::new();
+        let r = 5;
+
+        for h in HexMap::<Hex>::fill(IVec3::ZERO, r) {
+            hm.add_hex(h, Hex::default().with_env(EnvType::Grass));
+        }
+        for h in HexMap::<Hex>::ring(IVec3::ZERO, 2) {
+            hm.get_mut_hex(&h).unwrap().env_type = EnvType::Water;
         }
 
-        app.insert_resource(space)
-            .add_systems(Startup, setup_hex_space);
+        let num_hexes = hm
+            .flood_fill(IVec3::ZERO, r, &vec![EnvType::Water], &vec![])
+            .len();
+        assert_eq!(num_hexes, 7);
     }
-}
-
-fn setup_hex_space(
-    hex_space: Res<HexSpace>,
-    handles: Res<Handles>,
-    mut mats: ResMut<Assets<HighlightMat>>,
-    mut commands: Commands,
-) {
-    HexSpaceBundle::new().spawn(&mut commands, (&handles, &hex_space, &mut mats));
 }

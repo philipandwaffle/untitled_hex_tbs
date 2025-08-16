@@ -186,34 +186,50 @@ fn queue_attack(
     mut queue_attack_ev: EventWriter<QueueAttackEv>,
     mut update_attacking_ev: EventWriter<UpdateAttackingEv>,
     mut update_attackable_ev: EventWriter<UpdateAttackableEv>,
+    mut clear_layer_ev: EventWriter<ClearLayerEv>,
 ) {
-    if world_data.hover_hex_changed {
-        update_attacking_ev.write(UpdateAttackingEv);
-    }
-
+    // An attack is selected
     if let Some(attack_i) = turn_data.attack {
-        if mouse_input.just_pressed(MouseButton::Left) {
+        if let Some(unit_id) = turn_data.unit {
             if let Some(cur_hover_hex) = world_data.hover_hex {
-                // A unit on the same team was selected, assume you want to change units
-                if let Some(unit_id) = groups.find_unit(cur_hover_hex) {
-                    if unit_id[0] == turn_data.group_id {
-                        select_unit_ev.write(SelectUnitEv::new(Some(unit_id)));
-                        select_attack_ev_w.write(SelectAttackEv::new(None));
+                let unit = groups.get_unit(unit_id);
+                let source = unit.pos;
+                let attack = unit.attacks[attack_i].clone();
+                let in_range = attack
+                    .rangefinder
+                    .in_range(source, cur_hover_hex, &hex_space);
 
-                        next_state.set(TurnState::QueueMovement);
-                        return;
+                // Update attacking highlights
+                if world_data.hover_hex_changed {
+                    if in_range {
+                        update_attacking_ev.write(UpdateAttackingEv);
+                    } else {
+                        clear_layer_ev.write(ClearLayerEv::new(Layer::Attacking));
                     }
                 }
 
-                // Queue an attack
-                if let Some(unit_id) = turn_data.unit {                    
-                    let unit = groups.get_unit(unit_id);
-                    queue_attack_ev.write(QueueAttackEv::new(
-                        unit_id,
-                        attack_i,
-                        cur_hover_hex,
-                        unit.attacks[attack_i].clone(),
-                    ));
+                // Mouse clicked
+                if mouse_input.just_pressed(MouseButton::Left) {
+                    // A unit on the same team was selected, assume you want to change units
+                    if let Some(unit_id) = groups.find_unit(cur_hover_hex) {
+                        if unit_id[0] == turn_data.group_id {
+                            select_unit_ev.write(SelectUnitEv::new(Some(unit_id)));
+                            select_attack_ev_w.write(SelectAttackEv::new(None));
+
+                            next_state.set(TurnState::QueueMovement);
+                            return;
+                        }
+                    }
+
+                    // Check if target is in range
+                    if in_range {
+                        queue_attack_ev.write(QueueAttackEv::new(
+                            unit_id,
+                            attack_i,
+                            cur_hover_hex,
+                            attack,
+                        ));
+                    }
                 }
             }
         }

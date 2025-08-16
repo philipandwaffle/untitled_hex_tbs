@@ -40,6 +40,9 @@ impl Plugin for EventDebugPlugin {
         if events.select_attack_ev {
             app.insert_resource(DebugSelectAttackEv);
         }
+        if events.clear_layer_ev {
+            app.insert_resource(DebugClearLayerEv);
+        }
         if events.update_hover_ev {
             app.insert_resource(DebugUpdateHoverEv);
         }
@@ -64,6 +67,7 @@ impl Plugin for EventDebugPlugin {
             (
                 debug_event::<SelectUnitEv>.run_if(resource_exists::<DebugSelectUnitEv>),
                 debug_event::<SelectAttackEv>.run_if(resource_exists::<DebugSelectAttackEv>),
+                debug_event::<ClearLayerEv>.run_if(resource_exists::<DebugClearLayerEv>),
                 debug_event::<UpdateHoverEv>.run_if(resource_exists::<DebugUpdateHoverEv>),
                 debug_event::<UpdateTraversableEv>
                     .run_if(resource_exists::<DebugUpdateTraversableEv>),

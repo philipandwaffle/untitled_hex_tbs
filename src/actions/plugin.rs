@@ -1,9 +1,6 @@
 use bevy::{
     app::{Plugin, Update},
-    ecs::{
-        event::EventReader,
-        system::{Res, ResMut},
-    },
+    ecs::{event::EventReader, system::ResMut},
 };
 
 use crate::{

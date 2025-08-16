@@ -5,7 +5,7 @@ use bevy::{
 };
 
 use crate::{
-    consts::{ACTION_BUTTON_HOVER, ACTION_BUTTON_NORMAL, ACTION_BUTTON_PRESS},
+    consts::{ATTACK_BUTTON_HOVER, ATTACK_BUTTON_NORMAL, ATTACK_BUTTON_PRESS},
     ui::{
         bundle::{ButtonContainer, ContainerBundle},
         component::ButtonColors,
@@ -32,9 +32,9 @@ impl ActionButtonBundle {
             )
             .with_colors(
                 ButtonColors::default()
-                    .with_normal(ACTION_BUTTON_NORMAL)
-                    .with_hover(ACTION_BUTTON_HOVER)
-                    .with_press(ACTION_BUTTON_PRESS),
+                    .with_normal(ATTACK_BUTTON_NORMAL)
+                    .with_hover(ATTACK_BUTTON_HOVER)
+                    .with_press(ATTACK_BUTTON_PRESS),
             ),
         };
     }

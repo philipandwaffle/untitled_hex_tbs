@@ -14,16 +14,20 @@ use bevy::{
 
 use crate::{
     actions::{
-        events::{DequeueMovementEv, QueueMovementEv},
+        events::{DequeueMovementEv, QueueAttackEv, QueueMovementEv},
         resource::QueuedActions,
     },
+    consts::{QUEUED_ATTACK_BUTTON_HOVER, QUEUED_ATTACK_BUTTON_NORMAL, QUEUED_ATTACK_BUTTON_PRESS},
     highlight::event::UpdateTraversableEv,
     state_machine::turn_sm::{event::SelectUnitEv, resource::TurnData},
     ui::{
-        bundle::{ContainerBundle, TextContainer},
+        bundle::{ButtonContainer, ContainerBundle, TextContainer},
+        component::ButtonColors,
         turn_ui::queued_actions::{
-            bundle::DequeueMovementButtonBundle,
-            component::{DequeueMovementButton, QueuedActionsRoot, QueuedMovementsRoot},
+            bundle::{DequeueAttackButtonBundle, DequeueMovementButtonBundle, QueuedAttackBundle},
+            component::{
+                DequeueMovementButton, QueuedActionsRoot, QueuedAttacksRoot, QueuedMovementsRoot,
+            },
         },
     },
 };
@@ -33,7 +37,10 @@ impl Plugin for ActionQueuePlugin {
     fn build(&self, app: &mut bevy::app::App) {
         app.add_systems(PostStartup, setup_action_queue);
         app.add_systems(First, dequeue_movement_pressed);
-        app.add_systems(PreUpdate, (queue_movement, dequeue_movement, change_unit));
+        app.add_systems(
+            PreUpdate,
+            (queue_movement, dequeue_movement, queue_attack, change_unit),
+        );
     }
 }
 
@@ -60,8 +67,18 @@ fn setup_action_queue(mut commands: Commands, root: Query<Entity, With<QueuedAct
             ));
 
             c.with_child((
-                ContainerBundle::default().with_height(50.0),
-                children![TextContainer::default().with_text("Selected unit's attacks"),],
+                ContainerBundle::default()
+                    .with_height(50.0)
+                    .with_flex_dir(FlexDirection::Column),
+                children![
+                    TextContainer::default().with_text("Selected unit's attacks"),
+                    (
+                        QueuedAttacksRoot::default(),
+                        ContainerBundle::default()
+                            .with_flex_dir(FlexDirection::Column)
+                            .with_overflow(Overflow::scroll_y())
+                    )
+                ],
             ));
         }
     }
@@ -162,4 +179,43 @@ fn dequeue_movement(
             }
         }
     }
+}
+
+fn queue_attack(
+    mut commands: Commands,
+    mut queued_attack_root: Query<(Entity, &mut QueuedAttacksRoot)>,
+    mut queue_attack_ev: EventReader<QueueAttackEv>,
+) {
+    if queue_attack_ev.is_empty() {
+        return;
+    }
+
+    if let Ok((root_ent, mut root)) = queued_attack_root.single_mut() {
+        for ev in queue_attack_ev.read() {
+            let queued_attack_ent = commands
+                .spawn((
+                    QueuedAttackBundle::default().with_attack_index(root.attacks.len()),
+                    children![
+                        TextContainer::from_container(ContainerBundle::default().with_width(60.0))
+                            .with_text(ev.queued_attack.attack.get_name()),
+                        (
+                            DequeueAttackButtonBundle::default(),
+                            children![
+                                TextContainer::from_container(
+                                    ContainerBundle::default().with_width(100.0)
+                                )
+                                .with_text("Dequeue attack")
+                            ]
+                        )
+                    ],
+                ))
+                .id();
+
+            commands.entity(root_ent).add_child(queued_attack_ent);
+            root.attacks.push(queued_attack_ent);
+        }
+    }
+}
+fn dequeue_attack_pressed(){
+    
 }

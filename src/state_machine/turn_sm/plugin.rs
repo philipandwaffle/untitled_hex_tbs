@@ -223,12 +223,7 @@ fn queue_attack(
 
                     // Check if target is in range
                     if in_range {
-                        queue_attack_ev.write(QueueAttackEv::new(
-                            unit_id,
-                            attack_i,
-                            cur_hover_hex,
-                            attack,
-                        ));
+                        queue_attack_ev.write(QueueAttackEv::new(unit_id, cur_hover_hex, attack));
                     }
                 }
             }

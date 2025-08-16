@@ -20,13 +20,17 @@ pub const UNIT_SCALE: f32 = 0.75;
 
 // UI
 pub const SCROLL_LINE_HEIGHT: f32 = 20.0;
-pub const ACTION_BUTTON_NORMAL: Color = Color::hsla(40.0, 0.65, 0.65, 1.0);
-pub const ACTION_BUTTON_HOVER: Color = Color::hsla(40.0, 0.65, 0.80, 1.0);
-pub const ACTION_BUTTON_PRESS: Color = Color::hsla(40.0, 0.65, 0.65, 1.0);
+pub const ATTACK_BUTTON_NORMAL: Color = Color::hsla(40.0, 0.65, 0.65, 1.0);
+pub const ATTACK_BUTTON_HOVER: Color = Color::hsla(40.0, 0.65, 0.80, 1.0);
+pub const ATTACK_BUTTON_PRESS: Color = Color::hsla(40.0, 0.65, 0.65, 1.0);
 
 pub const DEQUEUE_MOVEMENT_BUTTON_NORMAL: Color = Color::hsla(240.0, 0.65, 0.65, 1.0);
 pub const DEQUEUE_MOVEMENT_BUTTON_HOVER: Color = Color::hsla(240.0, 0.65, 0.80, 1.0);
 pub const DEQUEUE_MOVEMENT_BUTTON_PRESS: Color = Color::hsla(240.0, 0.65, 0.65, 1.0);
+
+pub const QUEUED_ATTACK_BUTTON_NORMAL: Color = Color::hsla(40.0, 0.65, 0.65, 1.0);
+pub const QUEUED_ATTACK_BUTTON_HOVER: Color = Color::hsla(40.0, 0.65, 0.80, 1.0);
+pub const QUEUED_ATTACK_BUTTON_PRESS: Color = Color::hsla(40.0, 0.65, 0.65, 1.0);
 
 // Path finding
 pub const BLOCKING_ENV_TYPES: [EnvType; 1] = [EnvType::Water];

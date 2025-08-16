@@ -32,14 +32,12 @@ impl DequeueMovementEv {
 #[derive(Event, Debug)]
 pub struct QueueAttackEv {
     pub unit_id: [usize; 2],
-    pub attack_i: usize,
     pub queued_attack: QueuedAttack,
 }
 impl QueueAttackEv {
-    pub fn new(unit_id: [usize; 2], attack_i: usize, target: IVec3, attack: Attack) -> Self {
+    pub fn new(unit_id: [usize; 2], target: IVec3, attack: Attack) -> Self {
         return Self {
             unit_id,
-            attack_i,
             queued_attack: QueuedAttack::new(target, attack),
         };
     }

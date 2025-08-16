@@ -10,6 +10,7 @@ use bevy::{
         system::{Commands, Query, Res, ResMut},
     },
 };
+use bevy_inspector_egui::egui::color_picker::color_picker_hsva_2d;
 
 use crate::{
     actions::{
@@ -43,10 +44,7 @@ fn setup_lines(mut commands: Commands, groups: Res<Groups>, mut lines: ResMut<Un
         for unit_i in 0..groups.inner[group_i].len() {
             let unit_id = [group_i, unit_i];
 
-            roots.insert(
-                unit_id,
-                commands.spawn(LineRoot::new([group_i, unit_i])).id(),
-            );
+            roots.insert(unit_id, commands.spawn(LineRoot::new()).id());
         }
     }
     lines.roots = roots;
@@ -122,7 +120,7 @@ fn queue_attacks(
                         a.queued_attack.target,
                     ))
                     .id();
-                line_root.attack_lines[a.attack_i] = line_ent;
+                line_root.attack_lines.push(line_ent);
             }
         }
     }

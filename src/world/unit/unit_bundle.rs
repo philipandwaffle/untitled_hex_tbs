@@ -50,6 +50,6 @@ pub struct HealthBarBundle {
 }
 #[derive(Component)]
 pub struct HealthBarMarker {
-    cur: f32,
+    groucur: f32,
     max: f32,
 }

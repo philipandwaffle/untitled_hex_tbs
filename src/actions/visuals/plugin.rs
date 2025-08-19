@@ -6,6 +6,7 @@ use bevy::{
         entity::Entity,
         event::EventReader,
         query::With,
+        relationship::OrderedRelationshipSourceCollection,
         schedule::IntoScheduleConfigs,
         system::{Commands, Query, Res, ResMut},
     },
@@ -13,7 +14,7 @@ use bevy::{
 
 use crate::{
     actions::{
-        events::{DequeueMovementEv, QueueAttackEv, QueueMovementEv},
+        events::{DequeueAttackEv, DequeueMovementEv, QueueAttackEv, QueueMovementEv},
         visuals::{
             bundle::LineBundle,
             component::{Line, LineRoot},
@@ -32,7 +33,13 @@ impl Plugin for VisualsPlugin {
             .add_systems(PostStartup, setup_lines)
             .add_systems(
                 Update,
-                (queue_movement, queue_attacks, dequeue_movement).chain(),
+                (
+                    queue_movement,
+                    dequeue_movement,
+                    queue_attacks,
+                    dequeue_attack,
+                )
+                    .chain(),
             );
     }
 }
@@ -43,10 +50,7 @@ fn setup_lines(mut commands: Commands, groups: Res<Groups>, mut lines: ResMut<Un
         for unit_i in 0..groups.inner[group_i].len() {
             let unit_id = [group_i, unit_i];
 
-            roots.insert(
-                unit_id,
-                commands.spawn(LineRoot::new([group_i, unit_i])).id(),
-            );
+            roots.insert(unit_id, commands.spawn(LineRoot::new()).id());
         }
     }
     lines.roots = roots;
@@ -103,22 +107,46 @@ fn dequeue_movement(
 fn queue_attacks(
     mut commands: Commands,
     mut attack_events: EventReader<QueueAttackEv>,
+    mut line_roots: Query<&mut LineRoot>,
     groups: Res<Groups>,
     handles: Res<Handles>,
     hex_space: Res<HexSpace>,
-    mut unit_lines: ResMut<UnitLines>,
+    unit_lines: Res<UnitLines>,
 ) {
     for a in attack_events.read() {
-        let line_ent = commands
-            .spawn(LineBundle::new(
-                &handles,
-                &hex_space,
-                MatKey::Red,
-                ATTACK_LINE_THICKNESS,
-                groups.get_unit(a.unit_id).pos,
-                a.queued_attack.target,
-            ))
-            .id();
-        unit_lines.roots.insert(a.unit_id, line_ent);
+        if let Some(line_root_ent) = unit_lines.roots.get(&a.unit_id) {
+            if let Ok(mut line_root) = line_roots.get_mut(*line_root_ent) {
+                let line_ent = commands
+                    .spawn(LineBundle::new(
+                        &handles,
+                        &hex_space,
+                        MatKey::Red,
+                        ATTACK_LINE_THICKNESS,
+                        groups.get_unit(a.unit_id).pos,
+                        a.queued_attack.target,
+                    ))
+                    .id();
+                line_root.attack_lines.push(line_ent);
+            }
+        }
+    }
+}
+fn dequeue_attack(
+    mut commands: Commands,
+    mut dequeue_attack_ev: EventReader<DequeueAttackEv>,
+    mut line_roots: Query<&mut LineRoot>,
+    lines: Query<Entity, With<Line>>,
+    unit_lines: Res<UnitLines>,
+) {
+    for m in dequeue_attack_ev.read() {
+        if let Some(line_root_ent) = unit_lines.roots.get(&m.unit_id) {
+            if let Ok(mut line_root) = line_roots.get_mut(*line_root_ent) {
+                if let Some(line_ent) = line_root.attack_lines.remove_at(m.queued_index) {
+                    if let Ok(line) = lines.get(line_ent) {
+                        commands.entity(line).despawn();
+                    }
+                }
+            }
+        }
     }
 }

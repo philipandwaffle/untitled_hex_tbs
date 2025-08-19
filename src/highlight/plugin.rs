@@ -87,7 +87,7 @@ fn update_traversable(
     mut highlight_map: ResMut<HighlightMap>,
     turn_data: Res<TurnData>,
     groups: Res<Groups>,
-    turns: Res<QueuedActions>,
+    queued_actions: Res<QueuedActions>,
     hex_space: Res<HexSpace>,
 ) {
     for _ in update_traversable_ev.read() {
@@ -95,7 +95,7 @@ fn update_traversable(
         if let Some(unit_id) = turn_data.unit {
             let u = groups.get_unit(unit_id);
             let mut source = u.pos;
-            if let Some(queued_moves) = turns.movements.get(&unit_id) {
+            if let Some(queued_moves) = queued_actions.movements.get(&unit_id) {
                 if let Some(last_move) = queued_moves.last() {
                     source = last_move.to;
                 }

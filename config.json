@@ -1,8 +1,9 @@
 {
     "debug": {
         "events": {
-            "select_unit_ev": true,
-            "select_attack_ev": true,
+            "select_unit_ev": false,
+            "select_attack_ev": false,
+            "clear_layer_ev": false,
             "update_hover_ev": false,
             "update_traversable_ev": false,
             "update_attackable_ev": false,

@@ -88,7 +88,7 @@ fn dequeue_attack(
             let a = attacks[ev.queued_index].attack.clone();
             groups
                 .get_unit_mut(ev.unit_id)
-                .apply_attack_cost(false, a.get_ap_cost());
+                .apply_attack_cost(true, a.get_ap_cost());
 
             attacks.remove(ev.queued_index);
         }

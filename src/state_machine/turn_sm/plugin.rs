@@ -221,8 +221,8 @@ fn queue_attack(
                         }
                     }
 
-                    // Check if target is in range
-                    if in_range {
+                    // Check if attack is valid
+                    if in_range && unit.can_attack(attack_i) {
                         groups
                             .get_unit_mut(unit_id)
                             .apply_attack_cost(false, attack.ap_cost);

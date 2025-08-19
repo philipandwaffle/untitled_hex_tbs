@@ -26,7 +26,9 @@ impl Plugin for StatsPlugin {
     fn build(&self, app: &mut bevy::app::App) {
         app.add_systems(PostStartup, setup_stats).add_systems(
             Update,
-            update_text.run_if(is_ui_visible.and(resource_changed::<TurnData>)),
+            update_text.run_if(
+                is_ui_visible.and(resource_changed::<TurnData>.or(resource_changed::<Groups>)),
+            ),
         );
     }
 }

@@ -1,4 +1,4 @@
-mod attack_buttons;
+mod attack_button;
 mod component;
 pub mod plugin;
 mod queued_actions;

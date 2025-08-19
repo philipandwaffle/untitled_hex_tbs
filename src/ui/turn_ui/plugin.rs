@@ -18,7 +18,7 @@ use crate::{
         bundle::ContainerBundle,
         component::BlockMouseClick,
         turn_ui::{
-            attack_buttons::{component::AttackButtonsRoot, plugin::AttackButtonsPlugin},
+            attack_button::{component::AttackButtonsRoot, plugin::AttackButtonsPlugin},
             component::TurnUIRoot,
             queued_actions::{component::QueuedActionsRoot, plugin::ActionQueuePlugin},
             stats::{component::StatsRoot, plugin::StatsPlugin},

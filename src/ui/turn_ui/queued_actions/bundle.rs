@@ -1,20 +1,14 @@
-use bevy::{
-    ecs::{bundle::Bundle, children, entity::Entity, system::Commands},
-    ui::FlexDirection,
-};
+use bevy::{ecs::bundle::Bundle, ui::FlexDirection};
 
 use crate::{
     consts::{
         DEQUEUE_MOVEMENT_BUTTON_HOVER, DEQUEUE_MOVEMENT_BUTTON_NORMAL,
         DEQUEUE_MOVEMENT_BUTTON_PRESS, SCROLL_LINE_HEIGHT,
     },
-    spawnable::Spawnable,
     ui::{
-        bundle::{ButtonContainer, ContainerBundle, TextContainer},
+        bundle::{ButtonContainer, ContainerBundle},
         component::ButtonColors,
-        turn_ui::queued_actions::component::{
-            DequeueAttackButton, DequeueMovementButton, QueuedAttack,
-        },
+        turn_ui::queued_actions::component::{DequeueAttackButton, DequeueMovementButton},
     },
 };
 
@@ -43,38 +37,19 @@ impl Default for DequeueMovementButtonBundle {
 }
 
 #[derive(Bundle)]
-pub struct QueuedAttackBundle {
-    queued_attack: QueuedAttack,
-    container: ContainerBundle,
-}
-impl QueuedAttackBundle {
-    pub fn with_attack_index(mut self, index: usize) -> Self {
-        self.queued_attack.index = index;
-        return self;
-    }
-}
-impl Default for QueuedAttackBundle {
-    fn default() -> Self {
-        Self {
-            queued_attack: Default::default(),
-            container: ContainerBundle::default().with_flex_dir(FlexDirection::Row),
-        }
-    }
-}
-
-#[derive(Bundle)]
 pub struct DequeueAttackButtonBundle {
     dequeue_attack: DequeueAttackButton,
     container: ButtonContainer,
 }
-impl Default for DequeueAttackButtonBundle {
-    fn default() -> Self {
-        Self {
-            dequeue_attack: DequeueAttackButton,
+impl DequeueAttackButtonBundle {
+    pub fn new(index: usize) -> Self {
+        return Self {
+            dequeue_attack: DequeueAttackButton::new(index),
             container: ButtonContainer::from_container(
                 ContainerBundle::default()
                     .with_height_px(SCROLL_LINE_HEIGHT)
-                    .with_width(40.0),
+                    .with_width(100.0)
+                    .with_flex_dir(FlexDirection::Row),
             )
             .with_colors(
                 ButtonColors::default()
@@ -82,6 +57,6 @@ impl Default for DequeueAttackButtonBundle {
                     .with_hover(DEQUEUE_MOVEMENT_BUTTON_HOVER)
                     .with_press(DEQUEUE_MOVEMENT_BUTTON_PRESS),
             ),
-        }
+        };
     }
 }

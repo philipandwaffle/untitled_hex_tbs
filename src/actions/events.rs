@@ -1,4 +1,7 @@
-use bevy::{ecs::event::Event, math::IVec3};
+use bevy::{
+    ecs::{entity::index_map, event::Event},
+    math::IVec3,
+};
 
 use crate::{
     actions::queued_actions::{QueuedAttack, QueuedMovement},
@@ -39,6 +42,20 @@ impl QueueAttackEv {
         return Self {
             unit_id,
             queued_attack: QueuedAttack::new(target, attack),
+        };
+    }
+}
+
+#[derive(Event)]
+pub struct DequeueAttackEv {
+    pub unit_id: [usize; 2],
+    pub queued_index: usize,
+}
+impl DequeueAttackEv {
+    pub fn new(unit_id: [usize; 2], index: usize) -> Self {
+        return Self {
+            unit_id,
+            queued_index: index,
         };
     }
 }

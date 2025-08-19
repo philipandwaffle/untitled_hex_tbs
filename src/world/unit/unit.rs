@@ -47,13 +47,11 @@ impl Unit {
         return self.attacks[attack_index].get_ap_cost() <= self.cur_ap;
     }
 
-    pub fn apply_attack_cost(&mut self, add: bool, attack_index: usize) {
-        let ap_cost = self.attacks[attack_index].get_ap_cost();
-
+    pub fn apply_attack_cost(&mut self, add: bool, cost: u32) {
         if add {
-            self.cur_move_dist += ap_cost
+            self.cur_ap += cost;
         } else {
-            self.cur_move_dist -= ap_cost
+            self.cur_ap -= cost;
         }
     }
 

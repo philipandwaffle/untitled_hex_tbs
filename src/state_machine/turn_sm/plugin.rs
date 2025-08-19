@@ -223,6 +223,9 @@ fn queue_attack(
 
                     // Check if target is in range
                     if in_range {
+                        groups
+                            .get_unit_mut(unit_id)
+                            .apply_attack_cost(false, attack.ap_cost);
                         queue_attack_ev.write(QueueAttackEv::new(unit_id, cur_hover_hex, attack));
                     }
                 }

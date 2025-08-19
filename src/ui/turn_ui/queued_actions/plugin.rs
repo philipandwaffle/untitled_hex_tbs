@@ -96,7 +96,7 @@ fn change_unit(
     mut commands: Commands,
     mut select_unit_ev: EventReader<SelectUnitEv>,
     mut movement_root: Query<(Entity, &mut QueuedMovementsRoot)>,
-    turns: Res<QueuedActions>,
+    queued_actions: Res<QueuedActions>,
 ) {
     for ev in select_unit_ev.read() {
         if let Ok((root_ent, mut queued_movements_root)) = movement_root.single_mut() {
@@ -104,7 +104,7 @@ fn change_unit(
             queued_movements_root.inner.clear();
 
             if let Some(unit_id) = ev.unit {
-                if let Some(moves) = turns.movements.get(&unit_id) {
+                if let Some(moves) = queued_actions.movements.get(&unit_id) {
                     for m in moves.iter() {
                         let ent = commands
                             .spawn(
@@ -147,7 +147,7 @@ fn queue_movement(
 }
 fn dequeue_movement_pressed(
     turn_data: Res<TurnData>,
-    turns: Res<QueuedActions>,
+    queued_actions: Res<QueuedActions>,
     interactions: Query<&Interaction, (Changed<Interaction>, With<DequeueMovementButton>)>,
     mut dequeue_movement_ev: EventWriter<DequeueMovementEv>,
     mut update_traversable_ev: EventWriter<UpdateTraversableEv>,
@@ -156,7 +156,7 @@ fn dequeue_movement_pressed(
         match interaction {
             Interaction::Pressed => {
                 if let Some(unit_id) = turn_data.unit {
-                    if turns
+                    if queued_actions
                         .movements
                         .get(&unit_id)
                         .is_none_or(|moves| moves.len() == 0)

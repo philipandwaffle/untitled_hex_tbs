@@ -179,7 +179,7 @@ fn queue_attack(
     mut groups: ResMut<Groups>,
     hex_space: Res<HexSpace>,
     world_data: Res<WorldData>,
-    turns: Res<QueuedActions>,
+    queued_attacks: Res<QueuedActions>,
     mut next_state: ResMut<NextState<TurnState>>,
     mut select_attack_ev_w: EventWriter<SelectAttackEv>,
     mut select_unit_ev: EventWriter<SelectUnitEv>,

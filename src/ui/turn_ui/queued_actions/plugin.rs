@@ -6,10 +6,10 @@ use bevy::{
         event::{EventReader, EventWriter},
         hierarchy::Children,
         query::{Changed, With},
-        relationship::{OrderedRelationshipSourceCollection, RelationshipSourceCollection},
+        relationship::OrderedRelationshipSourceCollection,
         system::{Commands, Query, Res},
     },
-    prelude::{IntoScheduleConfigs, SpawnRelated},
+    prelude::SpawnRelated,
     ui::{FlexDirection, Interaction, Overflow},
 };
 
@@ -18,12 +18,10 @@ use crate::{
         events::{DequeueAttackEv, DequeueMovementEv, QueueAttackEv, QueueMovementEv},
         resource::QueuedActions,
     },
-    consts::{QUEUED_ATTACK_BUTTON_HOVER, QUEUED_ATTACK_BUTTON_NORMAL, QUEUED_ATTACK_BUTTON_PRESS},
     highlight::event::UpdateTraversableEv,
     state_machine::turn_sm::{event::SelectUnitEv, resource::TurnData},
     ui::{
-        bundle::{ButtonContainer, ContainerBundle, TextContainer},
-        component::ButtonColors,
+        bundle::{ContainerBundle, TextContainer},
         turn_ui::queued_actions::{
             bundle::{DequeueAttackButtonBundle, DequeueMovementButtonBundle},
             component::{
@@ -218,8 +216,7 @@ fn queue_attack(
 }
 fn dequeue_attack_pressed(
     turn_data: Res<TurnData>,
-    // queued_actions: Res<QueuedActions>,
-    interactions: Query<(&Interaction, &DequeueAttackButton), (Changed<Interaction>)>,
+    interactions: Query<(&Interaction, &DequeueAttackButton), Changed<Interaction>>,
     mut dequeue_attack_ev: EventWriter<DequeueAttackEv>,
 ) {
     for (interaction, button) in interactions.iter() {

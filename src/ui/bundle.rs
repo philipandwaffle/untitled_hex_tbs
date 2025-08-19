@@ -1,7 +1,6 @@
 use bevy::{
     color::Color,
-    ecs::{bundle::Bundle, children, entity::Entity, system::Commands},
-    prelude::SpawnRelated,
+    ecs::bundle::Bundle,
     render::view::Visibility,
     text::{TextColor, TextLayout},
     ui::{
@@ -11,7 +10,7 @@ use bevy::{
     utils::default,
 };
 
-use crate::{spawnable::Spawnable, ui::component::ButtonColors};
+use crate::ui::component::ButtonColors;
 
 #[derive(Bundle, Default, Clone)]
 pub struct ContainerBundle {

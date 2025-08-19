@@ -6,7 +6,7 @@ use bevy::{
         event::{EventReader, EventWriter},
         hierarchy::Children,
         query::{Changed, With},
-        relationship::RelationshipSourceCollection,
+        relationship::{OrderedRelationshipSourceCollection, RelationshipSourceCollection},
         system::{Commands, Query, Res},
     },
     prelude::{IntoScheduleConfigs, SpawnRelated},
@@ -237,15 +237,22 @@ fn dequeue_attack_pressed(
 fn dequeue_attack(
     mut commands: Commands,
     mut queued_movement_root: Query<&mut QueuedAttacksRoot>,
+    mut buttons: Query<&mut DequeueAttackButton>,
     mut dequeue_movement_ev: EventReader<DequeueAttackEv>,
 ) {
     if dequeue_movement_ev.is_empty() {
         return;
     }
     if let Ok(mut root) = queued_movement_root.single_mut() {
-        for _ in dequeue_movement_ev.read() {
-            if let Some(ent) = root.inner.pop() {
+        for ev in dequeue_movement_ev.read() {
+            let index = ev.queued_index;
+            if let Some(ent) = root.inner.remove_at(index) {
                 commands.entity(ent).despawn();
+                for mut button in buttons.iter_mut() {
+                    if button.index > index {
+                        button.index -= 1;
+                    }
+                }
             }
         }
     }

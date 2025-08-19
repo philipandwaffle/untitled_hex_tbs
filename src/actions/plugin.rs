@@ -9,7 +9,7 @@ use crate::{
         resource::QueuedActions,
         visuals::plugin::VisualsPlugin,
     },
-    world::unit::group::Groups,
+    world::unit::{group::Groups, unit::Unit},
 };
 
 pub struct TurnPlugin;
@@ -53,7 +53,7 @@ fn queue_movement(
 fn dequeue_movement(
     mut dequeue_movement_ev: EventReader<DequeueMovementEv>,
     mut queued_actions: ResMut<QueuedActions>,
-    mut groups: ResMut<Groups>,
+    mut groups: ResMut<Groups<Unit>>,
 ) {
     for ev in dequeue_movement_ev.read() {
         if let Some(moves) = queued_actions.movements.get_mut(&ev.unit_id) {
@@ -81,7 +81,7 @@ fn queue_attacks(
 fn dequeue_attack(
     mut dequeue_attack_ev: EventReader<DequeueAttackEv>,
     mut queued_actions: ResMut<QueuedActions>,
-    mut groups: ResMut<Groups>,
+    mut groups: ResMut<Groups<Unit>>,
 ) {
     for ev in dequeue_attack_ev.read() {
         if let Some(attacks) = queued_actions.attacks.get_mut(&ev.unit_id) {

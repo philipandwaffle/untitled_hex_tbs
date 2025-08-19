@@ -30,7 +30,11 @@ use crate::{
         resource::TurnData,
         state::TurnState,
     },
-    world::{data::WorldData, hex_map::hex_space::HexSpace, unit::group::Groups},
+    world::{
+        data::WorldData,
+        hex_map::hex_space::HexSpace,
+        unit::{group::Groups, unit::Unit},
+    },
 };
 
 pub struct TurnSMPlugin;
@@ -73,7 +77,7 @@ fn send_event<E: Event + Default>(mut ev: EventWriter<E>) {
 
 fn select_unit(
     mouse_input: Res<ButtonInput<MouseButton>>,
-    groups: Res<Groups>,
+    groups: Res<Groups<Unit>>,
     world_data: Res<WorldData>,
     mut next_state: ResMut<NextState<TurnState>>,
     mut select_unit_ev: EventWriter<SelectUnitEv>,
@@ -95,7 +99,7 @@ fn select_unit(
 fn queue_movement(
     turn_data: Res<TurnData>,
     mouse_input: Res<ButtonInput<MouseButton>>,
-    mut groups: ResMut<Groups>,
+    mut groups: ResMut<Groups<Unit>>,
     hex_space: Res<HexSpace>,
     world_data: Res<WorldData>,
     queued_actions: Res<QueuedActions>,
@@ -176,7 +180,7 @@ fn queue_movement(
 fn queue_attack(
     turn_data: Res<TurnData>,
     mouse_input: Res<ButtonInput<MouseButton>>,
-    mut groups: ResMut<Groups>,
+    mut groups: ResMut<Groups<Unit>>,
     hex_space: Res<HexSpace>,
     world_data: Res<WorldData>,
     queued_attacks: Res<QueuedActions>,

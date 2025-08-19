@@ -1,72 +1,7 @@
-use bevy::{
-    app::{Plugin, Startup},
-    ecs::{
-        event::Event,
-        system::{Commands, Res},
-    },
-    math::ivec3,
-};
-
-use crate::{
-    assets::handles::Handles,
-    spawnable::Spawnable,
-    world::{
-        attack::attacks::{AsAttack, grenade::Grenade, gunshot::Gunshot, melee::Melee},
-        hex_map::hex_space::HexSpace,
-        unit::{group::Groups, unit::Unit, unit_bundle::UnitBundle},
-    },
-};
-
+mod component;
 pub mod events;
 pub mod group;
+mod hud;
+pub mod plugin;
 pub mod unit;
 mod unit_bundle;
-
-#[derive(Event)]
-pub struct MoveUnitEv([usize; 2]);
-
-pub struct UnitPlugin;
-impl Plugin for UnitPlugin {
-    fn build(&self, app: &mut bevy::app::App) {
-        let groups = Groups::new(vec![vec![
-            Unit::new(
-                ivec3(-6, 0, 6),
-                10,
-                10,
-                4,
-                [Gunshot.as_attack(), Grenade.as_attack(), Melee.as_attack()],
-            ),
-            Unit::new(
-                ivec3(-6, 6, 0),
-                10,
-                10,
-                4,
-                [Gunshot.as_attack(), Grenade.as_attack(), Melee.as_attack()],
-            ),
-        ]]);
-        app.add_event::<MoveUnitEv>()
-            .insert_resource(groups)
-            .add_systems(Startup, setup_units);
-    }
-}
-
-pub fn setup_units(
-    groups: Res<Groups>,
-    hex_space: Res<HexSpace>,
-    handles: Res<Handles>,
-    mut commands: Commands,
-) {
-    for team_i in 0..groups.inner.len() {
-        for unit_i in 0..groups.inner[team_i].len() {
-            UnitBundle::new(
-                &groups.inner[team_i][unit_i],
-                [team_i, unit_i],
-                &hex_space,
-                &handles,
-            )
-            .spawn(&mut commands, ());
-        }
-    }
-}
-
-// pub fn move_unit_ent(mut move_events: ) {}

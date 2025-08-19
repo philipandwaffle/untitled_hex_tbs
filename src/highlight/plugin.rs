@@ -23,7 +23,7 @@ use crate::{
             hex::{env::r#type::EnvType, prop::r#type::PropType},
             hex_space::{HexEnts, HexSpace},
         },
-        unit::group::Groups,
+        unit::{group::Groups, unit::Unit},
     },
 };
 
@@ -86,7 +86,7 @@ fn update_traversable(
     mut update_traversable_ev: EventReader<UpdateTraversableEv>,
     mut highlight_map: ResMut<HighlightMap>,
     turn_data: Res<TurnData>,
-    groups: Res<Groups>,
+    groups: Res<Groups<Unit>>,
     queued_actions: Res<QueuedActions>,
     hex_space: Res<HexSpace>,
 ) {
@@ -122,7 +122,7 @@ fn update_attackable(
     mut update_attackable_ev: EventReader<UpdateAttackableEv>,
     mut highlight_map: ResMut<HighlightMap>,
     turn_data: Res<TurnData>,
-    groups: Res<Groups>,
+    groups: Res<Groups<Unit>>,
     hex_space: Res<HexSpace>,
 ) {
     for _ in update_attackable_ev.read() {
@@ -146,7 +146,7 @@ fn update_attacking(
     mut highlight_map: ResMut<HighlightMap>,
     turn_data: Res<TurnData>,
     world_data: Res<WorldData>,
-    groups: Res<Groups>,
+    groups: Res<Groups<Unit>>,
     hex_space: Res<HexSpace>,
 ) {
     for _ in update_attacking_ev.read() {
@@ -172,8 +172,6 @@ fn update_attacking(
 fn update_materials(
     mut commands: Commands,
     hex_ents: Query<&HexEnts>,
-    // hexes: Query<&mut MeshMaterial2d<HighlightMat>, With<HexMarker>>,
-    // mut mats: ResMut<Assets<HighlightMat>>,
     mut highlight_map: ResMut<HighlightMap>,
 ) {
     if let Ok(hex_ents) = hex_ents.single() {
@@ -201,27 +199,6 @@ fn update_materials(
             };
 
             commands.entity(hex_ent).insert(propagate);
-            // if let Ok(mat) = hexes.get(hex_ent) {
-            //     if let Some(mat) = mats.get_mut(mat) {
-            //         let mut highlight_layer = None;
-            //         if let Some(highlight_vec) = highlight_map.map.get_hex(&hex) {
-            //             for i in 0..NUM_HIGHLIGHT_LAYERS {
-            //                 if highlight_vec[i] {
-            //                     highlight_layer = Some(i);
-            //                     break;
-            //                 }
-            //             }
-            //         }
-
-            //         if let Some(layer) = highlight_layer {
-            //             let hsla = highlight_map.tints[layer];
-            //             mat.tint_color = vec3(hsla.hue, hsla.saturation, hsla.lightness);
-            //             mat.intensity = highlight_map.intensities[layer];
-            //         } else {
-            //             mat.intensity = 0.0;
-            //         }
-            //     }
-            // }
         }
     }
 }

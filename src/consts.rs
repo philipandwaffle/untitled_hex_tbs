@@ -1,13 +1,24 @@
-use bevy::color::{Color, Hsla};
+use bevy::{
+    color::{Color, Hsla},
+    math::Vec3,
+};
 
 use crate::world::hex_map::hex::{env::r#type::EnvType, prop::r#type::PropType};
 
 // z ordering
-pub const HEX_Z: f32 = -0.2;
-pub const ENV_Z: f32 = -0.2;
+pub const HEX_Z: f32 = -2.0;
 pub const PROP_Z: f32 = -0.1;
-pub const LINE_Z: f32 = -0.1;
+pub const ENV_Z: f32 = -0.2;
+
 pub const UNIT_Z: f32 = 0.0;
+pub const STAT_Z: f32 = -0.1;
+pub const LINE_Z: f32 = -0.2;
+
+//HUD
+pub const STAT_BAR_SCALE: Vec3 = Vec3::new(5.0, 0.25, 1.0);
+pub const BAR_BACKGROUND_COLOR: Color = Color::hsla(0.0, 0.0, 0.0, 1.0);
+pub const HP_FOREGROUND_COLOR: Color = Color::hsla(0.0, 0.65, 0.65, 1.0);
+pub const AP_FOREGROUND_COLOR: Color = Color::hsla(40.0, 0.65, 0.65, 1.0);
 
 // Visuals
 pub const MOVE_LINE_THICKNESS: f32 = 0.1;

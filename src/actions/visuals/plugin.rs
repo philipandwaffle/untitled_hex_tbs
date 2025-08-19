@@ -6,15 +6,15 @@ use bevy::{
         entity::Entity,
         event::EventReader,
         query::With,
+        relationship::OrderedRelationshipSourceCollection,
         schedule::IntoScheduleConfigs,
         system::{Commands, Query, Res, ResMut},
     },
 };
-use bevy_inspector_egui::egui::color_picker::color_picker_hsva_2d;
 
 use crate::{
     actions::{
-        events::{DequeueMovementEv, QueueAttackEv, QueueMovementEv},
+        events::{DequeueAttackEv, DequeueMovementEv, QueueAttackEv, QueueMovementEv},
         visuals::{
             bundle::LineBundle,
             component::{Line, LineRoot},
@@ -33,7 +33,13 @@ impl Plugin for VisualsPlugin {
             .add_systems(PostStartup, setup_lines)
             .add_systems(
                 Update,
-                (queue_movement, dequeue_movement, queue_attacks).chain(),
+                (
+                    queue_movement,
+                    dequeue_movement,
+                    queue_attacks,
+                    dequeue_attack,
+                )
+                    .chain(),
             );
     }
 }
@@ -121,6 +127,25 @@ fn queue_attacks(
                     ))
                     .id();
                 line_root.attack_lines.push(line_ent);
+            }
+        }
+    }
+}
+fn dequeue_attack(
+    mut commands: Commands,
+    mut dequeue_attack_ev: EventReader<DequeueAttackEv>,
+    mut line_roots: Query<&mut LineRoot>,
+    lines: Query<Entity, With<Line>>,
+    unit_lines: Res<UnitLines>,
+) {
+    for m in dequeue_attack_ev.read() {
+        if let Some(line_root_ent) = unit_lines.roots.get(&m.unit_id) {
+            if let Ok(mut line_root) = line_roots.get_mut(*line_root_ent) {
+                if let Some(line_ent) = line_root.attack_lines.remove_at(m.queued_index) {
+                    if let Ok(line) = lines.get(line_ent) {
+                        commands.entity(line).despawn();
+                    }
+                }
             }
         }
     }

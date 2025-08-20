@@ -49,7 +49,6 @@ fn update_stat_bars(
                     let handle = mesh_mat.0.clone();
                     if let Some(mat) = stat_bar_mats.get_mut(&handle) {
                         mat.percent = unit.cur_hp as f32 / unit.max_hp as f32;
-                        println!("aaa");
                     }
                 }
 

@@ -15,7 +15,7 @@ pub const STAT_Z: f32 = -0.1;
 pub const LINE_Z: f32 = -0.2;
 
 //HUD
-pub const STAT_BAR_SCALE: Vec3 = Vec3::new(5.0, 0.25, 1.0);
+pub const STAT_BAR_SCALE: Vec3 = Vec3::new(4.0, 0.5, 1.0);
 pub const BAR_BACKGROUND_COLOR: Color = Color::hsla(0.0, 0.0, 0.0, 1.0);
 pub const HP_FOREGROUND_COLOR: Color = Color::hsla(0.0, 0.65, 0.65, 1.0);
 pub const AP_FOREGROUND_COLOR: Color = Color::hsla(40.0, 0.65, 0.65, 1.0);
@@ -39,9 +39,9 @@ pub const DEQUEUE_MOVEMENT_BUTTON_NORMAL: Color = Color::hsla(240.0, 0.65, 0.65,
 pub const DEQUEUE_MOVEMENT_BUTTON_HOVER: Color = Color::hsla(240.0, 0.65, 0.80, 1.0);
 pub const DEQUEUE_MOVEMENT_BUTTON_PRESS: Color = Color::hsla(240.0, 0.65, 0.65, 1.0);
 
-pub const QUEUED_ATTACK_BUTTON_NORMAL: Color = Color::hsla(40.0, 0.65, 0.65, 1.0);
-pub const QUEUED_ATTACK_BUTTON_HOVER: Color = Color::hsla(40.0, 0.65, 0.80, 1.0);
-pub const QUEUED_ATTACK_BUTTON_PRESS: Color = Color::hsla(40.0, 0.65, 0.65, 1.0);
+pub const DEQUEUE_ATTACK_BUTTON_NORMAL: Color = Color::hsla(40.0, 0.65, 0.65, 1.0);
+pub const DEQUEUE_ATTACK_BUTTON_HOVER: Color = Color::hsla(40.0, 0.65, 0.80, 1.0);
+pub const DEQUEUE_ATTACK_BUTTON_PRESS: Color = Color::hsla(40.0, 0.65, 0.65, 1.0);
 
 // Path finding
 pub const BLOCKING_ENV_TYPES: [EnvType; 1] = [EnvType::Water];

@@ -1,5 +1,4 @@
-#import bevy_pbr::forward_io::VertexOutput
-#import bevy_pbr::forward_io::FragmentOutput
+#import bevy_sprite::mesh2d_vertex_output::VertexOutput
 
 struct StatBarMat {
     foreground_color: vec3<f32>,
@@ -17,18 +16,16 @@ struct Vertex {
 };
 
 @fragment
-fn fragment(vertex: Vertex) -> FragmentOutput {
+fn fragment(vertex: VertexOutput) ->  @location(0) vec4<f32> {
 
-    var out: FragmentOutput;
+    var color: vec4<f32>;
 
-    if (vertex.uv.x < -0.0) {
-    // if (mesh.uv.x <= material.percent) {
-        out.color = vec4<f32>(material.foreground_color,1.0);
+    if (vertex.uv.x < material.percent) {
+        color = vec4<f32>(material.foreground_color,1.0);
     } else {
-        out.color = vec4<f32>(material.background_color,1.0);
+        color = vec4<f32>(material.background_color,1.0);
     }
 
-    out.color = vec4<f32>(vertex.uv.y,vertex.uv.x,0.0,1.0);
 
-    return out;
+    return color;
 }

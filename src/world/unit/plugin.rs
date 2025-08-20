@@ -72,7 +72,7 @@ pub fn setup_units(
                     StatBundle::new(
                         &handles,
                         &mut mats,
-                        vec2(0.0, 3.0),
+                        vec2(0.0, 2.0),
                         HP_FOREGROUND_COLOR,
                         BAR_BACKGROUND_COLOR,
                     ),
@@ -84,7 +84,7 @@ pub fn setup_units(
                     StatBundle::new(
                         &handles,
                         &mut mats,
-                        vec2(0.0, 2.0),
+                        vec2(0.0, 1.5),
                         AP_FOREGROUND_COLOR,
                         BAR_BACKGROUND_COLOR,
                     ),

@@ -1,17 +1,13 @@
 use bevy::{
     app::{Plugin, Startup},
     asset::Assets,
-    ecs::{
-        entity::Entity,
-        system::{Commands, Res, ResMut},
-    },
+    ecs::system::{Commands, Res, ResMut},
     math::{ivec3, vec2},
 };
 
 use crate::{
     assets::handles::Handles,
-    consts::{AP_FOREGROUND_COLOR, BAR_BACKGROUND_COLOR, HP_FOREGROUND_COLOR},
-    spawnable::Spawnable,
+    consts::{AP_FOREGROUND_COLOR, BAR_BACKGROUND_COLOR, HP_FOREGROUND_COLOR, MV_FOREGROUND_COLOR},
     world::{
         attack::attacks::{AsAttack, grenade::Grenade, gunshot::Gunshot, melee::Melee},
         hex_map::hex_space::HexSpace,
@@ -21,7 +17,7 @@ use crate::{
             hud::{
                 asset::StatBarMat,
                 bundle::StatBundle,
-                component::{APBar, HPBar},
+                component::{APBar, HPBar, MPBar},
                 plugin::UnitHUDPlugin,
             },
             unit::Unit,
@@ -92,14 +88,28 @@ pub fn setup_units(
                 ))
                 .id();
 
+            let mv_ent = commands
+                .spawn((
+                    StatBundle::new(
+                        &handles,
+                        &mut mats,
+                        vec2(0.0, 1.0),
+                        MV_FOREGROUND_COLOR,
+                        BAR_BACKGROUND_COLOR,
+                    ),
+                    MPBar,
+                ))
+                .id();
+
             let unit_ent = commands
                 .spawn(UnitBundle::new(
                     hex_space.ihex_to_pixel(groups.inner[team_i][unit_i].pos),
                     hp_ent,
                     ap_ent,
+                    mv_ent,
                     &handles,
                 ))
-                .add_children(&[hp_ent, ap_ent])
+                .add_children(&[hp_ent, ap_ent, mv_ent])
                 .id();
 
             unit_ents.push(unit_ent);

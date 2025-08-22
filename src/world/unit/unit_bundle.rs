@@ -25,9 +25,15 @@ pub struct UnitBundle {
     mat: MeshMaterial2d<ColorMaterial>,
 }
 impl UnitBundle {
-    pub fn new(pos: Vec2, hp_bar: Entity, ap_bar: Entity, handles: &Handles) -> Self {
+    pub fn new(
+        pos: Vec2,
+        hp_bar: Entity,
+        ap_bar: Entity,
+        mv_bar: Entity,
+        handles: &Handles,
+    ) -> Self {
         return Self {
-            unit_marker: UnitMarker::new(hp_bar, ap_bar),
+            unit_marker: UnitMarker::new(hp_bar, ap_bar, mv_bar),
             trans: Transform::from_translation(pos.extend(UNIT_Z))
                 .with_scale(vec3(UNIT_SCALE, UNIT_SCALE, 1.0)),
             vis: Visibility::Inherited,

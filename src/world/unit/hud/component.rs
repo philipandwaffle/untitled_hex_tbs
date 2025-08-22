@@ -8,3 +8,5 @@ pub struct HPBar;
 
 #[derive(Component)]
 pub struct APBar;
+#[derive(Component)]
+pub struct MPBar;

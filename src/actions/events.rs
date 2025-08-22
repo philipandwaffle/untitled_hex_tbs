@@ -1,7 +1,4 @@
-use bevy::{
-    ecs::{entity::index_map, event::Event},
-    math::IVec3,
-};
+use bevy::{ecs::event::Event, math::IVec3};
 
 use crate::{
     actions::queued_actions::{QueuedAttack, QueuedMovement},

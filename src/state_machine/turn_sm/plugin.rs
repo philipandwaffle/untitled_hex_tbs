@@ -26,7 +26,7 @@ use crate::{
         layers::Layer,
     },
     state_machine::turn_sm::{
-        event::{SelectAttackEv, SelectUnitEv},
+        event::{EndTurnEv, SelectAttackEv, SelectUnitEv},
         resource::TurnData,
         state::TurnState,
     },
@@ -42,6 +42,7 @@ impl Plugin for TurnSMPlugin {
     fn build(&self, app: &mut bevy::app::App) {
         app.add_event::<SelectAttackEv>()
             .add_event::<SelectUnitEv>()
+            .add_event::<EndTurnEv>()
             .insert_resource(TurnData::default())
             .init_state::<TurnState>()
             .add_systems(First, select_unit.run_if(in_state(TurnState::SelectUnit)))

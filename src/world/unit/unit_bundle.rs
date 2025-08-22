@@ -1,6 +1,6 @@
 use bevy::{
     ecs::{bundle::Bundle, component::Component, entity::Entity, system::Commands},
-    math::vec3,
+    math::{Vec2, vec3},
     render::{mesh::Mesh2d, view::Visibility},
     sprite::{ColorMaterial, MeshMaterial2d},
     transform::components::Transform,
@@ -10,11 +10,11 @@ use crate::{
     assets::handles::{Handles, MatKey, MeshKey},
     consts::{UNIT_SCALE, UNIT_Z},
     spawnable::Spawnable,
-    world::{hex_map::hex_space::HexSpace, unit::unit::Unit},
+    world::{
+        hex_map::hex_space::HexSpace,
+        unit::{component::UnitMarker, unit::Unit},
+    },
 };
-
-#[derive(Component)]
-pub struct UnitMarker([usize; 2]);
 
 #[derive(Bundle)]
 pub struct UnitBundle {
@@ -25,31 +25,20 @@ pub struct UnitBundle {
     mat: MeshMaterial2d<ColorMaterial>,
 }
 impl UnitBundle {
-    pub fn new(unit: &Unit, unit_id: [usize; 2], hex_space: &HexSpace, handles: &Handles) -> Self {
+    pub fn new(
+        pos: Vec2,
+        hp_bar: Entity,
+        ap_bar: Entity,
+        mv_bar: Entity,
+        handles: &Handles,
+    ) -> Self {
         return Self {
-            unit_marker: UnitMarker(unit_id),
-            trans: Transform::from_translation(hex_space.ihex_to_pixel(unit.pos).extend(UNIT_Z))
+            unit_marker: UnitMarker::new(hp_bar, ap_bar, mv_bar),
+            trans: Transform::from_translation(pos.extend(UNIT_Z))
                 .with_scale(vec3(UNIT_SCALE, UNIT_SCALE, 1.0)),
             vis: Visibility::Inherited,
             mesh: Mesh2d(handles.get_mesh(MeshKey::Circle)),
             mat: MeshMaterial2d(handles.get_mat(MatKey::Purple)),
         };
     }
-}
-impl Spawnable<()> for UnitBundle {
-    fn spawn(self, commands: &mut Commands, _: ()) -> Entity
-    where
-        Self: Sized,
-    {
-        return commands.spawn(self).id();
-    }
-}
-
-pub struct HealthBarBundle {
-    marker: HealthBarMarker,
-}
-#[derive(Component)]
-pub struct HealthBarMarker {
-    groucur: f32,
-    max: f32,
 }

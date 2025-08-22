@@ -11,32 +11,26 @@ pub struct Unit {
     pub max_hp: u32,
     pub cur_ap: u32,
     pub max_ap: u32,
-    pub cur_move_dist: u32,
-    pub max_move_dist: u32,
+    pub cur_mp: u32,
+    pub max_mp: u32,
     pub attacks: [Attack; 3],
 }
 impl Unit {
-    pub fn new(
-        pos: IVec3,
-        max_hp: u32,
-        max_ap: u32,
-        max_move_dist: u32,
-        attacks: [Attack; 3],
-    ) -> Self {
+    pub fn new(pos: IVec3, max_hp: u32, max_ap: u32, max_mp: u32, attacks: [Attack; 3]) -> Self {
         return Self {
             pos,
             cur_hp: max_hp,
             max_hp,
             cur_ap: max_ap,
             max_ap,
-            cur_move_dist: max_move_dist,
-            max_move_dist,
+            cur_mp: max_mp,
+            max_mp,
             attacks,
         };
     }
 
     pub fn get_move_range(&self) -> u32 {
-        return self.cur_move_dist;
+        return self.cur_mp;
     }
 
     pub fn can_move(&self, distance: usize) -> bool {
@@ -57,9 +51,9 @@ impl Unit {
 
     pub fn apply_move_cost(&mut self, add: bool, distance: usize) {
         if add {
-            self.cur_move_dist += distance as u32;
+            self.cur_mp += distance as u32;
         } else {
-            self.cur_move_dist -= distance as u32;
+            self.cur_mp -= distance as u32;
         }
     }
 

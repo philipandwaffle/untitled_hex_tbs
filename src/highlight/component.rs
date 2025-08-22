@@ -12,7 +12,7 @@ use bevy::{
 use crate::highlight::asset::HighlightMat;
 
 #[derive(Component, Clone, Copy)]
-#[component(on_add = propagate_custom_data)]
+#[component(on_add = propagate_highlight_data)]
 pub struct PropagateHighlight {
     tint_color: Option<Vec3>,
     intensity: f32,
@@ -26,7 +26,7 @@ impl PropagateHighlight {
     }
 }
 
-fn propagate_custom_data(mut world: DeferredWorld, ctx: HookContext) {
+fn propagate_highlight_data(mut world: DeferredWorld, ctx: HookContext) {
     let me = ctx.entity;
     let propagate = *world
         .try_query::<&PropagateHighlight>()
@@ -34,7 +34,6 @@ fn propagate_custom_data(mut world: DeferredWorld, ctx: HookContext) {
         .get(&world, me)
         .unwrap();
 
-    // let mut commands = world.commands();
     let mut propagate_ents = vec![];
 
     if let Some(mut children_q) = world.try_query::<&Children>() {

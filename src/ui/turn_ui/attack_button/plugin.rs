@@ -28,7 +28,7 @@ use crate::{
             plugin::is_ui_visible,
         },
     },
-    world::unit::group::Groups,
+    world::unit::{group::Groups, unit::Unit},
 };
 
 pub struct AttackButtonsPlugin;
@@ -95,7 +95,7 @@ fn select_attack(
 
 fn update_attack_text(
     turn_data: Res<TurnData>,
-    groups: Res<Groups>,
+    groups: Res<Groups<Unit>>,
     action_ents: Query<(&AttackButton, &Children)>,
     text_ents: Query<Entity, With<Text>>,
     mut writer: TextUiWriter,

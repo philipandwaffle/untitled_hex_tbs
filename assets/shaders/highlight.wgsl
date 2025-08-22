@@ -1,15 +1,6 @@
 
 #import bevy_sprite::mesh2d_vertex_output::VertexOutput
 
-// struct HighlightData {
-//     // cur_color: vec4<f32>,
-//     tint_color: vec4<f32>,
-//     tint_intensity: f32,
-// };
-
-
-// @group(2) @binding(0) var<uniform> highlight_data: HighlightData;
-// @group(2) @binding(0) var<storage, read> colors: array<f32, 4>;
 @group(2) @binding(0) var<uniform> color: vec3<f32>;
 @group(2) @binding(1) var<uniform> tint: vec3<f32>;
 @group(2) @binding(2) var<uniform> intensity: f32;

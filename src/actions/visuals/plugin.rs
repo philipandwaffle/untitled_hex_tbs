@@ -23,7 +23,10 @@ use crate::{
     },
     assets::handles::{Handles, MatKey},
     consts::{ATTACK_LINE_THICKNESS, MOVE_LINE_THICKNESS},
-    world::{hex_map::hex_space::HexSpace, unit::group::Groups},
+    world::{
+        hex_map::hex_space::HexSpace,
+        unit::{group::Groups, unit::Unit},
+    },
 };
 
 pub struct VisualsPlugin;
@@ -44,7 +47,7 @@ impl Plugin for VisualsPlugin {
     }
 }
 
-fn setup_lines(mut commands: Commands, groups: Res<Groups>, mut lines: ResMut<UnitLines>) {
+fn setup_lines(mut commands: Commands, groups: Res<Groups<Unit>>, mut lines: ResMut<UnitLines>) {
     let mut roots = HashMap::new();
     for group_i in 0..groups.inner.len() {
         for unit_i in 0..groups.inner[group_i].len() {
@@ -108,7 +111,7 @@ fn queue_attacks(
     mut commands: Commands,
     mut attack_events: EventReader<QueueAttackEv>,
     mut line_roots: Query<&mut LineRoot>,
-    groups: Res<Groups>,
+    groups: Res<Groups<Unit>>,
     handles: Res<Handles>,
     hex_space: Res<HexSpace>,
     unit_lines: Res<UnitLines>,

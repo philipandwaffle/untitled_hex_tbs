@@ -1,6 +1,8 @@
 use bevy::app::Plugin;
 
-use crate::world::{data::WorldDataPlugin, hex_map::plugin::HexMapPlugin, unit::UnitPlugin};
+use crate::world::{
+    data::WorldDataPlugin, hex_map::plugin::HexMapPlugin, unit::plugin::UnitPlugin,
+};
 
 pub mod attack;
 pub mod data;

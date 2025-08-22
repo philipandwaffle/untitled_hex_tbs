@@ -1,4 +1,4 @@
-use bevy::ecs::bundle::Bundle;
+use bevy::{ecs::bundle::Bundle, render::view::Visibility};
 
 use crate::{
     consts::{END_TURN_BUTTON_HOVER, END_TURN_BUTTON_NORMAL, END_TURN_BUTTON_PRESS},
@@ -21,7 +21,8 @@ impl Default for EndTurnButtonBundle {
             container: ButtonContainer::from_container(
                 ContainerBundle::default()
                     .with_width(100.0)
-                    .with_height(100.0),
+                    .with_height(100.0)
+                    .with_vis(Visibility::Visible),
             )
             .with_colors(
                 ButtonColors::default()

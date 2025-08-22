@@ -44,6 +44,10 @@ pub const DEQUEUE_ATTACK_BUTTON_NORMAL: Color = Color::hsla(40.0, 0.65, 0.65, 1.
 pub const DEQUEUE_ATTACK_BUTTON_HOVER: Color = Color::hsla(40.0, 0.65, 0.80, 1.0);
 pub const DEQUEUE_ATTACK_BUTTON_PRESS: Color = Color::hsla(40.0, 0.65, 0.65, 1.0);
 
+pub const END_TURN_BUTTON_NORMAL: Color = Color::hsla(0.0, 0.65, 0.65, 1.0);
+pub const END_TURN_BUTTON_HOVER: Color = Color::hsla(0.0, 0.65, 0.80, 1.0);
+pub const END_TURN_BUTTON_PRESS: Color = Color::hsla(0.0, 0.65, 0.65, 1.0);
+
 // Path finding
 pub const BLOCKING_ENV_TYPES: [EnvType; 1] = [EnvType::Water];
 pub const BLOCKING_PROP_TYPES: [PropType; 1] = [PropType::Wall];

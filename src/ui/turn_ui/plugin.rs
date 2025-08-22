@@ -20,7 +20,7 @@ use crate::{
         turn_ui::{
             attack_button::{component::AttackButtonsRoot, plugin::AttackButtonsPlugin},
             component::{TopRowRoot, TurnUIRoot},
-            end_turn::component::EndTurnRoot,
+            end_turn::{component::EndTurnRoot, plugin::EndTurnPlugin},
             queued_actions::{component::QueuedActionsRoot, plugin::ActionQueuePlugin},
             stats::{component::StatsRoot, plugin::StatsPlugin},
         },
@@ -30,11 +30,14 @@ use crate::{
 pub struct TurnUIPlugin;
 impl Plugin for TurnUIPlugin {
     fn build(&self, app: &mut bevy::app::App) {
-        app.add_plugins(StatsPlugin)
-            .add_plugins(ActionQueuePlugin)
-            .add_plugins(AttackButtonsPlugin)
-            .add_systems(Startup, spawn_ui)
-            .add_systems(Update, toggle_ui_vis.run_if(resource_changed::<TurnData>));
+        app.add_plugins((
+            StatsPlugin,
+            EndTurnPlugin,
+            ActionQueuePlugin,
+            AttackButtonsPlugin,
+        ))
+        .add_systems(Startup, spawn_ui)
+        .add_systems(Update, toggle_ui_vis.run_if(resource_changed::<TurnData>));
     }
 }
 

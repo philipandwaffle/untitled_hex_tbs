@@ -18,8 +18,9 @@ use crate::{
         bundle::ContainerBundle,
         component::BlockMouseClick,
         turn_ui::{
-            attack_buttons::{component::AttackButtonsRoot, plugin::AttackButtonsPlugin},
-            component::TurnUIRoot,
+            attack_button::{component::AttackButtonsRoot, plugin::AttackButtonsPlugin},
+            component::{TopRowRoot, TurnUIRoot},
+            end_turn::{component::EndTurnRoot, plugin::EndTurnPlugin},
             queued_actions::{component::QueuedActionsRoot, plugin::ActionQueuePlugin},
             stats::{component::StatsRoot, plugin::StatsPlugin},
         },
@@ -29,11 +30,14 @@ use crate::{
 pub struct TurnUIPlugin;
 impl Plugin for TurnUIPlugin {
     fn build(&self, app: &mut bevy::app::App) {
-        app.add_plugins(StatsPlugin)
-            .add_plugins(ActionQueuePlugin)
-            .add_plugins(AttackButtonsPlugin)
-            .add_systems(Startup, spawn_ui)
-            .add_systems(Update, toggle_ui_vis.run_if(resource_changed::<TurnData>));
+        app.add_plugins((
+            StatsPlugin,
+            EndTurnPlugin,
+            ActionQueuePlugin,
+            AttackButtonsPlugin,
+        ))
+        .add_systems(Startup, spawn_ui)
+        .add_systems(Update, toggle_ui_vis.run_if(resource_changed::<TurnData>));
     }
 }
 
@@ -44,13 +48,32 @@ fn spawn_ui(mut commands: Commands) {
         .with_height(100.0)
         .with_flex_dir(FlexDirection::Column);
 
-    let unit_stats_container = (
+    let top_row_container = (
         ContainerBundle::default()
             .with_width(100.0)
             .with_height(10.0)
+            .with_flex_dir(FlexDirection::Row),
+        TopRowRoot,
+        BlockMouseClick,
+    );
+
+    let unit_stats_container = (
+        ContainerBundle::default()
+            .with_width(80.0)
+            .with_height(100.0)
+            .with_flex_dir(FlexDirection::Row)
+            .with_color(Color::hsla(0.0, 0.65, 0.65, a)),
+        StatsRoot,
+        BlockMouseClick,
+    );
+
+    let end_turn_container = (
+        ContainerBundle::default()
+            .with_width(20.0)
+            .with_height(100.0)
             .with_flex_dir(FlexDirection::Row)
             .with_color(Color::hsla(90.0, 0.65, 0.65, a)),
-        StatsRoot,
+        EndTurnRoot,
         BlockMouseClick,
     );
 
@@ -80,7 +103,10 @@ fn spawn_ui(mut commands: Commands) {
         root_container,
         TurnUIRoot,
         children![
-            unit_stats_container,
+            (
+                top_row_container,
+                children![unit_stats_container, end_turn_container]
+            ),
             action_queue_container,
             attack_container
         ],

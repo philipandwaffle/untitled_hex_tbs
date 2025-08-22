@@ -5,6 +5,8 @@ pub struct DebugSelectUnitEv;
 #[derive(Resource)]
 pub struct DebugSelectAttackEv;
 #[derive(Resource)]
+pub struct DebugClearLayerEv;
+#[derive(Resource)]
 pub struct DebugUpdateHoverEv;
 #[derive(Resource)]
 pub struct DebugUpdateTraversableEv;

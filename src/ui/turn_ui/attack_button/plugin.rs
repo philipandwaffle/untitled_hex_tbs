@@ -15,21 +15,20 @@ use bevy::{
         widget::{Button, Text, TextUiWriter},
     },
 };
-use serde_json::value::Index;
 
 use crate::{
     state_machine::turn_sm::{event::SelectAttackEv, resource::TurnData},
     ui::{
-        bundle::{ContainerBundle, TextContainer},
+        bundle::TextContainer,
         turn_ui::{
-            attack_buttons::{
-                bundle::ActionButtonBundle,
+            attack_button::{
+                bundle::AttackButtonBundle,
                 component::{AttackButton, AttackButtonsRoot},
             },
             plugin::is_ui_visible,
         },
     },
-    world::unit::group::Groups,
+    world::unit::{group::Groups, unit::Unit},
 };
 
 pub struct AttackButtonsPlugin;
@@ -47,26 +46,17 @@ impl Plugin for AttackButtonsPlugin {
 fn setup_attack_buttons(mut commands: Commands, root: Query<Entity, With<AttackButtonsRoot>>) {
     if let Ok(r) = root.single() {
         if let Ok(mut c) = commands.get_entity(r) {
-            let text_container = ContainerBundle::default()
-                .with_width(100.0)
-                .with_height(100.0);
             c.with_child((
-                ActionButtonBundle::new(0),
-                children![
-                    TextContainer::from_container(text_container.clone()).with_text("Action 0")
-                ],
+                AttackButtonBundle::new(0),
+                children![TextContainer::default().with_text("Action 0")],
             ));
             c.with_child((
-                ActionButtonBundle::new(1),
-                children![
-                    TextContainer::from_container(text_container.clone()).with_text("Action 1")
-                ],
+                AttackButtonBundle::new(1),
+                children![TextContainer::default().with_text("Action 1")],
             ));
             c.with_child((
-                ActionButtonBundle::new(2),
-                children![
-                    TextContainer::from_container(text_container.clone()).with_text("Action 2")
-                ],
+                AttackButtonBundle::new(2),
+                children![TextContainer::default().with_text("Action 2")],
             ));
         }
     }
@@ -96,7 +86,7 @@ fn select_attack(
 
 fn update_attack_text(
     turn_data: Res<TurnData>,
-    groups: Res<Groups>,
+    groups: Res<Groups<Unit>>,
     action_ents: Query<(&AttackButton, &Children)>,
     text_ents: Query<Entity, With<Text>>,
     mut writer: TextUiWriter,

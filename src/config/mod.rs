@@ -20,6 +20,7 @@ pub struct DebuggerConfig {
 pub struct Events {
     pub select_unit_ev: bool,
     pub select_attack_ev: bool,
+    pub clear_layer_ev: bool,
     pub update_hover_ev: bool,
     pub update_traversable_ev: bool,
     pub update_attackable_ev: bool,

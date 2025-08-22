@@ -63,6 +63,11 @@ impl ContainerBundle {
         self.node.overflow = overflow;
         return self;
     }
+
+    pub fn with_vis(mut self, vis: Visibility) -> Self {
+        self.vis = vis;
+        return self;
+    }
 }
 
 #[derive(Bundle, Default)]

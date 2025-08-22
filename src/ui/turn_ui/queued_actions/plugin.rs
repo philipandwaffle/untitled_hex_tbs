@@ -6,15 +6,16 @@ use bevy::{
         event::{EventReader, EventWriter},
         hierarchy::Children,
         query::{Changed, With},
+        relationship::OrderedRelationshipSourceCollection,
         system::{Commands, Query, Res},
     },
-    prelude::{IntoScheduleConfigs, SpawnRelated},
+    prelude::SpawnRelated,
     ui::{FlexDirection, Interaction, Overflow},
 };
 
 use crate::{
     actions::{
-        events::{DequeueMovementEv, QueueMovementEv},
+        events::{DequeueAttackEv, DequeueMovementEv, QueueAttackEv, QueueMovementEv},
         resource::QueuedActions,
     },
     highlight::event::UpdateTraversableEv,
@@ -22,8 +23,11 @@ use crate::{
     ui::{
         bundle::{ContainerBundle, TextContainer},
         turn_ui::queued_actions::{
-            bundle::DequeueMovementButtonBundle,
-            component::{DequeueMovementButton, QueuedActionsRoot, QueuedMovementsRoot},
+            bundle::{DequeueAttackButtonBundle, DequeueMovementButtonBundle},
+            component::{
+                DequeueAttackButton, DequeueMovementButton, QueuedActionsRoot, QueuedAttacksRoot,
+                QueuedMovementsRoot,
+            },
         },
     },
 };
@@ -32,8 +36,17 @@ pub struct ActionQueuePlugin;
 impl Plugin for ActionQueuePlugin {
     fn build(&self, app: &mut bevy::app::App) {
         app.add_systems(PostStartup, setup_action_queue);
-        app.add_systems(First, dequeue_movement_pressed);
-        app.add_systems(PreUpdate, (queue_movement, dequeue_movement, change_unit));
+        app.add_systems(First, (dequeue_movement_pressed, dequeue_attack_pressed));
+        app.add_systems(
+            PreUpdate,
+            (
+                queue_movement,
+                dequeue_movement,
+                queue_attack,
+                dequeue_attack,
+                change_unit,
+            ),
+        );
     }
 }
 
@@ -60,8 +73,18 @@ fn setup_action_queue(mut commands: Commands, root: Query<Entity, With<QueuedAct
             ));
 
             c.with_child((
-                ContainerBundle::default().with_height(50.0),
-                children![TextContainer::default().with_text("Selected unit's attacks"),],
+                ContainerBundle::default()
+                    .with_height(50.0)
+                    .with_flex_dir(FlexDirection::Column),
+                children![
+                    TextContainer::default().with_text("Selected unit's attacks"),
+                    (
+                        QueuedAttacksRoot::default(),
+                        ContainerBundle::default()
+                            .with_flex_dir(FlexDirection::Column)
+                            .with_overflow(Overflow::scroll_y())
+                    )
+                ],
             ));
         }
     }
@@ -71,7 +94,7 @@ fn change_unit(
     mut commands: Commands,
     mut select_unit_ev: EventReader<SelectUnitEv>,
     mut movement_root: Query<(Entity, &mut QueuedMovementsRoot)>,
-    turns: Res<QueuedActions>,
+    queued_actions: Res<QueuedActions>,
 ) {
     for ev in select_unit_ev.read() {
         if let Ok((root_ent, mut queued_movements_root)) = movement_root.single_mut() {
@@ -79,7 +102,7 @@ fn change_unit(
             queued_movements_root.inner.clear();
 
             if let Some(unit_id) = ev.unit {
-                if let Some(moves) = turns.movements.get(&unit_id) {
+                if let Some(moves) = queued_actions.movements.get(&unit_id) {
                     for m in moves.iter() {
                         let ent = commands
                             .spawn(
@@ -122,7 +145,7 @@ fn queue_movement(
 }
 fn dequeue_movement_pressed(
     turn_data: Res<TurnData>,
-    turns: Res<QueuedActions>,
+    queued_actions: Res<QueuedActions>,
     interactions: Query<&Interaction, (Changed<Interaction>, With<DequeueMovementButton>)>,
     mut dequeue_movement_ev: EventWriter<DequeueMovementEv>,
     mut update_traversable_ev: EventWriter<UpdateTraversableEv>,
@@ -131,7 +154,7 @@ fn dequeue_movement_pressed(
         match interaction {
             Interaction::Pressed => {
                 if let Some(unit_id) = turn_data.unit {
-                    if turns
+                    if queued_actions
                         .movements
                         .get(&unit_id)
                         .is_none_or(|moves| moves.len() == 0)
@@ -159,6 +182,74 @@ fn dequeue_movement(
         for _ in dequeue_movement_ev.read() {
             if let Some(ent) = root.inner.pop() {
                 commands.entity(ent).despawn();
+            }
+        }
+    }
+}
+
+fn queue_attack(
+    mut commands: Commands,
+    mut queued_attack_root: Query<(Entity, &mut QueuedAttacksRoot)>,
+    mut queue_attack_ev: EventReader<QueueAttackEv>,
+) {
+    if queue_attack_ev.is_empty() {
+        return;
+    }
+
+    if let Ok((root_ent, mut root)) = queued_attack_root.single_mut() {
+        for ev in queue_attack_ev.read() {
+            let queued_attack_ent = commands
+                .spawn((
+                    // ContainerBundle::default().with_flex_dir(FlexDirection::Row),
+                    DequeueAttackButtonBundle::new(root.inner.len()),
+                    children![
+                        TextContainer::from_container(ContainerBundle::default().with_width(60.0))
+                            .with_text(ev.queued_attack.attack.get_name()),
+                    ],
+                ))
+                .id();
+
+            commands.entity(root_ent).add_child(queued_attack_ent);
+            root.inner.push(queued_attack_ent);
+        }
+    }
+}
+fn dequeue_attack_pressed(
+    turn_data: Res<TurnData>,
+    interactions: Query<(&Interaction, &DequeueAttackButton), Changed<Interaction>>,
+    mut dequeue_attack_ev: EventWriter<DequeueAttackEv>,
+) {
+    for (interaction, button) in interactions.iter() {
+        if let Some(unit_id) = turn_data.unit {
+            match interaction {
+                Interaction::Pressed => {
+                    dequeue_attack_ev.write(DequeueAttackEv::new(unit_id, button.index));
+                }
+                Interaction::Hovered => {}
+                _ => {}
+            }
+        }
+    }
+}
+fn dequeue_attack(
+    mut commands: Commands,
+    mut queued_movement_root: Query<&mut QueuedAttacksRoot>,
+    mut buttons: Query<&mut DequeueAttackButton>,
+    mut dequeue_movement_ev: EventReader<DequeueAttackEv>,
+) {
+    if dequeue_movement_ev.is_empty() {
+        return;
+    }
+    if let Ok(mut root) = queued_movement_root.single_mut() {
+        for ev in dequeue_movement_ev.read() {
+            let index = ev.queued_index;
+            if let Some(ent) = root.inner.remove_at(index) {
+                commands.entity(ent).despawn();
+                for mut button in buttons.iter_mut() {
+                    if button.index > index {
+                        button.index -= 1;
+                    }
+                }
             }
         }
     }

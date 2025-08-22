@@ -19,3 +19,6 @@ impl SelectAttackEv {
         return Self { index };
     }
 }
+
+#[derive(Event, Debug)]
+pub struct EndTurnEv;

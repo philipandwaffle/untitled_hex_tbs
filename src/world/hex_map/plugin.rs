@@ -26,12 +26,11 @@ impl Plugin for HexMapPlugin {
 
         // let hexes = space.map.flood_fill(IVec3::ZERO, 10, &vec![], &vec![]);
         let hexes = HexMap::<Hex>::fill(IVec3::ZERO, 10);
-        let ring = HexMap::<Hex>::ring(IVec3::ZERO, 3);
         for hex in hexes {
-            let env_type = if random::<f32>() <= 0.7 {
-                EnvType::Grass
-            } else {
+            let env_type = if random::<f32>() <= 0.1 {
                 EnvType::Water
+            } else {
+                EnvType::Grass
             };
 
             let props = if random::<f32>() <= 0.2 {
@@ -39,11 +38,6 @@ impl Plugin for HexMapPlugin {
             } else {
                 vec![]
             };
-            // let props = if ring.contains(&hex) {
-            //     vec![PropType::Wall]
-            // } else {
-            //     vec![]
-            // };
 
             space
                 .map

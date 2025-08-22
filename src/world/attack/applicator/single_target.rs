@@ -17,9 +17,13 @@ pub struct SingleTarget {
     prop_filter: Vec<PropType>,
 }
 impl Applicator for SingleTarget {
-    fn get_effected_hexes(&self, target_hex: IVec3, _: &HexSpace) -> HashMap<IVec3, u32> {
-        let mut hexes = HashMap::with_capacity(1);
-        hexes.insert(target_hex, 0);
+    fn get_effected_hexes(&self, target_hex: IVec3, hex_space: &HexSpace) -> HashMap<IVec3, u32> {
+        let mut hexes = HashMap::new();
+        if let Some(hex) = hex_space.map.get_hex(&target_hex) {
+            if !hex.matches_filter(&self.env_filter, &self.prop_filter) {
+                hexes.insert(target_hex, 0);
+            }
+        }
         return hexes;
     }
 
@@ -30,10 +34,10 @@ impl Applicator for SingleTarget {
         hex_space: &mut HexSpace,
     ) {
         let binding = self.get_effected_hexes(target_hex, hex_space);
-        let (hex_pos, _) = binding.iter().last().unwrap();
-
-        if let Some(hex) = hex_space.map.get_mut_hex(hex_pos) {
-            hex.apply_effects(effects);
+        if let Some((hex_pos, _)) = binding.iter().last() {
+            if let Some(hex) = hex_space.map.get_mut_hex(hex_pos) {
+                hex.apply_effects(effects);
+            }
         }
     }
 

@@ -18,7 +18,7 @@ use crate::{
             stats::component::{APText, HPText, StatsRoot},
         },
     },
-    world::unit::group::Groups,
+    world::unit::{group::Groups, unit::Unit},
 };
 
 pub struct StatsPlugin;
@@ -26,7 +26,10 @@ impl Plugin for StatsPlugin {
     fn build(&self, app: &mut bevy::app::App) {
         app.add_systems(PostStartup, setup_stats).add_systems(
             Update,
-            update_text.run_if(is_ui_visible.and(resource_changed::<TurnData>)),
+            update_text.run_if(
+                is_ui_visible
+                    .and(resource_changed::<TurnData>.or(resource_changed::<Groups<Unit>>)),
+            ),
         );
     }
 }
@@ -52,7 +55,7 @@ fn setup_stats(mut commands: Commands, root: Query<Entity, With<StatsRoot>>) {
 
 fn update_text(
     turn_data: Res<TurnData>,
-    groups: Res<Groups>,
+    groups: Res<Groups<Unit>>,
     hp_ents: Query<Entity, With<HPText>>,
     ap_ents: Query<Entity, With<APText>>,
     mut writer: TextUiWriter,

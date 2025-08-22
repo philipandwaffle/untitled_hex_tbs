@@ -2,6 +2,7 @@ use bevy::{ecs::bundle::Bundle, ui::FlexDirection};
 
 use crate::{
     consts::{
+        DEQUEUE_ATTACK_BUTTON_HOVER, DEQUEUE_ATTACK_BUTTON_NORMAL, DEQUEUE_ATTACK_BUTTON_PRESS,
         DEQUEUE_MOVEMENT_BUTTON_HOVER, DEQUEUE_MOVEMENT_BUTTON_NORMAL,
         DEQUEUE_MOVEMENT_BUTTON_PRESS, SCROLL_LINE_HEIGHT,
     },
@@ -53,9 +54,9 @@ impl DequeueAttackButtonBundle {
             )
             .with_colors(
                 ButtonColors::default()
-                    .with_normal(DEQUEUE_MOVEMENT_BUTTON_NORMAL)
-                    .with_hover(DEQUEUE_MOVEMENT_BUTTON_HOVER)
-                    .with_press(DEQUEUE_MOVEMENT_BUTTON_PRESS),
+                    .with_normal(DEQUEUE_ATTACK_BUTTON_NORMAL)
+                    .with_hover(DEQUEUE_ATTACK_BUTTON_HOVER)
+                    .with_press(DEQUEUE_ATTACK_BUTTON_PRESS),
             ),
         };
     }

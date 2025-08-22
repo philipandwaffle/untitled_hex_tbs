@@ -19,7 +19,8 @@ use crate::{
         component::BlockMouseClick,
         turn_ui::{
             attack_button::{component::AttackButtonsRoot, plugin::AttackButtonsPlugin},
-            component::TurnUIRoot,
+            component::{TopRowRoot, TurnUIRoot},
+            end_turn::component::EndTurnRoot,
             queued_actions::{component::QueuedActionsRoot, plugin::ActionQueuePlugin},
             stats::{component::StatsRoot, plugin::StatsPlugin},
         },
@@ -44,13 +45,32 @@ fn spawn_ui(mut commands: Commands) {
         .with_height(100.0)
         .with_flex_dir(FlexDirection::Column);
 
-    let unit_stats_container = (
+    let top_row_container = (
         ContainerBundle::default()
             .with_width(100.0)
             .with_height(10.0)
+            .with_flex_dir(FlexDirection::Row),
+        TopRowRoot,
+        BlockMouseClick,
+    );
+
+    let unit_stats_container = (
+        ContainerBundle::default()
+            .with_width(80.0)
+            .with_height(100.0)
+            .with_flex_dir(FlexDirection::Row)
+            .with_color(Color::hsla(0.0, 0.65, 0.65, a)),
+        StatsRoot,
+        BlockMouseClick,
+    );
+
+    let end_turn_container = (
+        ContainerBundle::default()
+            .with_width(20.0)
+            .with_height(100.0)
             .with_flex_dir(FlexDirection::Row)
             .with_color(Color::hsla(90.0, 0.65, 0.65, a)),
-        StatsRoot,
+        EndTurnRoot,
         BlockMouseClick,
     );
 
@@ -80,7 +100,10 @@ fn spawn_ui(mut commands: Commands) {
         root_container,
         TurnUIRoot,
         children![
-            unit_stats_container,
+            (
+                top_row_container,
+                children![unit_stats_container, end_turn_container]
+            ),
             action_queue_container,
             attack_container
         ],

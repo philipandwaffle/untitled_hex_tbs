@@ -6,14 +6,12 @@ use bevy::{
         system::{Res, ResMut},
     },
     input::{ButtonInput, mouse::MouseButton},
-    render::batching::gpu_preprocessing::InstanceInputUniformBuffer,
     state::{
         app::AppExtStates,
         condition::in_state,
         state::{NextState, OnEnter, OnExit},
     },
 };
-use bevy_inspector_egui::bevy_egui::input::egui_wants_any_keyboard_input;
 
 use crate::{
     actions::{
@@ -174,23 +172,17 @@ fn queue_movement(
     }
 }
 
-// fn update_attack_highlights(mut update_attackable_ev: EventWriter<UpdateAttackableEv>) {
-//     update_attackable_ev.write(UpdateAttackableEv);
-// }
-
 fn queue_attack(
     turn_data: Res<TurnData>,
     mouse_input: Res<ButtonInput<MouseButton>>,
     mut groups: ResMut<Groups<Unit>>,
     hex_space: Res<HexSpace>,
     world_data: Res<WorldData>,
-    queued_attacks: Res<QueuedActions>,
     mut next_state: ResMut<NextState<TurnState>>,
     mut select_attack_ev_w: EventWriter<SelectAttackEv>,
     mut select_unit_ev: EventWriter<SelectUnitEv>,
     mut queue_attack_ev: EventWriter<QueueAttackEv>,
     mut update_attacking_ev: EventWriter<UpdateAttackingEv>,
-    mut update_attackable_ev: EventWriter<UpdateAttackableEv>,
     mut clear_layer_ev: EventWriter<ClearLayerEv>,
 ) {
     // An attack is selected
@@ -241,20 +233,6 @@ fn queue_attack(
         return;
     }
 }
-
-// fn attack_deselected(
-//     mut select_attack_ev: EventReader<SelectAttackEv>,
-//     mut next_state: ResMut<NextState<TurnState>>,
-// ) {
-//     for ev in select_attack_ev.read() {
-//         if ev.index.is_none() {
-//         } else {
-//             next_state.set(TurnState::QueueMovement);
-//             select_attack_ev.clear();
-//             return;
-//         }
-//     }
-// }
 
 fn update_turn_data(
     mut turn_data: ResMut<TurnData>,

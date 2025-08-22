@@ -1,5 +1,5 @@
 use bevy::{
-    ecs::{bundle::Bundle, component::Component, entity::Entity, system::Commands},
+    ecs::{bundle::Bundle, entity::Entity},
     math::{Vec2, vec3},
     render::{mesh::Mesh2d, view::Visibility},
     sprite::{ColorMaterial, MeshMaterial2d},
@@ -9,11 +9,7 @@ use bevy::{
 use crate::{
     assets::handles::{Handles, MatKey, MeshKey},
     consts::{UNIT_SCALE, UNIT_Z},
-    spawnable::Spawnable,
-    world::{
-        hex_map::hex_space::HexSpace,
-        unit::{component::UnitMarker, unit::Unit},
-    },
+    world::unit::component::UnitMarker,
 };
 
 #[derive(Bundle)]

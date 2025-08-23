@@ -57,7 +57,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             while let Some(message) =
                 server.receive_message(client_id, DefaultChannel::ReliableOrdered)
             {
-                // Handle received message
+                println!("received: {message:?}");
             }
         }
 

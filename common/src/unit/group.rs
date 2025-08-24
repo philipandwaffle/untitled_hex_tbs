@@ -1,0 +1,53 @@
+use std::ops::{Index, IndexMut};
+
+use bevy::{ecs::resource::Resource, math::IVec3};
+
+use crate::unit::unit::Unit;
+
+#[derive(Resource)]
+pub struct Groups<T> {
+    pub inner: Vec<Vec<T>>,
+}
+impl Groups<Unit> {
+    pub fn find_unit(&self, hex: IVec3) -> Option<[usize; 2]> {
+        let mut res = None;
+        for team_i in 0..self.inner.len() {
+            for unit_i in 0..self.inner[team_i].len() {
+                if self.inner[team_i][unit_i].pos == hex {
+                    res = Some([team_i, unit_i]);
+                }
+            }
+        }
+        return res;
+    }
+}
+
+impl<T> Default for Groups<T> {
+    fn default() -> Self {
+        Self { inner: vec![] }
+    }
+}
+impl<T> Groups<T> {
+    pub fn new(groups: Vec<Vec<T>>) -> Self {
+        return Self { inner: groups };
+    }
+
+    pub fn get_unit(&self, id: [usize; 2]) -> &T {
+        return &self.inner[id[0]][id[1]];
+    }
+    pub fn get_unit_mut(&mut self, id: [usize; 2]) -> &mut T {
+        return &mut self.inner[id[0]][id[1]];
+    }
+}
+impl<T> Index<[usize; 2]> for Groups<T> {
+    type Output = T;
+
+    fn index(&self, index: [usize; 2]) -> &Self::Output {
+        return &self.inner[index[0]][index[1]];
+    }
+}
+impl<T> IndexMut<[usize; 2]> for Groups<T> {
+    fn index_mut(&mut self, index: [usize; 2]) -> &mut Self::Output {
+        return &mut self.inner[index[0]][index[1]];
+    }
+}

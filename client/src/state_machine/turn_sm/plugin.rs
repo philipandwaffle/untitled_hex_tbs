@@ -13,6 +13,7 @@ use bevy::{
     },
 };
 use common::{
+    attack::rangefinder::Rangefinder,
     hex_map::hex_space::HexSpace,
     unit::{group::Groups, unit::Unit},
 };

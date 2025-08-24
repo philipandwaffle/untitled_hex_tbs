@@ -1,8 +1,8 @@
 use crate::{
     attack::{
-        applicator::aoe::LOSAOE,
+        applicator::{ApplicatorType, aoe::LOSAOE},
         attacks::{AsAttack, Attack},
-        rangefinder::los::LineOfSight,
+        rangefinder::{RangeFinderType, los::LineOfSight},
     },
     effect::{Damage, EffectType},
     hex_map::hex::prop::r#type::PropType,
@@ -17,8 +17,8 @@ impl AsAttack for Grenade {
             "Throw a grenade whose explosion is blocked by walls",
             5,
             vec![EffectType::Damage(Damage::new(3))],
-            Box::new(LOSAOE::new(3, 0.1, vec![], vec![PropType::Wall])),
-            Box::new(LineOfSight::new(5, 0.1, vec![], vec![PropType::Wall])),
+            ApplicatorType::LOSAOE(LOSAOE::new(3, 0.1, vec![], vec![PropType::Wall])),
+            RangeFinderType::LineOfSight(LineOfSight::new(5, 0.1, vec![], vec![PropType::Wall])),
         );
     }
 }

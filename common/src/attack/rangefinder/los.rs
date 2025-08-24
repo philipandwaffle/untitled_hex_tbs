@@ -1,4 +1,5 @@
 use bevy::math::IVec3;
+use serde::{Deserialize, Serialize};
 
 use crate::{
     attack::rangefinder::Rangefinder,
@@ -8,7 +9,7 @@ use crate::{
     },
 };
 
-#[derive(Clone)]
+#[derive(Clone, Serialize, Deserialize)]
 pub struct LineOfSight {
     r: u32,
     los_thickness: f32,
@@ -26,7 +27,7 @@ impl Rangefinder for LineOfSight {
         );
     }
 
-    fn clone_rangefinder(&self) -> Box<dyn Rangefinder + Sync + Send> {
+    fn as_rangefinder(&self) -> Box<dyn Rangefinder> {
         return Box::new(self.clone());
     }
 }

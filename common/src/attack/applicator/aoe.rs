@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 
 use bevy::math::IVec3;
+use serde::{Deserialize, Serialize};
 
 use crate::{
     attack::applicator::Applicator,
@@ -11,7 +12,7 @@ use crate::{
     },
 };
 
-#[derive(Clone)]
+#[derive(Clone, Serialize, Deserialize)]
 pub struct LOSAOE {
     r: u32,
     los_thickness: f32,
@@ -43,7 +44,7 @@ impl Applicator for LOSAOE {
         }
     }
 
-    fn clone_applicator(&self) -> Box<dyn Applicator + Sync + Send> {
+    fn as_applicator(&self) -> Box<dyn Applicator> {
         return Box::new(self.clone());
     }
 }

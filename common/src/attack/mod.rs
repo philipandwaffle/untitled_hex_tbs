@@ -1,3 +1,3 @@
-mod applicator;
+pub mod applicator;
 pub mod attacks;
-mod rangefinder;
+pub mod rangefinder;

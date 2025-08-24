@@ -1,8 +1,8 @@
 use crate::{
     attack::{
-        applicator::single_target::SingleTarget,
+        applicator::{ApplicatorType, single_target::SingleTarget},
         attacks::{AsAttack, Attack},
-        rangefinder::los::LineOfSight,
+        rangefinder::{RangeFinderType, los::LineOfSight},
     },
     effect::{Damage, EffectType},
     hex_map::hex::prop::r#type::PropType,
@@ -17,8 +17,8 @@ impl AsAttack for Gunshot {
             "Shoot a target",
             5,
             vec![EffectType::Damage(Damage::new(5))],
-            Box::new(SingleTarget::new(vec![], vec![PropType::Wall])),
-            Box::new(LineOfSight::new(7, 0.1, vec![], vec![PropType::Wall])),
+            ApplicatorType::SingleTarget(SingleTarget::new(vec![], vec![PropType::Wall])),
+            RangeFinderType::LineOfSight(LineOfSight::new(7, 0.1, vec![], vec![PropType::Wall])),
         );
     }
 }

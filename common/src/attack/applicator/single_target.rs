@@ -1,17 +1,18 @@
 use std::collections::HashMap;
 
 use bevy::math::IVec3;
+use serde::{Deserialize, Serialize};
 
 use crate::{
     attack::applicator::Applicator,
-    effect::{Effect, EffectType},
+    effect::EffectType,
     hex_map::{
         hex::{env::r#type::EnvType, prop::r#type::PropType},
         hex_space::HexSpace,
     },
 };
 
-#[derive(Clone)]
+#[derive(Clone, Serialize, Deserialize)]
 pub struct SingleTarget {
     env_filter: Vec<EnvType>,
     prop_filter: Vec<PropType>,
@@ -36,7 +37,7 @@ impl Applicator for SingleTarget {
         }
     }
 
-    fn clone_applicator(&self) -> Box<dyn Applicator + Sync + Send> {
+    fn as_applicator(&self) -> Box<dyn Applicator> {
         return Box::new(self.clone());
     }
 }

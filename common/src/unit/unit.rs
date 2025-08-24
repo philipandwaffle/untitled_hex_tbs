@@ -1,10 +1,11 @@
 use std::fmt::Display;
 
 use bevy::math::IVec3;
+use serde::{Deserialize, Serialize};
 
 use crate::attack::attacks::Attack;
 
-// #[derive(Debug)]
+#[derive(Clone, Serialize, Deserialize)]
 pub struct Unit {
     pub pos: IVec3,
     pub cur_hp: u32,

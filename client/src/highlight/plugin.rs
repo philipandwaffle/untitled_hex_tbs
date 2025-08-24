@@ -12,6 +12,7 @@ use bevy::{
     sprite::Material2dPlugin,
 };
 use common::{
+    attack::{applicator::Applicator, rangefinder::Rangefinder},
     hex_map::{
         hex::{env::r#type::EnvType, prop::r#type::PropType},
         hex_space::HexSpace,

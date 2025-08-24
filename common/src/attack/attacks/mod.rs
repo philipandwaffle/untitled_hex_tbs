@@ -1,6 +1,8 @@
+use serde::{Deserialize, Serialize};
+
 use crate::{
-    attack::{applicator::Applicator, rangefinder::Rangefinder},
-    effect::{Effect, EffectType},
+    attack::{applicator::ApplicatorType, rangefinder::RangeFinderType},
+    effect::EffectType,
     unit::unit::Unit,
 };
 
@@ -8,13 +10,14 @@ pub mod grenade;
 pub mod gunshot;
 pub mod melee;
 
+#[derive(Serialize, Deserialize)]
 pub struct Attack {
     pub name: String,
     pub desc: String,
     pub ap_cost: u32,
     pub effects: Vec<EffectType>,
-    pub applicator: Box<dyn Applicator + Send + Sync>,
-    pub rangefinder: Box<dyn Rangefinder + Send + Sync>,
+    pub applicator: ApplicatorType,
+    pub rangefinder: RangeFinderType,
 }
 impl Clone for Attack {
     fn clone(&self) -> Self {
@@ -23,8 +26,8 @@ impl Clone for Attack {
             desc: self.desc.clone(),
             ap_cost: self.ap_cost.clone(),
             effects: self.effects.iter().map(|e| e.clone()).collect(),
-            applicator: self.applicator.clone_applicator(),
-            rangefinder: self.rangefinder.clone_rangefinder(),
+            applicator: self.applicator.clone(),
+            rangefinder: self.rangefinder.clone(),
         }
     }
 }
@@ -34,8 +37,8 @@ impl Attack {
         desc: &str,
         ap_cost: u32,
         effects: Vec<EffectType>,
-        applicator: Box<dyn Applicator + Send + Sync>,
-        rangefinder: Box<dyn Rangefinder + Send + Sync>,
+        applicator: ApplicatorType,
+        rangefinder: RangeFinderType,
     ) -> Self {
         return Self {
             name: name.to_string(),

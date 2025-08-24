@@ -4,6 +4,7 @@ use bevy::{
         event::EventWriter,
         query::With,
         resource::Resource,
+        schedule::{IntoScheduleConfigs, common_conditions::resource_exists},
         system::{Query, Res, ResMut},
     },
     math::{IVec3, Vec2},
@@ -21,8 +22,10 @@ use crate::{
 pub struct WorldDataPlugin;
 impl Plugin for WorldDataPlugin {
     fn build(&self, app: &mut bevy::app::App) {
-        app.insert_resource(WorldData::default())
-            .add_systems(Update, update_world_data);
+        app.insert_resource(WorldData::default()).add_systems(
+            Update,
+            update_world_data.run_if(resource_exists::<HexSpace>),
+        );
     }
 }
 fn update_world_data(

@@ -33,7 +33,7 @@ const DIAGONALS: [IVec3; 6] = [
     IVec3::new(1, -2, 1),
 ];
 
-#[derive(Resource)]
+#[derive(Resource, Clone)]
 pub struct HexMap<T> {
     pub inner: HashMap<IVec3, T>,
 }

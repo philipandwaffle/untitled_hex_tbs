@@ -28,3 +28,12 @@ impl Hex {
             || prop_filter.iter().any(|p| self.props.contains(p));
     }
 }
+impl Clone for Hex {
+    fn clone(&self) -> Self {
+        Self {
+            props: self.props.clone(),
+            env_type: self.env_type.clone(),
+            effects: self.effects.iter().map(|e| e.clone_effect()).collect(),
+        }
+    }
+}

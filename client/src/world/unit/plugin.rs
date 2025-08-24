@@ -1,11 +1,17 @@
 use bevy::{
-    app::{Plugin, Startup},
+    app::{Plugin, PreUpdate, Startup, Update},
     asset::Assets,
-    ecs::system::{Commands, Res, ResMut},
-    math::{ivec3, vec2},
+    ecs::{
+        entity::Entity,
+        schedule::{
+            Condition, IntoScheduleConfigs,
+            common_conditions::{resource_added, resource_exists, resource_removed},
+        },
+        system::{Commands, Res, ResMut},
+    },
+    math::vec2,
 };
 use common::{
-    attack::attacks::{AsAttack, grenade::Grenade, gunshot::Gunshot, melee::Melee},
     hex_map::hex_space::HexSpace,
     unit::{group::Groups, unit::Unit},
 };
@@ -28,37 +34,33 @@ use crate::{
 pub struct UnitPlugin;
 impl Plugin for UnitPlugin {
     fn build(&self, app: &mut bevy::app::App) {
-        let groups = Groups::new(vec![vec![
-            Unit::new(
-                ivec3(-6, 0, 6),
-                10,
-                10,
-                4,
-                [Gunshot.as_attack(), Grenade.as_attack(), Melee.as_attack()],
-            ),
-            Unit::new(
-                ivec3(-6, 6, 0),
-                10,
-                10,
-                4,
-                [Gunshot.as_attack(), Grenade.as_attack(), Melee.as_attack()],
-            ),
-        ]]);
+        let foo: Groups<Entity> = Groups::<Entity>::default();
         app.add_plugins(UnitHUDPlugin)
             .add_event::<MoveUnitEv>()
-            .insert_resource(groups)
-            .add_systems(Startup, setup_units);
+            // .insert_resource(Groups<Entity>::default())
+            .add_systems(
+                Update,
+                (setup_units
+                    .run_if(resource_added::<Groups<Unit>>.and(resource_exists::<HexSpace>)),),
+            );
     }
 }
 
 pub fn setup_units(
+    hex_space: Res<HexSpace>,
     groups: Res<Groups<Unit>>,
+    mut group_ents: ResMut<Groups<Entity>>,
     handles: Res<Handles>,
     mut mats: ResMut<Assets<StatBarMat>>,
-    hex_space: Res<HexSpace>,
     mut commands: Commands,
 ) {
-    let mut group_ents = vec![];
+    for g in group_ents.inner.iter() {
+        for u in g {
+            commands.entity(*u).despawn();
+        }
+    }
+
+    group_ents.inner.clear();
     for team_i in 0..groups.inner.len() {
         let mut unit_ents = vec![];
         for unit_i in 0..groups.inner[team_i].len() {
@@ -113,8 +115,6 @@ pub fn setup_units(
 
             unit_ents.push(unit_ent);
         }
-        group_ents.push(unit_ents);
+        group_ents.inner.push(unit_ents);
     }
-
-    commands.insert_resource(Groups::new(group_ents));
 }

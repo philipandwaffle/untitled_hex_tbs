@@ -1,53 +1,40 @@
 use bevy::{
-    app::{Plugin, Startup},
+    app::{Plugin, PreUpdate},
     asset::Assets,
-    ecs::system::{Commands, Res, ResMut},
-    math::{IVec3, Vec2, vec2},
+    ecs::{
+        entity::Entity,
+        query::With,
+        schedule::{
+            IntoScheduleConfigs,
+            common_conditions::{resource_added, resource_removed},
+        },
+        system::{Commands, Query, Res, ResMut},
+    },
 };
-use common::hex_map::{
-    hex::{env::r#type::EnvType, hex::Hex, prop::r#type::PropType},
-    hex_map::HexMap,
-    hex_space::HexSpace,
-};
-use rand::random;
+use common::hex_map::hex_space::HexSpace;
 
 use crate::{
     assets::handles::Handles,
     highlight::asset::HighlightMat,
     spawnable::Spawnable,
-    world::hex_map::{hex::plugin::HexPlugin, hex_space::HexSpaceBundle},
+    world::hex_map::{
+        hex::plugin::HexPlugin,
+        hex_space::{HexEnts, HexSpaceBundle},
+    },
 };
 
 pub struct HexMapPlugin;
 impl Plugin for HexMapPlugin {
     fn build(&self, app: &mut bevy::app::App) {
-        app.add_plugins(HexPlugin);
-
-        let mut space = HexSpace::new(vec2(1.0, 1.0), Vec2::ZERO);
-
-        // let hexes = space.map.flood_fill(IVec3::ZERO, 10, &vec![], &vec![]);
-        let hexes = HexMap::<Hex>::fill(IVec3::ZERO, 10);
-        for hex in hexes {
-            let env_type = if random::<f32>() <= 0.1 {
-                EnvType::Water
-            } else {
-                EnvType::Grass
-            };
-
-            let props = if random::<f32>() <= 0.2 {
-                vec![PropType::Wall]
-            } else {
-                vec![]
-            };
-
-            space
-                .map
-                .inner
-                .insert(hex, Hex::default().with_env(env_type).with_props(props));
-        }
-
-        app.insert_resource(space)
-            .add_systems(Startup, setup_hex_space);
+        app.add_plugins(HexPlugin)
+            .add_systems(
+                PreUpdate,
+                setup_hex_space.run_if(resource_added::<HexSpace>),
+            )
+            .add_systems(
+                PreUpdate,
+                despawn_hex_space.run_if(resource_removed::<HexSpace>),
+            );
     }
 }
 
@@ -58,4 +45,10 @@ fn setup_hex_space(
     mut commands: Commands,
 ) {
     HexSpaceBundle::new().spawn(&mut commands, (&handles, &hex_space, &mut mats));
+}
+
+fn despawn_hex_space(hex_space_root: Query<Entity, With<HexEnts>>, mut commands: Commands) {
+    if let Ok(root) = hex_space_root.single() {
+        commands.entity(root).despawn();
+    }
 }

@@ -1,9 +1,10 @@
 use bevy::{
-    app::{App, Plugin, PostStartup},
+    app::{App, Plugin, PostStartup, Update},
     ecs::{
         entity::Entity,
         hierarchy::ChildOf,
         query::With,
+        schedule::{IntoScheduleConfigs, common_conditions::resource_added},
         system::{Commands, Query, Res},
     },
 };
@@ -24,7 +25,10 @@ use crate::{
 pub struct PropPlugin;
 impl Plugin for PropPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(PostStartup, setup_walls_segments);
+        app.add_systems(
+            Update,
+            setup_walls_segments.run_if(resource_added::<HexSpace>),
+        );
     }
 }
 

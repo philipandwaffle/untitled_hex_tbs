@@ -1,13 +1,16 @@
 use std::collections::HashMap;
 
 use bevy::{
-    app::{Plugin, PostStartup, Update},
+    app::{Plugin, PostStartup, PreUpdate, Update},
     ecs::{
         entity::Entity,
         event::EventReader,
         query::With,
         relationship::OrderedRelationshipSourceCollection,
-        schedule::IntoScheduleConfigs,
+        schedule::{
+            Condition, IntoScheduleConfigs,
+            common_conditions::{resource_added, resource_exists},
+        },
         system::{Commands, Query, Res, ResMut},
     },
 };
@@ -33,7 +36,10 @@ pub struct VisualsPlugin;
 impl Plugin for VisualsPlugin {
     fn build(&self, app: &mut bevy::app::App) {
         app.insert_resource(UnitLines::default())
-            .add_systems(PostStartup, setup_lines)
+            .add_systems(
+                PreUpdate,
+                setup_lines.run_if(resource_added::<Groups<Unit>>),
+            )
             .add_systems(
                 Update,
                 (
@@ -42,12 +48,15 @@ impl Plugin for VisualsPlugin {
                     queue_attacks,
                     dequeue_attack,
                 )
+                    .run_if(resource_exists::<HexSpace>.and(resource_exists::<Groups<Unit>>))
                     .chain(),
             );
     }
 }
 
 fn setup_lines(mut commands: Commands, groups: Res<Groups<Unit>>, mut lines: ResMut<UnitLines>) {
+    lines.roots.clear();
+
     let mut roots = HashMap::new();
     for group_i in 0..groups.inner.len() {
         for unit_i in 0..groups.inner[group_i].len() {

@@ -1,8 +1,11 @@
 use bevy::{
-    app::{App, Plugin, PostUpdate, Startup},
+    app::{App, Plugin, PostUpdate, PreUpdate, Startup},
     ecs::{
         event::EventReader,
-        schedule::IntoScheduleConfigs,
+        schedule::{
+            IntoScheduleConfigs,
+            common_conditions::{resource_added, resource_exists},
+        },
         system::{Commands, Query, Res, ResMut},
     },
     math::vec3,
@@ -36,7 +39,10 @@ impl Plugin for HighlightPlugin {
             .add_event::<UpdateTraversableEv>()
             .add_event::<UpdateAttackableEv>()
             .add_event::<UpdateAttackingEv>()
-            .add_systems(Startup, setup_highlight_map)
+            .add_systems(
+                PreUpdate,
+                setup_highlight_map.run_if(resource_added::<HexSpace>),
+            )
             .add_systems(
                 PostUpdate,
                 (
@@ -47,6 +53,7 @@ impl Plugin for HighlightPlugin {
                     update_attacking,
                     update_materials,
                 )
+                    .run_if(resource_exists::<HighlightMap>)
                     .chain(),
             );
     }

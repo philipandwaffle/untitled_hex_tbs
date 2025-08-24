@@ -1,9 +1,12 @@
 use bevy::{
-    app::{Plugin, Update},
+    app::{Plugin, PostUpdate},
     asset::Assets,
     ecs::{
         entity::Entity,
-        schedule::{IntoScheduleConfigs, common_conditions::resource_changed},
+        schedule::{
+            Condition, IntoScheduleConfigs,
+            common_conditions::{resource_changed, resource_exists},
+        },
         system::{Query, Res, ResMut},
     },
     sprite::{Material2dPlugin, MeshMaterial2d},
@@ -17,8 +20,10 @@ impl Plugin for UnitHUDPlugin {
     fn build(&self, app: &mut bevy::app::App) {
         app.add_plugins(Material2dPlugin::<StatBarMat>::default())
             .add_systems(
-                Update,
-                update_stat_bars.run_if(resource_changed::<Groups<Unit>>),
+                PostUpdate,
+                update_stat_bars.run_if(
+                    resource_changed::<Groups<Unit>>.and(resource_exists::<Groups<Entity>>),
+                ),
             );
     }
 }
@@ -30,6 +35,10 @@ fn update_stat_bars(
     groups: Res<Groups<Unit>>,
     ent_groups: Res<Groups<Entity>>,
 ) {
+    if ent_groups.inner.is_empty() {
+        return;
+    }
+
     for group_i in 0..groups.inner.len() {
         for unit_i in 0..groups.inner[group_i].len() {
             let unit = groups.get_unit([group_i, unit_i]);

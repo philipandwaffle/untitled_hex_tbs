@@ -4,7 +4,7 @@ use bevy::{ecs::resource::Resource, math::IVec3};
 
 use crate::unit::unit::Unit;
 
-#[derive(Default, Resource)]
+#[derive(Resource)]
 pub struct Groups<T> {
     pub inner: Vec<Vec<T>>,
 }
@@ -22,6 +22,11 @@ impl Groups<Unit> {
     }
 }
 
+impl<T> Default for Groups<T> {
+    fn default() -> Self {
+        Self { inner: vec![] }
+    }
+}
 impl<T> Groups<T> {
     pub fn new(groups: Vec<Vec<T>>) -> Self {
         return Self { inner: groups };

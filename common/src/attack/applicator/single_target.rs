@@ -4,7 +4,7 @@ use bevy::math::IVec3;
 
 use crate::{
     attack::applicator::Applicator,
-    effect::Effect,
+    effect::{Effect, EffectType},
     hex_map::{
         hex::{env::r#type::EnvType, prop::r#type::PropType},
         hex_space::HexSpace,
@@ -27,12 +27,7 @@ impl Applicator for SingleTarget {
         return hexes;
     }
 
-    fn apply_effects(
-        &self,
-        effects: Vec<Box<dyn Effect + Sync + Send>>,
-        target_hex: IVec3,
-        hex_space: &mut HexSpace,
-    ) {
+    fn apply_effects(&self, effects: Vec<EffectType>, target_hex: IVec3, hex_space: &mut HexSpace) {
         let binding = self.get_effected_hexes(target_hex, hex_space);
         if let Some((hex_pos, _)) = binding.iter().last() {
             if let Some(hex) = hex_space.map.get_mut_hex(hex_pos) {

@@ -1,8 +1,8 @@
-use std::fmt::Debug;
+use serde::{Deserialize, Serialize};
 
 use crate::unit::unit::Unit;
 
-#[derive(Clone)]
+#[derive(Clone, Copy, Serialize, Deserialize)]
 pub struct Damage {
     pub damage: u32,
 }
@@ -16,26 +16,34 @@ impl Effect for Damage {
         unit.cur_hp -= self.damage;
     }
 
-    fn scale(&self, scale: f32) -> Box<dyn Effect + Sync + Send> {
-        let mut me = self.clone();
-        me.damage = (me.damage as f32 / scale) as u32;
-        return Box::new(me);
+    fn scale(mut self, scale: f32) -> Self {
+        self.damage = (self.damage as f32 / scale) as u32;
+        return self;
+    }
+}
+
+#[derive(Clone, Copy, Serialize, Deserialize)]
+pub enum EffectType {
+    Damage(Damage),
+}
+impl Effect for EffectType {
+    fn apply(&self, unit: &mut Unit) {
+        match self {
+            EffectType::Damage(damage) => damage.apply(unit),
+        }
     }
 
-    fn clone_effect(&self) -> Box<dyn Effect + Sync + Send> {
-        return Box::new(self.clone());
+    fn scale(mut self, scale: f32) -> EffectType {
+        match self {
+            EffectType::Damage(damage) => self = EffectType::Damage(damage.scale(scale)),
+        };
+        return self;
     }
 }
 
 pub trait Effect {
     fn apply(&self, unit: &mut Unit);
-    fn scale(&self, scale: f32) -> Box<dyn Effect + Sync + Send>;
-    fn clone_effect(&self) -> Box<dyn Effect + Sync + Send>;
-}
-impl Debug for dyn Effect + Send + Sync {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "You're cooked, get better at rust if you see this")
-    }
+    fn scale(self, scale: f32) -> Self;
 }
 
 pub trait DecayingEffect {

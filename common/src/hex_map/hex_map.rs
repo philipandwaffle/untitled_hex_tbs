@@ -7,6 +7,7 @@ use bevy::{
     ecs::resource::Resource,
     math::{IVec3, Quat},
 };
+use serde::{Deserialize, Serialize};
 
 use crate::hex_map::hex::{
     env::r#type::EnvType,
@@ -33,7 +34,7 @@ const DIAGONALS: [IVec3; 6] = [
     IVec3::new(1, -2, 1),
 ];
 
-#[derive(Resource, Clone)]
+#[derive(Resource, Clone, Serialize, Deserialize)]
 pub struct HexMap<T> {
     pub inner: HashMap<IVec3, T>,
 }

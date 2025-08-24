@@ -4,7 +4,7 @@ use crate::{
         attacks::{AsAttack, Attack},
         rangefinder::los::LineOfSight,
     },
-    effect::Damage,
+    effect::{Damage, EffectType},
     hex_map::hex::prop::r#type::PropType,
 };
 
@@ -16,7 +16,7 @@ impl AsAttack for Grenade {
             "Grenade",
             "Throw a grenade whose explosion is blocked by walls",
             5,
-            vec![Box::new(Damage::new(3))],
+            vec![EffectType::Damage(Damage::new(3))],
             Box::new(LOSAOE::new(3, 0.1, vec![], vec![PropType::Wall])),
             Box::new(LineOfSight::new(5, 0.1, vec![], vec![PropType::Wall])),
         );

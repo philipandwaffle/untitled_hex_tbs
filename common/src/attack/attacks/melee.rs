@@ -4,7 +4,7 @@ use crate::{
         attacks::{AsAttack, Attack},
         rangefinder::melee::Melee as M,
     },
-    effect::Damage,
+    effect::{Damage, EffectType},
     hex_map::hex::prop::r#type::PropType,
 };
 
@@ -16,7 +16,7 @@ impl AsAttack for Melee {
             "Melee",
             "Hit something next to you",
             2,
-            vec![Box::new(Damage::new(6))],
+            vec![EffectType::Damage(Damage::new(6))],
             Box::new(SingleTarget::new(vec![], vec![PropType::Wall])),
             Box::new(M),
         );

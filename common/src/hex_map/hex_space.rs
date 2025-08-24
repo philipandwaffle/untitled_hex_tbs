@@ -2,6 +2,7 @@ use bevy::{
     ecs::resource::Resource,
     math::{IVec3, Vec2, Vec3, vec2, vec3},
 };
+use serde::{Deserialize, Serialize};
 
 use crate::hex_map::{
     hex::{hex::Hex, hex_extension::CubeHex},
@@ -21,7 +22,7 @@ const ORIENTATION: [f32; 9] = [
     0.0,
 ];
 
-#[derive(Resource, Clone)]
+#[derive(Resource, Clone, Serialize, Deserialize)]
 pub struct HexSpace {
     pub map: HexMap<Hex>,
     pub size: Vec2,

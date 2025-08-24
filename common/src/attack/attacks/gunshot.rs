@@ -4,7 +4,7 @@ use crate::{
         attacks::{AsAttack, Attack},
         rangefinder::los::LineOfSight,
     },
-    effect::Damage,
+    effect::{Damage, EffectType},
     hex_map::hex::prop::r#type::PropType,
 };
 
@@ -16,7 +16,7 @@ impl AsAttack for Gunshot {
             "Gunshot",
             "Shoot a target",
             5,
-            vec![Box::new(Damage::new(5))],
+            vec![EffectType::Damage(Damage::new(5))],
             Box::new(SingleTarget::new(vec![], vec![PropType::Wall])),
             Box::new(LineOfSight::new(7, 0.1, vec![], vec![PropType::Wall])),
         );

@@ -4,7 +4,7 @@ use bevy::math::IVec3;
 
 use crate::{
     attack::applicator::Applicator,
-    effect::Effect,
+    effect::{Effect, EffectType},
     hex_map::{
         hex::{env::r#type::EnvType, hex_extension::ICubeHex, prop::r#type::PropType},
         hex_space::HexSpace,
@@ -34,12 +34,7 @@ impl Applicator for LOSAOE {
             .collect();
     }
 
-    fn apply_effects(
-        &self,
-        effects: Vec<Box<dyn Effect + Sync + Send>>,
-        target_hex: IVec3,
-        hex_space: &mut HexSpace,
-    ) {
+    fn apply_effects(&self, effects: Vec<EffectType>, target_hex: IVec3, hex_space: &mut HexSpace) {
         for (hex, dist) in self.get_effected_hexes(target_hex, hex_space) {
             let scale = dist as f32 / self.r as f32;
             if let Some(hex) = hex_space.map.get_mut_hex(&hex) {

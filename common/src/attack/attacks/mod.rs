@@ -1,6 +1,6 @@
 use crate::{
     attack::{applicator::Applicator, rangefinder::Rangefinder},
-    effect::Effect,
+    effect::{Effect, EffectType},
     unit::unit::Unit,
 };
 
@@ -12,7 +12,7 @@ pub struct Attack {
     pub name: String,
     pub desc: String,
     pub ap_cost: u32,
-    pub effects: Vec<Box<dyn Effect + Send + Sync>>,
+    pub effects: Vec<EffectType>,
     pub applicator: Box<dyn Applicator + Send + Sync>,
     pub rangefinder: Box<dyn Rangefinder + Send + Sync>,
 }
@@ -22,11 +22,7 @@ impl Clone for Attack {
             name: self.name.clone(),
             desc: self.desc.clone(),
             ap_cost: self.ap_cost.clone(),
-            effects: self
-                .effects
-                .iter()
-                .map(|e| e.clone_effect())
-                .collect::<Vec<Box<dyn Effect + Send + Sync>>>(),
+            effects: self.effects.iter().map(|e| e.clone()).collect(),
             applicator: self.applicator.clone_applicator(),
             rangefinder: self.rangefinder.clone_rangefinder(),
         }
@@ -37,7 +33,7 @@ impl Attack {
         name: &str,
         desc: &str,
         ap_cost: u32,
-        effects: Vec<Box<dyn Effect + Send + Sync>>,
+        effects: Vec<EffectType>,
         applicator: Box<dyn Applicator + Send + Sync>,
         rangefinder: Box<dyn Rangefinder + Send + Sync>,
     ) -> Self {

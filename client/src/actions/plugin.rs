@@ -2,14 +2,12 @@ use bevy::{
     app::{Plugin, Update},
     ecs::{event::EventReader, system::ResMut},
 };
+use common::unit::{group::Groups, unit::Unit};
 
-use crate::{
-    actions::{
-        events::{DequeueAttackEv, DequeueMovementEv, QueueAttackEv, QueueMovementEv},
-        resource::QueuedActions,
-        visuals::plugin::VisualsPlugin,
-    },
-    world::unit::{group::Groups, unit::Unit},
+use crate::actions::{
+    events::{DequeueAttackEv, DequeueMovementEv, QueueAttackEv, QueueMovementEv},
+    resource::QueuedActions,
+    visuals::plugin::VisualsPlugin,
 };
 
 pub struct TurnPlugin;

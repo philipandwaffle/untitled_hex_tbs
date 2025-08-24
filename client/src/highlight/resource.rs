@@ -1,8 +1,7 @@
 use bevy::{color::Hsla, ecs::resource::Resource, math::IVec3};
+use common::hex_map::hex_map::HexMap;
 
-use crate::{
-    consts::NUM_HIGHLIGHT_LAYERS, highlight::layers::Layer, world::hex_map::hex_map::HexMap,
-};
+use crate::{consts::NUM_HIGHLIGHT_LAYERS, highlight::layers::Layer};
 
 #[derive(Resource)]
 pub struct HighlightMap<const LAYERS: usize = NUM_HIGHLIGHT_LAYERS> {

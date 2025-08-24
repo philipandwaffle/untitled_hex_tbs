@@ -15,6 +15,7 @@ use bevy::{
         widget::{Button, Text, TextUiWriter},
     },
 };
+use common::unit::{group::Groups, unit::Unit};
 
 use crate::{
     state_machine::turn_sm::{event::SelectAttackEv, resource::TurnData},
@@ -28,7 +29,6 @@ use crate::{
             plugin::is_ui_visible,
         },
     },
-    world::unit::{group::Groups, unit::Unit},
 };
 
 pub struct AttackButtonsPlugin;

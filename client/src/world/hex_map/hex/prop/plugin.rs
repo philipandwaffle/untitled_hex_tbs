@@ -7,21 +7,17 @@ use bevy::{
         system::{Commands, Query, Res},
     },
 };
+use common::hex_map::{hex::prop::r#type::PropType, hex_map::NEIGHBOURS, hex_space::HexSpace};
 
 use crate::{
     assets::handles::Handles,
     spawnable::Spawnable,
-    world::hex_map::{
-        hex::{
-            component::HexMarker,
-            prop::{
-                bundle::WallSegBundle,
-                component::{PropRoot, WallRoot},
-                r#type::PropType,
-            },
+    world::hex_map::hex::{
+        component::HexMarker,
+        prop::{
+            bundle::WallSegBundle,
+            component::{PropRoot, WallRoot},
         },
-        hex_map::NEIGHBOURS,
-        hex_space::HexSpace,
     },
 };
 

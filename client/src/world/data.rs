@@ -12,10 +12,10 @@ use bevy::{
     ui::ComputedNode,
     window::{PrimaryWindow, Window},
 };
+use common::hex_map::hex_space::HexSpace;
 
 use crate::{
     highlight::event::UpdateHoverEv, panning_cam::PanningCam, ui::component::BlockMouseClick,
-    world::hex_map::hex_space::HexSpace,
 };
 
 pub struct WorldDataPlugin;

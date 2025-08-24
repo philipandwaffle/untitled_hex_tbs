@@ -4,17 +4,18 @@ use bevy::{
     ecs::system::{Commands, Res, ResMut},
     math::{IVec3, Vec2, vec2},
 };
+use common::hex_map::{
+    hex::{env::r#type::EnvType, hex::Hex, prop::r#type::PropType},
+    hex_map::HexMap,
+    hex_space::HexSpace,
+};
 use rand::random;
 
 use crate::{
     assets::handles::Handles,
     highlight::asset::HighlightMat,
     spawnable::Spawnable,
-    world::hex_map::{
-        hex::{env::r#type::EnvType, hex::Hex, plugin::HexPlugin, prop::r#type::PropType},
-        hex_map::HexMap,
-        hex_space::{HexSpace, HexSpaceBundle},
-    },
+    world::hex_map::{hex::plugin::HexPlugin, hex_space::HexSpaceBundle},
 };
 
 pub struct HexMapPlugin;

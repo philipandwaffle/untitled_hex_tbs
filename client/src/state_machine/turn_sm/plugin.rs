@@ -12,6 +12,10 @@ use bevy::{
         state::{NextState, OnEnter, OnExit},
     },
 };
+use common::{
+    hex_map::hex_space::HexSpace,
+    unit::{group::Groups, unit::Unit},
+};
 
 use crate::{
     actions::{
@@ -28,11 +32,7 @@ use crate::{
         resource::TurnData,
         state::TurnState,
     },
-    world::{
-        data::WorldData,
-        hex_map::hex_space::HexSpace,
-        unit::{group::Groups, unit::Unit},
-    },
+    world::data::WorldData,
 };
 
 pub struct TurnSMPlugin;

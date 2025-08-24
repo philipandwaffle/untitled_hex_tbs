@@ -9,13 +9,14 @@ use bevy::{
     sprite::MeshMaterial2d,
     transform::components::Transform,
 };
+use common::hex_map::hex::env::r#type::EnvType;
 
 use crate::{
     assets::handles::{Handles, MatKey, MeshKey},
     consts::{ENV_Z, HEX_ENV_SCALE},
     highlight::asset::HighlightMat,
     spawnable::Spawnable,
-    world::hex_map::hex::env::{component::EnvMarker, r#type::EnvType},
+    world::hex_map::hex::env::component::EnvMarker,
 };
 
 #[derive(Bundle)]

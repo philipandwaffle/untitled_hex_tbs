@@ -11,6 +11,10 @@ use bevy::{
         system::{Commands, Query, Res, ResMut},
     },
 };
+use common::{
+    hex_map::hex_space::HexSpace,
+    unit::{group::Groups, unit::Unit},
+};
 
 use crate::{
     actions::{
@@ -23,10 +27,6 @@ use crate::{
     },
     assets::handles::{Handles, MatKey},
     consts::{ATTACK_LINE_THICKNESS, MOVE_LINE_THICKNESS},
-    world::{
-        hex_map::hex_space::HexSpace,
-        unit::{group::Groups, unit::Unit},
-    },
 };
 
 pub struct VisualsPlugin;

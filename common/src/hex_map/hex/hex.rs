@@ -1,4 +1,4 @@
-use crate::world::{
+use crate::{
     effect::Effect,
     hex_map::hex::{env::r#type::EnvType, prop::r#type::PropType},
 };

@@ -5,6 +5,7 @@ use bevy::{
     render::view::Visibility,
     transform::components::Transform,
 };
+use common::hex_map::hex::{hex::Hex, prop::r#type::PropType};
 
 use crate::{
     assets::handles::Handles,
@@ -14,7 +15,6 @@ use crate::{
     world::hex_map::hex::{
         component::HexMarker,
         env::bundle::EnvBundle,
-        hex::Hex,
         prop::bundle::{PropRootBundle, WallBundle},
     },
 };
@@ -54,10 +54,10 @@ impl Spawnable<(&Handles, &mut Assets<HighlightMat>, &Hex)> for HexBundle {
             let mut prop_children = vec![];
             for prop in hex.props.iter() {
                 match prop {
-                    super::prop::r#type::PropType::Wall => {
+                    PropType::Wall => {
                         prop_children.push(WallBundle::default().spawn(commands, handles));
                     }
-                    super::prop::r#type::PropType::Fire => todo!(),
+                    PropType::Fire => todo!(),
                 }
             }
             commands.entity(prop_root_ent).add_children(&prop_children);

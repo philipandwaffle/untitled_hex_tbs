@@ -8,6 +8,7 @@ use bevy::{
     },
     ui::widget::TextUiWriter,
 };
+use common::unit::{group::Groups, unit::Unit};
 
 use crate::{
     state_machine::turn_sm::resource::TurnData,
@@ -18,7 +19,6 @@ use crate::{
             stats::component::{APText, HPText, StatsRoot},
         },
     },
-    world::unit::{group::Groups, unit::Unit},
 };
 
 pub struct StatsPlugin;

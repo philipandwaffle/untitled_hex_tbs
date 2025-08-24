@@ -2,3 +2,7 @@
 resolver = "3"
 # members = ["client"]
 members = ["server", "client","common"]
+
+[workspace.dependencies]
+bevy = { version = "0.16.1"}
+bevy_renet = "2.0.0"

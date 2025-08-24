@@ -1,9 +1,7 @@
 use bevy::{ecs::event::Event, math::IVec3};
+use common::attack::attacks::Attack;
 
-use crate::{
-    actions::queued_actions::{QueuedAttack, QueuedMovement},
-    world::attack::attacks::Attack,
-};
+use crate::actions::queued_actions::{QueuedAttack, QueuedMovement};
 
 #[derive(Event, Debug)]
 pub struct QueueMovementEv {

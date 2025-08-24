@@ -1,7 +1,6 @@
 use bevy::{
     asset::Asset,
     math::Vec3,
-    pbr::Material,
     reflect::TypePath,
     render::render_resource::{AsBindGroup, ShaderRef},
     sprite::Material2d,

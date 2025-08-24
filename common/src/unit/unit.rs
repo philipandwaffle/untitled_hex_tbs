@@ -2,7 +2,7 @@ use std::fmt::Display;
 
 use bevy::math::IVec3;
 
-use crate::world::attack::attacks::Attack;
+use crate::attack::attacks::Attack;
 
 // #[derive(Debug)]
 pub struct Unit {

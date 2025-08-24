@@ -8,10 +8,9 @@ use bevy::{
     },
     sprite::{Material2dPlugin, MeshMaterial2d},
 };
+use common::unit::{group::Groups, unit::Unit};
 
-use crate::world::unit::{
-    component::UnitMarker, group::Groups, hud::asset::StatBarMat, unit::Unit,
-};
+use crate::world::unit::{component::UnitMarker, hud::asset::StatBarMat};
 
 pub struct UnitHUDPlugin;
 impl Plugin for UnitHUDPlugin {

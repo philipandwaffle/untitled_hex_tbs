@@ -4,6 +4,8 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+bevy.workspace = true
+bevy_renet.workspace = true
 renet = "1.1.0"
 renet_netcode = "1.1.0"
 common = { path = "../common" }

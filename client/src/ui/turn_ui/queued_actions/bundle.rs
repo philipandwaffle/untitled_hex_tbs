@@ -1,14 +1,17 @@
 use bevy::{ecs::bundle::Bundle, ui::FlexDirection};
-use common::ui::{
-    bundle::{ButtonContainer, ContainerBundle},
-    component::ButtonColors,
+use common::{
+    consts::SCROLL_LINE_HEIGHT,
+    ui::{
+        bundle::{ButtonContainer, ContainerBundle},
+        component::ButtonColors,
+    },
 };
 
 use crate::{
     consts::{
         DEQUEUE_ATTACK_BUTTON_HOVER, DEQUEUE_ATTACK_BUTTON_NORMAL, DEQUEUE_ATTACK_BUTTON_PRESS,
         DEQUEUE_MOVEMENT_BUTTON_HOVER, DEQUEUE_MOVEMENT_BUTTON_NORMAL,
-        DEQUEUE_MOVEMENT_BUTTON_PRESS, SCROLL_LINE_HEIGHT,
+        DEQUEUE_MOVEMENT_BUTTON_PRESS,
     },
     ui::turn_ui::queued_actions::component::{DequeueAttackButton, DequeueMovementButton},
 };

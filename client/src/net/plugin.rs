@@ -17,21 +17,6 @@ impl Plugin for NetPlugin {
         app.add_plugins((RenetClientPlugin, NetcodeClientPlugin));
 
         app.insert_resource(RenetClient::new(ConnectionConfig::default()));
-        app.insert_resource(
-            NetcodeClientTransport::new(
-                SystemTime::now()
-                    .duration_since(SystemTime::UNIX_EPOCH)
-                    .unwrap(),
-                ClientAuthentication::Unsecure {
-                    protocol_id: PROTOCOL_ID,
-                    client_id: 0,
-                    server_addr: "127.0.0.1:5000".parse().unwrap(),
-                    user_data: None,
-                },
-                UdpSocket::bind("127.0.0.1:0").unwrap(),
-            )
-            .unwrap(),
-        );
 
         app.add_systems(PostStartup, send_message_system);
         app.add_systems(Update, receive_message_system);

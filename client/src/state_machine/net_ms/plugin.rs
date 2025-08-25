@@ -49,7 +49,7 @@ fn connect_to_server(
                 cur_time,
                 ClientAuthentication::Unsecure {
                     protocol_id: PROTOCOL_ID,
-                    client_id: (cur_time.as_nanos() >> 64) as u64,
+                    client_id: cur_time.as_micros() as u64, // cba to assign client id safely rn, just shoot and pray
                     server_addr: "127.0.0.1:5000".parse().unwrap(),
                     user_data: None,
                 },
@@ -65,5 +65,7 @@ fn getting_group_id(
     mut ev: EventReader<ConnectToServerEv>,
     mut next_state: ResMut<NextState<NetState>>,
 ) {
-    for _ in ev.read() {}
+    for _ in ev.read() {
+        
+    }
 }

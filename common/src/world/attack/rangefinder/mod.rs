@@ -1,7 +1,7 @@
 use bevy::math::IVec3;
 use serde::{Deserialize, Serialize};
 
-use crate::{
+use crate::world::{
     attack::rangefinder::{los::LineOfSight, melee::Melee},
     hex_map::hex_space::HexSpace,
 };

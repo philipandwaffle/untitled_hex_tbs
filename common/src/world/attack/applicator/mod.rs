@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use bevy::math::IVec3;
 use serde::{Deserialize, Serialize};
 
-use crate::{
+use crate::world::{
     attack::applicator::{aoe::LOSAOE, single_target::SingleTarget},
     effect::EffectType,
     hex_map::hex_space::HexSpace,

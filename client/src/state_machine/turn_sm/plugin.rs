@@ -12,7 +12,7 @@ use bevy::{
         state::{NextState, OnEnter, OnExit},
     },
 };
-use common::{
+use common::world::{
     attack::rangefinder::Rangefinder,
     hex_map::hex_space::HexSpace,
     unit::{group::Groups, unit::Unit},

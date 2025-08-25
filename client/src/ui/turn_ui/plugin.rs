@@ -11,19 +11,16 @@ use bevy::{
     render::view::{InheritedVisibility, Visibility},
     ui::FlexDirection,
 };
+use common::ui::{bundle::ContainerBundle, component::BlockMouseClick};
 
 use crate::{
     state_machine::turn_sm::resource::TurnData,
-    ui::{
-        bundle::ContainerBundle,
-        component::BlockMouseClick,
-        turn_ui::{
-            attack_button::{component::AttackButtonsRoot, plugin::AttackButtonsPlugin},
-            component::{TopRowRoot, TurnUIRoot},
-            end_turn::{component::EndTurnRoot, plugin::EndTurnPlugin},
-            queued_actions::{component::QueuedActionsRoot, plugin::ActionQueuePlugin},
-            stats::{component::StatsRoot, plugin::StatsPlugin},
-        },
+    ui::turn_ui::{
+        attack_button::{component::AttackButtonsRoot, plugin::AttackButtonsPlugin},
+        component::{TopRowRoot, TurnUIRoot},
+        end_turn::{component::EndTurnRoot, plugin::EndTurnPlugin},
+        queued_actions::{component::QueuedActionsRoot, plugin::ActionQueuePlugin},
+        stats::{component::StatsRoot, plugin::StatsPlugin},
     },
 };
 

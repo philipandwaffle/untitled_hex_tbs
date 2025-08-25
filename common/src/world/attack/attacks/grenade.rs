@@ -1,4 +1,4 @@
-use crate::{
+use crate::world::{
     attack::{
         applicator::{ApplicatorType, aoe::LOSAOE},
         attacks::{AsAttack, Attack},

@@ -5,7 +5,7 @@ use bevy::{
     sprite::{ColorMaterial, MeshMaterial2d},
     transform::components::Transform,
 };
-use common::hex_map::hex_space::HexSpace;
+use common::world::hex_map::hex_space::HexSpace;
 
 use crate::{
     actions::visuals::component::Line,

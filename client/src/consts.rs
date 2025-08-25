@@ -2,7 +2,7 @@ use bevy::{
     color::{Color, Hsla},
     math::Vec3,
 };
-use common::hex_map::hex::{env::r#type::EnvType, prop::r#type::PropType};
+use common::world::hex_map::hex::{env::r#type::EnvType, prop::r#type::PropType};
 
 // z ordering
 pub const HEX_Z: f32 = -2.0;

@@ -15,19 +15,19 @@ use bevy::{
         widget::{Button, Text, TextUiWriter},
     },
 };
-use common::unit::{group::Groups, unit::Unit};
+use common::{
+    ui::bundle::TextContainer,
+    world::unit::{group::Groups, unit::Unit},
+};
 
 use crate::{
     state_machine::turn_sm::{event::SelectAttackEv, resource::TurnData},
-    ui::{
-        bundle::TextContainer,
-        turn_ui::{
-            attack_button::{
-                bundle::AttackButtonBundle,
-                component::{AttackButton, AttackButtonsRoot},
-            },
-            plugin::is_ui_visible,
+    ui::turn_ui::{
+        attack_button::{
+            bundle::AttackButtonBundle,
+            component::{AttackButton, AttackButtonsRoot},
         },
+        plugin::is_ui_visible,
     },
 };
 

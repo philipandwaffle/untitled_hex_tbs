@@ -1,7 +1,7 @@
 use bevy::math::IVec3;
 use serde::{Deserialize, Serialize};
 
-use crate::{
+use crate::world::{
     attack::rangefinder::Rangefinder,
     hex_map::{hex::hex::Hex, hex_map::HexMap, hex_space::HexSpace},
 };

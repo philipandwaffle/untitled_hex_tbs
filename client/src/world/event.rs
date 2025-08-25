@@ -1,5 +1,5 @@
 use bevy::ecs::event::Event;
-use common::{
+use common::world::{
     hex_map::hex_space::HexSpace,
     unit::{group::Groups, unit::Unit},
 };

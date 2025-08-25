@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::unit::unit::Unit;
+use crate::world::unit::unit::Unit;
 
 #[derive(Clone, Copy, Serialize, Deserialize)]
 pub struct Damage {

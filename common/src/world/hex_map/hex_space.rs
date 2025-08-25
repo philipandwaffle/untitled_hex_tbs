@@ -4,7 +4,7 @@ use bevy::{
 };
 use serde::{Deserialize, Serialize};
 
-use crate::hex_map::{
+use crate::world::hex_map::{
     hex::{hex::Hex, hex_extension::CubeHex},
     hex_map::HexMap,
 };

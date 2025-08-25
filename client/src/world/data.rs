@@ -13,11 +13,9 @@ use bevy::{
     ui::ComputedNode,
     window::{PrimaryWindow, Window},
 };
-use common::hex_map::hex_space::HexSpace;
+use common::{ui::component::BlockMouseClick, world::hex_map::hex_space::HexSpace};
 
-use crate::{
-    highlight::event::UpdateHoverEv, panning_cam::PanningCam, ui::component::BlockMouseClick,
-};
+use crate::{highlight::event::UpdateHoverEv, panning_cam::PanningCam};
 
 pub struct WorldDataPlugin;
 impl Plugin for WorldDataPlugin {

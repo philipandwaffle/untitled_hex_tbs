@@ -6,7 +6,7 @@ pub mod hex_space;
 mod test_hex_space {
     use bevy::math::IVec3;
 
-    use crate::hex_map::{
+    use crate::world::hex_map::{
         hex::{env::r#type::EnvType, hex::Hex, hex_extension::ICubeHex},
         hex_map::HexMap,
     };

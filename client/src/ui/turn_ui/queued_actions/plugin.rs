@@ -12,6 +12,7 @@ use bevy::{
     prelude::SpawnRelated,
     ui::{FlexDirection, Interaction, Overflow},
 };
+use common::ui::bundle::{ContainerBundle, TextContainer};
 
 use crate::{
     actions::{
@@ -20,14 +21,11 @@ use crate::{
     },
     highlight::event::UpdateTraversableEv,
     state_machine::turn_sm::{event::SelectUnitEv, resource::TurnData},
-    ui::{
-        bundle::{ContainerBundle, TextContainer},
-        turn_ui::queued_actions::{
-            bundle::{DequeueAttackButtonBundle, DequeueMovementButtonBundle},
-            component::{
-                DequeueAttackButton, DequeueMovementButton, QueuedActionsRoot, QueuedAttacksRoot,
-                QueuedMovementsRoot,
-            },
+    ui::turn_ui::queued_actions::{
+        bundle::{DequeueAttackButtonBundle, DequeueMovementButtonBundle},
+        component::{
+            DequeueAttackButton, DequeueMovementButton, QueuedActionsRoot, QueuedAttacksRoot,
+            QueuedMovementsRoot,
         },
     },
 };

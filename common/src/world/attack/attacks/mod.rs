@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::{
+use crate::world::{
     attack::{applicator::ApplicatorType, rangefinder::RangeFinderType},
     effect::EffectType,
     unit::unit::Unit,

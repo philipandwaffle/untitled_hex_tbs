@@ -2,7 +2,7 @@ use std::ops::{Index, IndexMut};
 
 use bevy::{ecs::resource::Resource, math::IVec3};
 
-use crate::unit::unit::Unit;
+use crate::world::unit::unit::Unit;
 
 #[derive(Resource)]
 pub struct Groups<T> {

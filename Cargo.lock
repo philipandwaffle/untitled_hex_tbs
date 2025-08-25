@@ -4772,8 +4772,6 @@ dependencies = [
  "bevy",
  "bevy_renet",
  "common",
- "renet",
- "renet_netcode",
 ]
 
 [[package]]

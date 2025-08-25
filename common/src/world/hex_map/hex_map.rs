@@ -9,7 +9,7 @@ use bevy::{
 };
 use serde::{Deserialize, Serialize};
 
-use crate::hex_map::hex::{
+use crate::world::hex_map::hex::{
     env::r#type::EnvType,
     hex::Hex,
     hex_extension::{CubeHex, ICubeHex},

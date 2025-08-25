@@ -1,10 +1,11 @@
 use std::ops::{Index, IndexMut};
 
 use bevy::{ecs::resource::Resource, math::IVec3};
+use serde::{Deserialize, Serialize};
 
 use crate::world::unit::unit::Unit;
 
-#[derive(Resource)]
+#[derive(Clone, Resource, Serialize, Deserialize)]
 pub struct Groups<T> {
     pub inner: Vec<Vec<T>>,
 }

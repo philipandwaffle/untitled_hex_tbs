@@ -1,20 +1,18 @@
-use std::{net::UdpSocket, time::SystemTime, u64};
-
 use bevy::{
     app::{Plugin, PostStartup, Update},
     ecs::system::ResMut,
 };
 use bevy_renet::{
     RenetClientPlugin,
-    netcode::{ClientAuthentication, NetcodeClientPlugin, NetcodeClientTransport},
+    netcode::NetcodeClientPlugin,
     renet::{ConnectionConfig, DefaultChannel, RenetClient},
 };
-use common::consts::PROTOCOL_ID;
+use common::net::plugin::CommonNetPlugin;
 
 pub struct NetPlugin;
 impl Plugin for NetPlugin {
     fn build(&self, app: &mut bevy::app::App) {
-        app.add_plugins((RenetClientPlugin, NetcodeClientPlugin));
+        app.add_plugins((CommonNetPlugin, RenetClientPlugin, NetcodeClientPlugin));
 
         app.insert_resource(RenetClient::new(ConnectionConfig::default()));
 

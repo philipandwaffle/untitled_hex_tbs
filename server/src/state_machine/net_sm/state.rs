@@ -4,7 +4,7 @@ use bevy::state::state::States;
 pub enum NetState {
     #[default]
     AwaitClients,
-    SetupGame,
-    InGame,
+    AwaitClientActions,
+    ApplyActions,
     EndGame,
 }

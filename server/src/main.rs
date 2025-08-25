@@ -17,11 +17,10 @@ use bevy_renet::{
     netcode::{NetcodeServerPlugin, NetcodeServerTransport, ServerAuthentication, ServerConfig},
     renet::{ConnectionConfig, DefaultChannel, RenetServer, ServerEvent},
 };
-use common::consts::PROTOCOL_ID;
+use common::{consts::PROTOCOL_ID, net::plugin::CommonNetPlugin};
 
 use crate::ui::plugin::UIPlugin;
 
-mod net;
 mod state_machine;
 mod ui;
 
@@ -55,6 +54,7 @@ fn main() {
             }),
         RenetServerPlugin,
         NetcodeServerPlugin,
+        CommonNetPlugin,
         UIPlugin,
     ));
 
@@ -76,44 +76,5 @@ fn main() {
         .unwrap(),
     );
 
-    app.add_systems(
-        Update,
-        (
-            send_message_system,
-            receive_message_system,
-            handle_events_system,
-        ),
-    );
     app.run();
-}
-
-fn send_message_system(mut server: ResMut<RenetServer>) {
-    let channel_id = 0;
-    // Send a text message for all clients
-    // The enum DefaultChannel describe the channels used by the default configuration
-    server.broadcast_message(DefaultChannel::ReliableOrdered, "server message");
-}
-
-fn receive_message_system(mut server: ResMut<RenetServer>) {
-    // Receive message from all clients
-    for client_id in server.clients_id() {
-        while let Some(message) = server.receive_message(client_id, DefaultChannel::ReliableOrdered)
-        {
-            println!("{message:?}");
-        }
-    }
-}
-
-fn handle_events_system(mut server_events: EventReader<ServerEvent>) {
-    for event in server_events.read() {
-        println!("aaa");
-        match event {
-            ServerEvent::ClientConnected { client_id } => {
-                println!("Client {client_id} connected");
-            }
-            ServerEvent::ClientDisconnected { client_id, reason } => {
-                println!("Client {client_id} disconnected: {reason}");
-            }
-        }
-    }
 }

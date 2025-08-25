@@ -1,5 +1,5 @@
 use bevy::{
-    app::{Plugin, Startup},
+    app::{Plugin, PreStartup, Startup},
     color::Color,
     core_pipeline::core_2d::Camera2d,
     ecs::{children, system::Commands},
@@ -8,13 +8,16 @@ use bevy::{
 };
 use common::ui::{bundle::ContainerBundle, plugin::CommonUIPlugin};
 
-use crate::ui::component::{ClientListRoot, TerminalRoot};
+use crate::ui::{
+    client_list::plugin::ClientListUIPlugin,
+    component::{ClientListRoot, TerminalRoot},
+};
 
 pub struct UIPlugin;
 impl Plugin for UIPlugin {
     fn build(&self, app: &mut bevy::app::App) {
-        app.add_plugins(CommonUIPlugin)
-            .add_systems(Startup, (setup_camera, setup_ui));
+        app.add_plugins((CommonUIPlugin, ClientListUIPlugin))
+            .add_systems(PreStartup, (setup_camera, setup_ui));
     }
 }
 fn setup_camera(mut commands: Commands) {

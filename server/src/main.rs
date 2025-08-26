@@ -19,8 +19,9 @@ use bevy_renet::{
 };
 use common::{consts::PROTOCOL_ID, net::plugin::CommonNetPlugin};
 
-use crate::ui::plugin::UIPlugin;
+use crate::{state_machine::plugin::SMPlugin, ui::plugin::UIPlugin};
 
+mod consts;
 mod state_machine;
 mod ui;
 
@@ -55,6 +56,7 @@ fn main() {
         RenetServerPlugin,
         NetcodeServerPlugin,
         CommonNetPlugin,
+        SMPlugin,
         UIPlugin,
     ));
 

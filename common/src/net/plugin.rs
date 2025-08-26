@@ -5,6 +5,7 @@ use bevy::{
         schedule::{IntoScheduleConfigs, common_conditions::resource_exists},
         system::ResMut,
     },
+    log::info,
 };
 use bevy_renet::renet::{DefaultChannel, RenetClient, RenetServer};
 
@@ -47,7 +48,7 @@ fn server_receive_message(mut server: ResMut<RenetServer>) {
     for client_id in server.clients_id() {
         while let Some(message) = server.receive_message(client_id, DefaultChannel::ReliableOrdered)
         {
-            println!("{message:?}");
+            info!("{message:?}");
         }
     }
 }

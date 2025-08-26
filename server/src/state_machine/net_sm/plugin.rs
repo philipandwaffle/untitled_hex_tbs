@@ -1,10 +1,11 @@
 use bevy::{
     app::{App, Plugin, Update},
     ecs::{
-        event::EventReader,
+        event::{EventReader, EventWriter},
         schedule::IntoScheduleConfigs,
         system::{Commands, ResMut},
     },
+    log::info,
     math::{IVec3, Vec2, ivec3, vec2},
     state::{app::AppExtStates, condition::in_state},
 };
@@ -23,7 +24,10 @@ use common::{
 };
 use rand::random;
 
-use crate::state_machine::net_sm::{resource::ClientList, state::NetState};
+use crate::{
+    state_machine::net_sm::{resource::ClientList, state::NetState},
+    ui::client_list::event::{AddClientEv, RemoveClientEv},
+};
 
 pub struct NetSMPlugin;
 impl Plugin for NetSMPlugin {
@@ -37,17 +41,26 @@ impl Plugin for NetSMPlugin {
     }
 }
 
-fn await_clients(mut clients: ResMut<ClientList>, mut server_events: EventReader<ServerEvent>) {
+fn await_clients(
+    mut clients: ResMut<ClientList>,
+    mut server_events: EventReader<ServerEvent>,
+    mut add_client: EventWriter<AddClientEv>,
+    mut remove_client: EventWriter<RemoveClientEv>,
+) {
     for event in server_events.read() {
         match event {
             ServerEvent::ClientConnected { client_id } => {
-                println!("Client {client_id} connected");
+                info!("Client {client_id} connected");
+
                 let group_id = clients.inner.len();
                 clients.inner.insert(*client_id, group_id);
+                add_client.write(AddClientEv::new(*client_id));
             }
             ServerEvent::ClientDisconnected { client_id, reason } => {
-                println!("Client {client_id} disconnected: {reason}");
+                info!("Client {client_id} disconnected: {reason}");
+
                 clients.inner.remove(client_id);
+                remove_client.write(RemoveClientEv::new(*client_id));
             }
         }
     }

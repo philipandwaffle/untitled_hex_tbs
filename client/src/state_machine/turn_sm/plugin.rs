@@ -29,21 +29,23 @@ use crate::{
         layers::Layer,
     },
     state_machine::turn_sm::{
-        event::{EndTurnEv, SelectAttackEv, SelectUnitEv},
+        event::{EndTurnEv, SelectAttackEv, SelectUnitEv, StartGameEv},
         resource::TurnData,
         state::TurnState,
     },
-    world::data::WorldData,
+    world::{data::WorldData, event::SpawnWorldEv},
 };
 
 pub struct TurnSMPlugin;
 impl Plugin for TurnSMPlugin {
     fn build(&self, app: &mut bevy::app::App) {
-        app.add_event::<SelectAttackEv>()
+        app.add_event::<StartGameEv>()
             .add_event::<SelectUnitEv>()
+            .add_event::<SelectAttackEv>()
             .add_event::<EndTurnEv>()
             .insert_resource(TurnData::default())
             .init_state::<TurnState>()
+            .add_systems(Update, load_game.run_if(in_state(TurnState::Disabled)))
             .add_systems(First, select_unit.run_if(in_state(TurnState::SelectUnit)))
             .add_systems(
                 OnEnter(TurnState::QueueMovement),
@@ -73,6 +75,25 @@ fn clear_traversable(mut clear_layer_ev: EventWriter<ClearLayerEv>) {
 
 fn send_event<E: Event + Default>(mut ev: EventWriter<E>) {
     ev.write(E::default());
+}
+
+fn load_game(
+    mut turn_data: ResMut<TurnData>,
+    mut start_game_ev: EventReader<StartGameEv>,
+    mut spawn_world_ev: EventWriter<SpawnWorldEv>,
+    mut next_state: ResMut<NextState<TurnState>>,
+) {
+    if start_game_ev.is_empty() {
+        return;
+    }
+
+    if let Some(game_state) = start_game_ev.read().last() {
+        turn_data.group_id = game_state.inner.group_id;
+        spawn_world_ev.write(SpawnWorldEv::from(game_state));
+
+        next_state.set(TurnState::SelectUnit)
+    }
+    start_game_ev.clear();
 }
 
 fn select_unit(

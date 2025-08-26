@@ -1,33 +1,44 @@
 use bevy::{
     app::{Plugin, PostStartup, Update},
-    ecs::system::ResMut,
+    ecs::{
+        event::{EventReader, EventWriter},
+        system::ResMut,
+    },
 };
 use bevy_renet::{
     RenetClientPlugin,
     netcode::NetcodeClientPlugin,
-    renet::{ConnectionConfig, DefaultChannel, RenetClient},
+    renet::{ConnectionConfig, RenetClient},
 };
-use common::net::plugin::CommonNetPlugin;
+use common::net::{
+    event::{Payload, WhisperMessage},
+    plugin::ClientNetPlugin,
+};
+
+use crate::state_machine::turn_sm::event::StartGameEv;
 
 pub struct NetPlugin;
 impl Plugin for NetPlugin {
     fn build(&self, app: &mut bevy::app::App) {
-        app.add_plugins((CommonNetPlugin, RenetClientPlugin, NetcodeClientPlugin));
+        app.add_plugins((ClientNetPlugin, RenetClientPlugin, NetcodeClientPlugin));
 
         app.insert_resource(RenetClient::new(ConnectionConfig::default()));
 
-        app.add_systems(PostStartup, send_message_system);
-        app.add_systems(Update, receive_message_system);
+        app.add_systems(Update, handle_whisper_messages);
     }
 }
 
-fn send_message_system(mut client: ResMut<RenetClient>) {
-    // Send a text message to the server
-    client.send_message(DefaultChannel::ReliableOrdered, "server message");
-}
+fn handle_whisper_messages(
+    mut ev: EventReader<WhisperMessage>,
+    mut start_game_ev: EventWriter<StartGameEv>,
+) {
+    for ev in ev.read() {
+        let payload = ev.payload.clone();
 
-fn receive_message_system(mut client: ResMut<RenetClient>) {
-    while let Some(message) = client.receive_message(DefaultChannel::ReliableOrdered) {
-        println!("{message:?}");
+        match payload {
+            Payload::LoadGame(game_state) => {
+                start_game_ev.write(StartGameEv::new(game_state));
+            }
+        }
     }
 }

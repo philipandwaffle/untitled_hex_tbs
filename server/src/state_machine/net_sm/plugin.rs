@@ -1,17 +1,24 @@
 use bevy::{
     app::{App, Plugin, Update},
     ecs::{
-        event::{EventReader, EventWriter},
+        event::{Event, EventReader, EventWriter},
         schedule::IntoScheduleConfigs,
-        system::{Commands, ResMut},
+        system::{Commands, Res, ResMut},
     },
     log::info,
     math::{IVec3, Vec2, ivec3, vec2},
-    state::{app::AppExtStates, condition::in_state},
+    state::{
+        app::AppExtStates,
+        condition::in_state,
+        state::{NextState, OnEnter, States},
+    },
 };
 use bevy_renet::renet::{DefaultChannel, RenetServer, ServerEvent};
 use common::{
-    net::event::WhisperMessage,
+    net::{
+        event::{Payload, WhisperMessage},
+        game_state::GameState,
+    },
     world::{
         attack::attacks::{AsAttack, grenade::Grenade, gunshot::Gunshot, melee::Melee},
         hex_map::{
@@ -25,19 +32,21 @@ use common::{
 use rand::random;
 
 use crate::{
-    state_machine::net_sm::{resource::ClientList, state::NetState},
+    state_machine::net_sm::{event::StartGameEv, resource::ClientList, state::NetState},
     ui::client_list::event::{AddClientEv, RemoveClientEv},
 };
 
 pub struct NetSMPlugin;
 impl Plugin for NetSMPlugin {
     fn build(&self, app: &mut App) {
-        app.init_state::<NetState>()
+        app.add_event::<StartGameEv>()
+            .init_state::<NetState>()
             .init_resource::<ClientList>()
             .add_systems(
                 Update,
-                await_clients.run_if(in_state(NetState::AwaitClients)),
-            );
+                (await_clients, handle_start_game_event).run_if(in_state(NetState::AwaitClients)),
+            )
+            .add_systems(OnEnter(NetState::AwaitClientActions), start_game);
     }
 }
 
@@ -66,13 +75,17 @@ fn await_clients(
     }
 }
 
-fn start_game(
-    commands: Commands,
-    mut clients: ResMut<ClientList>,
-    mut server: ResMut<RenetServer>,
-    mut server_events: EventReader<ServerEvent>,
-    mut message: EventReader<WhisperMessage>,
+fn handle_start_game_event(
+    ev: EventReader<StartGameEv>,
+    mut next_state: ResMut<NextState<NetState>>,
 ) {
+    if ev.is_empty() {
+        return;
+    }
+    next_state.set(NetState::AwaitClientActions);
+}
+
+fn start_game(clients: Res<ClientList>, mut message: EventWriter<WhisperMessage>) {
     let mut hex_space = HexSpace::new(vec2(1.0, 1.0), Vec2::ZERO);
 
     // let hexes = space.map.flood_fill(IVec3::ZERO, 10, &vec![], &vec![]);
@@ -114,10 +127,18 @@ fn start_game(
     ]]);
 
     for (client_id, group_id) in clients.inner.iter() {
-        server.send_message(
-            *client_id,
-            DefaultChannel::ReliableOrdered,
-            "server message",
-        );
+        message.write(WhisperMessage {
+            client: Some(*client_id),
+            payload: Payload::LoadGame(GameState::new(
+                *group_id,
+                hex_space.clone(),
+                groups.clone(),
+            )),
+        });
+        // message..send_message(
+        //     *client_id,
+        //     DefaultChannel::ReliableOrdered,
+        //     "server message",
+        // );
     }
 }

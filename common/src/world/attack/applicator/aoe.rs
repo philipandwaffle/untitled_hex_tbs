@@ -12,7 +12,7 @@ use crate::world::{
     },
 };
 
-#[derive(Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LOSAOE {
     r: u32,
     los_thickness: f32,

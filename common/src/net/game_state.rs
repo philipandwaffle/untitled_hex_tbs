@@ -5,9 +5,18 @@ use crate::world::{
     unit::{group::Groups, unit::Unit},
 };
 
-#[derive(Serialize, Deserialize, Clone)]
+#[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct GameState {
-    group_id: u64,
-    hex_space: HexSpace,
-    groups: Groups<Unit>,
+    pub group_id: usize,
+    pub hex_space: HexSpace,
+    pub groups: Groups<Unit>,
+}
+impl GameState {
+    pub fn new(group_id: usize, hex_space: HexSpace, groups: Groups<Unit>) -> Self {
+        return Self {
+            group_id,
+            hex_space,
+            groups,
+        };
+    }
 }

@@ -22,7 +22,7 @@ const ORIENTATION: [f32; 9] = [
     0.0,
 ];
 
-#[derive(Resource, Clone, Serialize, Deserialize)]
+#[derive(Debug, Resource, Clone, Serialize, Deserialize)]
 pub struct HexSpace {
     pub map: HexMap<Hex>,
     pub size: Vec2,

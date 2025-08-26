@@ -17,7 +17,7 @@ use bevy_renet::{
     netcode::{NetcodeServerPlugin, NetcodeServerTransport, ServerAuthentication, ServerConfig},
     renet::{ConnectionConfig, DefaultChannel, RenetServer, ServerEvent},
 };
-use common::{consts::PROTOCOL_ID, net::plugin::CommonNetPlugin};
+use common::{consts::PROTOCOL_ID, net::plugin::ServerNetPlugin};
 
 use crate::{state_machine::plugin::SMPlugin, ui::plugin::UIPlugin};
 
@@ -55,7 +55,7 @@ fn main() {
             }),
         RenetServerPlugin,
         NetcodeServerPlugin,
-        CommonNetPlugin,
+        ServerNetPlugin,
         SMPlugin,
         UIPlugin,
     ));

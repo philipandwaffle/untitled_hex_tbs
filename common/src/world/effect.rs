@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::world::unit::unit::Unit;
 
-#[derive(Clone, Copy, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 pub struct Damage {
     pub damage: u32,
 }
@@ -22,7 +22,7 @@ impl Effect for Damage {
     }
 }
 
-#[derive(Clone, Copy, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 pub enum EffectType {
     Damage(Damage),
 }

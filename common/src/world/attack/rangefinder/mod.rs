@@ -9,7 +9,7 @@ use crate::world::{
 pub mod los;
 pub mod melee;
 
-#[derive(Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum RangeFinderType {
     Melee(Melee),
     LineOfSight(LineOfSight),

@@ -10,7 +10,7 @@ pub mod grenade;
 pub mod gunshot;
 pub mod melee;
 
-#[derive(Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize)]
 pub struct Attack {
     pub name: String,
     pub desc: String,

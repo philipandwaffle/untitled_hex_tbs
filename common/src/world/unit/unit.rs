@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::world::attack::attacks::Attack;
 
-#[derive(Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Unit {
     pub pos: IVec3,
     pub cur_hp: u32,

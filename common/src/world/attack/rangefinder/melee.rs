@@ -6,7 +6,7 @@ use crate::world::{
     hex_map::{hex::hex::Hex, hex_map::HexMap, hex_space::HexSpace},
 };
 
-#[derive(Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Melee;
 impl Rangefinder for Melee {
     fn get_attackable(&self, source: IVec3, _: &HexSpace) -> Vec<IVec3> {

@@ -12,7 +12,7 @@ use crate::world::{
 pub mod aoe;
 pub mod single_target;
 
-#[derive(Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum ApplicatorType {
     LOSAOE(LOSAOE),
     SingleTarget(SingleTarget),

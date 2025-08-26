@@ -12,7 +12,7 @@ use crate::world::{
     },
 };
 
-#[derive(Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SingleTarget {
     env_filter: Vec<EnvType>,
     prop_filter: Vec<PropType>,

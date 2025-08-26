@@ -5,7 +5,7 @@ use crate::world::{
     hex_map::hex::{env::r#type::EnvType, prop::r#type::PropType},
 };
 
-#[derive(Clone, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Hex {
     pub props: Vec<PropType>,
     pub env_type: EnvType,

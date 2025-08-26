@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::world::unit::unit::Unit;
 
-#[derive(Clone, Resource, Serialize, Deserialize)]
+#[derive(Debug, Clone, Resource, Serialize, Deserialize)]
 pub struct Groups<T> {
     pub inner: Vec<Vec<T>>,
 }

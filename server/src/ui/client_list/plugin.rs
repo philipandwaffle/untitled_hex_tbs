@@ -39,7 +39,8 @@ fn setup_client_list(mut commands: Commands, root: Query<Entity, With<ClientList
         if let Ok(mut c) = commands.get_entity(r) {
             c.with_child((
                 ContainerBundle::default()
-                    .with_height(50.0)
+                    .with_height(100.0)
+                    .with_width(100.0)
                     .with_flex_dir(FlexDirection::Column),
                 children![
                     TextContainer::default().with_text("Client List"),
@@ -69,7 +70,14 @@ fn add_client(
                     .entity(list_ent)
                     .with_child((
                         ClientBundle::new(id),
-                        children![TextContainer::default().with_text(&format!("Client: {id}"))],
+                        children![
+                            TextContainer::from_container(
+                                ContainerBundle::default()
+                                    .with_width(100.0)
+                                    .with_height(100.0)
+                            )
+                            .with_text(&format!("Client: {id}"))
+                        ],
                     ))
                     .id(),
             );

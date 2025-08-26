@@ -9,14 +9,15 @@ use bevy::{
 use common::ui::{bundle::ContainerBundle, plugin::CommonUIPlugin};
 
 use crate::ui::{
+    button::plugin::ButtonPlugin,
     client_list::plugin::ClientListUIPlugin,
-    component::{ClientListRoot, TerminalRoot},
+    component::{ClientListRoot, StartGameRoot, TerminalRoot},
 };
 
 pub struct UIPlugin;
 impl Plugin for UIPlugin {
     fn build(&self, app: &mut bevy::app::App) {
-        app.add_plugins((CommonUIPlugin, ClientListUIPlugin))
+        app.add_plugins((CommonUIPlugin, ClientListUIPlugin, ButtonPlugin))
             .add_systems(PreStartup, (setup_camera, setup_ui));
     }
 }
@@ -33,17 +34,32 @@ fn setup_ui(mut commands: Commands) {
         children![
             (
                 ContainerBundle::default()
-                    .with_width(80.0)
+                    .with_width(60.0)
                     .with_height(100.0)
                     .with_color(Color::hsla(0.0, 0.65, 0.65, a)),
                 TerminalRoot
             ),
             (
                 ContainerBundle::default()
-                    .with_width(20.0)
+                    .with_width(40.0)
                     .with_height(100.0)
-                    .with_color(Color::hsla(180.0, 0.65, 0.65, a)),
-                ClientListRoot
+                    .with_flex_dir(FlexDirection::Column),
+                children![
+                    (
+                        ContainerBundle::default()
+                            .with_width(100.0)
+                            .with_height(20.0)
+                            .with_color(Color::hsla(180.0, 0.65, 0.65, a)),
+                        StartGameRoot
+                    ),
+                    (
+                        ContainerBundle::default()
+                            .with_width(100.0)
+                            .with_height(80.0)
+                            .with_color(Color::hsla(270.0, 0.65, 0.65, a)),
+                        ClientListRoot
+                    )
+                ]
             )
         ],
     ));

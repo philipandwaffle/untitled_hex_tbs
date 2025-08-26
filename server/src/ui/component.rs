@@ -5,3 +5,6 @@ pub struct TerminalRoot;
 
 #[derive(Component)]
 pub struct ClientListRoot;
+
+#[derive(Component)]
+pub struct StartGameRoot;

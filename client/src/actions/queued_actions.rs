@@ -1,7 +1,7 @@
 use std::fmt::Debug;
 
 use bevy::math::IVec3;
-use common::attack::attacks::Attack;
+use common::world::attack::attacks::Attack;
 
 #[derive(Clone, Debug)]
 pub struct QueuedMovement {

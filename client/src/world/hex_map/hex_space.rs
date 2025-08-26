@@ -5,7 +5,7 @@ use bevy::{
     platform::collections::HashMap,
     transform::components::Transform,
 };
-use common::hex_map::hex_space::HexSpace;
+use common::world::hex_map::hex_space::HexSpace;
 
 use crate::{
     assets::handles::Handles, highlight::asset::HighlightMat, spawnable::Spawnable,

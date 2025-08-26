@@ -1,5 +1,5 @@
 use bevy::{ecs::event::Event, math::IVec3};
-use common::attack::attacks::Attack;
+use common::world::attack::attacks::Attack;
 
 use crate::actions::queued_actions::{QueuedAttack, QueuedMovement};
 

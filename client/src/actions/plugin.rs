@@ -2,7 +2,7 @@ use bevy::{
     app::{Plugin, Update},
     ecs::{event::EventReader, system::ResMut},
 };
-use common::unit::{group::Groups, unit::Unit};
+use common::world::unit::{group::Groups, unit::Unit};
 
 use crate::actions::{
     events::{DequeueAttackEv, DequeueMovementEv, QueueAttackEv, QueueMovementEv},

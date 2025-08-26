@@ -11,7 +11,7 @@ use bevy::{
     },
     sprite::{Material2dPlugin, MeshMaterial2d},
 };
-use common::unit::{group::Groups, unit::Unit};
+use common::world::unit::{group::Groups, unit::Unit};
 
 use crate::world::unit::{component::UnitMarker, hud::asset::StatBarMat};
 

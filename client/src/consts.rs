@@ -2,7 +2,7 @@ use bevy::{
     color::{Color, Hsla},
     math::Vec3,
 };
-use common::hex_map::hex::{env::r#type::EnvType, prop::r#type::PropType};
+use common::world::hex_map::hex::{env::r#type::EnvType, prop::r#type::PropType};
 
 // z ordering
 pub const HEX_Z: f32 = -2.0;
@@ -30,7 +30,6 @@ pub const HEX_ENV_SCALE: f32 = 0.95;
 pub const UNIT_SCALE: f32 = 0.75;
 
 // UI
-pub const SCROLL_LINE_HEIGHT: f32 = 20.0;
 pub const ATTACK_BUTTON_NORMAL: Color = Color::hsla(40.0, 0.65, 0.65, 1.0);
 pub const ATTACK_BUTTON_HOVER: Color = Color::hsla(40.0, 0.65, 0.80, 1.0);
 pub const ATTACK_BUTTON_PRESS: Color = Color::hsla(40.0, 0.65, 0.65, 1.0);

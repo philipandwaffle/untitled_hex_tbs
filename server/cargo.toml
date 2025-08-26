@@ -4,8 +4,13 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-renet = "1.1.0"
-renet_netcode = "1.1.0"
+bevy.workspace = true
+bevy_renet.workspace = true
+bincode.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+rand.workspace = true
+rand_distr.workspace = true
 common = { path = "../common" }
 
 

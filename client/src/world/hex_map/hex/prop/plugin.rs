@@ -8,7 +8,9 @@ use bevy::{
         system::{Commands, Query, Res},
     },
 };
-use common::hex_map::{hex::prop::r#type::PropType, hex_map::NEIGHBOURS, hex_space::HexSpace};
+use common::world::hex_map::{
+    hex::prop::r#type::PropType, hex_map::NEIGHBOURS, hex_space::HexSpace,
+};
 
 use crate::{
     assets::handles::Handles,

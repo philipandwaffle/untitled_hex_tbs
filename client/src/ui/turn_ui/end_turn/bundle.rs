@@ -1,12 +1,12 @@
 use bevy::{ecs::bundle::Bundle, render::view::Visibility};
+use common::ui::{
+    bundle::{ButtonContainer, ContainerBundle},
+    component::ButtonColors,
+};
 
 use crate::{
     consts::{END_TURN_BUTTON_HOVER, END_TURN_BUTTON_NORMAL, END_TURN_BUTTON_PRESS},
-    ui::{
-        bundle::{ButtonContainer, ContainerBundle},
-        component::ButtonColors,
-        turn_ui::end_turn::component::EndTurnButton,
-    },
+    ui::turn_ui::end_turn::component::EndTurnButton,
 };
 
 #[derive(Bundle)]

@@ -3,7 +3,7 @@ use bevy::{
     ecs::{event::EventReader, system::Commands},
     math::{IVec3, Vec2, ivec3, vec2},
 };
-use common::{
+use common::world::{
     attack::attacks::{AsAttack, grenade::Grenade, gunshot::Gunshot, melee::Melee},
     hex_map::{
         hex::{env::r#type::EnvType, hex::Hex, prop::r#type::PropType},

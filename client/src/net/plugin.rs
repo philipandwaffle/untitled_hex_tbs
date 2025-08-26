@@ -1,47 +1,44 @@
-use std::{net::UdpSocket, time::SystemTime, u64};
-
 use bevy::{
     app::{Plugin, PostStartup, Update},
-    ecs::system::ResMut,
+    ecs::{
+        event::{EventReader, EventWriter},
+        system::ResMut,
+    },
 };
 use bevy_renet::{
     RenetClientPlugin,
-    netcode::{ClientAuthentication, NetcodeClientPlugin, NetcodeClientTransport},
-    renet::{ConnectionConfig, DefaultChannel, RenetClient},
+    netcode::NetcodeClientPlugin,
+    renet::{ConnectionConfig, RenetClient},
 };
+use common::net::{
+    event::{Payload, WhisperMessage},
+    plugin::ClientNetPlugin,
+};
+
+use crate::state_machine::turn_sm::event::StartGameEv;
 
 pub struct NetPlugin;
 impl Plugin for NetPlugin {
     fn build(&self, app: &mut bevy::app::App) {
+        app.add_plugins((ClientNetPlugin, RenetClientPlugin, NetcodeClientPlugin));
+
         app.insert_resource(RenetClient::new(ConnectionConfig::default()));
-        app.add_plugins((RenetClientPlugin, NetcodeClientPlugin));
-        let authentication = ClientAuthentication::Unsecure {
-            server_addr: "127.0.0.1:5000".parse().unwrap(),
-            client_id: u64::MAX,
-            user_data: None,
-            protocol_id: 0,
-        };
-        let socket = UdpSocket::bind("127.0.0.1:0").unwrap();
-        let current_time = SystemTime::now()
-            .duration_since(SystemTime::UNIX_EPOCH)
-            .unwrap();
-        let mut transport =
-            NetcodeClientTransport::new(current_time, authentication, socket).unwrap();
 
-        app.insert_resource(transport);
-
-        app.add_systems(PostStartup, send_message_system);
-        app.add_systems(Update, receive_message_system);
+        app.add_systems(Update, handle_whisper_messages);
     }
 }
 
-fn send_message_system(mut client: ResMut<RenetClient>) {
-    // Send a text message to the server
-    client.send_message(DefaultChannel::ReliableOrdered, "server message");
-}
+fn handle_whisper_messages(
+    mut ev: EventReader<WhisperMessage>,
+    mut start_game_ev: EventWriter<StartGameEv>,
+) {
+    for ev in ev.read() {
+        let payload = ev.payload.clone();
 
-fn receive_message_system(mut client: ResMut<RenetClient>) {
-    while let Some(message) = client.receive_message(DefaultChannel::ReliableOrdered) {
-        // Handle received message
+        match payload {
+            Payload::LoadGame(game_state) => {
+                start_game_ev.write(StartGameEv::new(game_state));
+            }
+        }
     }
 }

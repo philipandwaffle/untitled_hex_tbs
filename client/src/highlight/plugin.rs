@@ -11,7 +11,7 @@ use bevy::{
     math::vec3,
     sprite::Material2dPlugin,
 };
-use common::{
+use common::world::{
     attack::{applicator::Applicator, rangefinder::Rangefinder},
     hex_map::{
         hex::{env::r#type::EnvType, prop::r#type::PropType},

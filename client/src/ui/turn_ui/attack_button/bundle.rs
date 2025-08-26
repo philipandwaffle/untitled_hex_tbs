@@ -3,14 +3,14 @@ use bevy::{
     ecs::bundle::Bundle,
     ui::{UiRect, Val},
 };
+use common::ui::{
+    bundle::{ButtonContainer, ContainerBundle},
+    component::ButtonColors,
+};
 
 use crate::{
     consts::{ATTACK_BUTTON_HOVER, ATTACK_BUTTON_NORMAL, ATTACK_BUTTON_PRESS},
-    ui::{
-        bundle::{ButtonContainer, ContainerBundle},
-        component::ButtonColors,
-        turn_ui::attack_button::component::AttackButton,
-    },
+    ui::turn_ui::attack_button::component::AttackButton,
 };
 
 #[derive(Bundle)]

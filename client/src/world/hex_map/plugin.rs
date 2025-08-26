@@ -11,7 +11,7 @@ use bevy::{
         system::{Commands, Query, Res, ResMut},
     },
 };
-use common::hex_map::hex_space::HexSpace;
+use common::world::hex_map::hex_space::HexSpace;
 
 use crate::{
     assets::handles::Handles,

@@ -1,12 +1,15 @@
 use std::fmt::Debug;
 
 use bevy::{
-    app::{App, Last, Plugin},
+    app::{App, Last, Plugin, Update},
     ecs::{
-        event::{Event, EventReader},
+        event::{Event, EventReader, EventWriter},
         schedule::{IntoScheduleConfigs, common_conditions::resource_exists},
+        system::Res,
     },
+    input::{ButtonInput, keyboard::KeyCode},
     log::info,
+    pbr::LightKeyCache,
 };
 
 use crate::{
@@ -14,13 +17,27 @@ use crate::{
     config::MasterConfig,
     debug::{resource::*, state::StateDebugPlugin},
     highlight::event::*,
-    state_machine::turn_sm::event::*,
+    state_machine::{net_ms::event::ConnectToServerEv, turn_sm::event::*},
 };
 
 pub struct DebugPlugin;
 impl Plugin for DebugPlugin {
     fn build(&self, app: &mut bevy::app::App) {
-        app.add_plugins((EventDebugPlugin, StateDebugPlugin));
+        app.add_plugins((DebugShortcutPlugin, EventDebugPlugin, StateDebugPlugin));
+    }
+}
+
+pub struct DebugShortcutPlugin;
+impl DebugShortcutPlugin {
+    fn connect_to_server(input: Res<ButtonInput<KeyCode>>, mut ev: EventWriter<ConnectToServerEv>) {
+        if input.just_released(KeyCode::Numpad0) {
+            ev.write(ConnectToServerEv);
+        }
+    }
+}
+impl Plugin for DebugShortcutPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(Update, Self::connect_to_server);
     }
 }
 

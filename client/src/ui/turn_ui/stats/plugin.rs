@@ -8,16 +8,14 @@ use bevy::{
     },
     ui::widget::TextUiWriter,
 };
-use common::unit::{group::Groups, unit::Unit};
+use common::ui::bundle::{ContainerBundle, TextContainer};
+use common::world::unit::{group::Groups, unit::Unit};
 
 use crate::{
     state_machine::turn_sm::resource::TurnData,
-    ui::{
-        bundle::{ContainerBundle, TextContainer},
-        turn_ui::{
-            plugin::is_ui_visible,
-            stats::component::{APText, HPText, StatsRoot},
-        },
+    ui::turn_ui::{
+        plugin::is_ui_visible,
+        stats::component::{APText, HPText, StatsRoot},
     },
 };
 

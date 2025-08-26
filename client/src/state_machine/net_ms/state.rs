@@ -4,6 +4,6 @@ use bevy::state::state::States;
 pub enum NetState {
     #[default]
     Disabled,
-    GettingClientID,
-    Building,
+    InLobby,
+    InGame,
 }

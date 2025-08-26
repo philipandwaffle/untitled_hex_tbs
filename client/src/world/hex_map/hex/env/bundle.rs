@@ -9,7 +9,7 @@ use bevy::{
     sprite::MeshMaterial2d,
     transform::components::Transform,
 };
-use common::hex_map::hex::env::r#type::EnvType;
+use common::world::hex_map::hex::env::r#type::EnvType;
 
 use crate::{
     assets::handles::{Handles, MatKey, MeshKey},

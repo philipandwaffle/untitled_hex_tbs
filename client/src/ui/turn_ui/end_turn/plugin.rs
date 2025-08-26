@@ -11,15 +11,13 @@ use bevy::{
     text::{JustifyText, TextLayout},
     ui::Interaction,
 };
+use common::ui::bundle::{ContainerBundle, TextContainer};
 
 use crate::{
     state_machine::turn_sm::event::EndTurnEv,
-    ui::{
-        bundle::{ContainerBundle, TextContainer},
-        turn_ui::end_turn::{
-            bundle::EndTurnButtonBundle,
-            component::{EndTurnButton, EndTurnRoot},
-        },
+    ui::turn_ui::end_turn::{
+        bundle::EndTurnButtonBundle,
+        component::{EndTurnButton, EndTurnRoot},
     },
 };
 

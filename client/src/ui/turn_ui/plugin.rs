@@ -45,97 +45,104 @@ impl Plugin for TurnUIPlugin {
             OnExit(GameState::InGame),
             UIPlugin::despawn_root::<TurnUIRoot>,
         )
-        .add_systems(OnEnter(GameState::InGame), spawn_ui)
-        .add_systems(Update, toggle_ui_vis.run_if(resource_changed::<TurnData>));
+        .add_systems(OnEnter(GameState::InGame), Self::spawn_ui)
+        .add_systems(
+            Update,
+            Self::toggle_ui_vis.run_if(resource_changed::<TurnData>),
+        );
     }
 }
-
-fn spawn_ui(mut commands: Commands) {
-    let a = 0.2;
-    let root_container = ContainerBundle::default()
-        .with_width(100.0)
-        .with_height(100.0)
-        .with_flex_dir(FlexDirection::Column);
-
-    let top_row_container = (
-        ContainerBundle::default()
+impl TurnUIPlugin {
+    pub fn spawn_ui(mut commands: Commands) {
+        let a = 0.2;
+        let root_container = ContainerBundle::default()
             .with_width(100.0)
-            .with_height(10.0)
-            .with_flex_dir(FlexDirection::Row),
-        TopRowRoot,
-        BlockMouseClick,
-    );
-
-    let unit_stats_container = (
-        ContainerBundle::default()
-            .with_width(80.0)
             .with_height(100.0)
-            .with_flex_dir(FlexDirection::Row)
-            .with_color(Color::hsla(0.0, 0.65, 0.65, a)),
-        StatsRoot,
-        BlockMouseClick,
-    );
+            .with_flex_dir(FlexDirection::Column);
 
-    let end_turn_container = (
-        ContainerBundle::default()
-            .with_width(20.0)
-            .with_height(100.0)
-            .with_flex_dir(FlexDirection::Row)
-            .with_color(Color::hsla(90.0, 0.65, 0.65, a)),
-        EndTurnRoot,
-        BlockMouseClick,
-    );
+        let top_row_container = (
+            ContainerBundle::default()
+                .with_width(100.0)
+                .with_height(10.0)
+                .with_flex_dir(FlexDirection::Row),
+            TopRowRoot,
+            BlockMouseClick,
+        );
 
-    let action_queue_container = (
-        ContainerBundle::default()
-            .with_width(20.0)
-            .with_height(70.0)
-            .with_left(80.0)
-            .with_flex_dir(FlexDirection::Column)
-            .with_color(Color::hsla(180.0, 0.65, 0.65, a)),
-        // .with_overflow(Overflow::scroll_y()),
-        QueuedActionsRoot,
-        BlockMouseClick,
-    );
+        let unit_stats_container = (
+            ContainerBundle::default()
+                .with_width(80.0)
+                .with_height(100.0)
+                .with_flex_dir(FlexDirection::Row)
+                .with_color(Color::hsla(0.0, 0.65, 0.65, a)),
+            StatsRoot,
+            BlockMouseClick,
+        );
 
-    let attack_container = (
-        ContainerBundle::default()
-            .with_width(100.0)
-            .with_height(20.0)
-            .with_flex_dir(FlexDirection::Row)
-            .with_color(Color::hsla(270.0, 0.65, 0.65, a)),
-        AttackButtonsRoot,
-        BlockMouseClick,
-    );
+        let end_turn_container = (
+            ContainerBundle::default()
+                .with_width(20.0)
+                .with_height(100.0)
+                .with_flex_dir(FlexDirection::Row)
+                .with_color(Color::hsla(90.0, 0.65, 0.65, a)),
+            EndTurnRoot,
+            BlockMouseClick,
+        );
 
-    commands.spawn((
-        root_container,
-        TurnUIRoot,
-        children![
-            (
-                top_row_container,
-                children![unit_stats_container, end_turn_container]
-            ),
-            action_queue_container,
-            attack_container
-        ],
-    ));
-}
+        let action_queue_container = (
+            ContainerBundle::default()
+                .with_width(20.0)
+                .with_height(70.0)
+                .with_left(80.0)
+                .with_flex_dir(FlexDirection::Column)
+                .with_color(Color::hsla(180.0, 0.65, 0.65, a)),
+            // .with_overflow(Overflow::scroll_y()),
+            QueuedActionsRoot,
+            BlockMouseClick,
+        );
 
-pub fn is_ui_visible(ui_root: Query<&InheritedVisibility, With<TurnUIRoot>>) -> bool {
-    if let Ok(ui_root) = ui_root.single() {
-        return ui_root.get();
-    } else {
-        return false;
+        let attack_container = (
+            ContainerBundle::default()
+                .with_width(100.0)
+                .with_height(20.0)
+                .with_flex_dir(FlexDirection::Row)
+                .with_color(Color::hsla(270.0, 0.65, 0.65, a)),
+            AttackButtonsRoot,
+            BlockMouseClick,
+        );
+
+        commands.spawn((
+            root_container,
+            TurnUIRoot,
+            children![
+                (
+                    top_row_container,
+                    children![unit_stats_container, end_turn_container]
+                ),
+                action_queue_container,
+                attack_container
+            ],
+        ));
     }
-}
 
-fn toggle_ui_vis(turn_data: Res<TurnData>, mut ui_root: Query<&mut Visibility, With<TurnUIRoot>>) {
-    if let Ok(mut root_vis) = ui_root.single_mut() {
-        *root_vis = if turn_data.unit.is_some() {
-            Visibility::Visible
+    pub fn is_ui_visible(ui_root: Query<&InheritedVisibility, With<TurnUIRoot>>) -> bool {
+        if let Ok(ui_root) = ui_root.single() {
+            return ui_root.get();
         } else {
-            Visibility::Hidden
-        };
+            return false;
+        }
+    }
+
+    fn toggle_ui_vis(
+        turn_data: Res<TurnData>,
+        mut ui_root: Query<&mut Visibility, With<TurnUIRoot>>,
+    ) {
+        if let Ok(mut root_vis) = ui_root.single_mut() {
+            *root_vis = if turn_data.unit.is_some() {
+                Visibility::Visible
+            } else {
+                Visibility::Hidden
+            };
+        }
     }
 }

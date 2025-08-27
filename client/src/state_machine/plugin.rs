@@ -1,7 +1,7 @@
 use bevy::app::Plugin;
 
 use crate::state_machine::{
-    game_ms::plugin::GameSMPlugin, net_ms::plugin::NetSMPlugin, turn_sm::plugin::TurnSMPlugin,
+    game_sm::plugin::GameSMPlugin, net_sm::plugin::NetSMPlugin, turn_sm::plugin::TurnSMPlugin,
 };
 
 pub struct SMPlugin;

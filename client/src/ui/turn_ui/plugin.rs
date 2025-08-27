@@ -3,24 +3,32 @@ use bevy::{
     color::Color,
     ecs::{
         children,
+        event::EventReader,
         query::With,
         schedule::{IntoScheduleConfigs, common_conditions::resource_changed},
         system::{Commands, Query, Res},
     },
     prelude::SpawnRelated,
     render::view::{InheritedVisibility, Visibility},
+    state::state::{OnEnter, OnExit},
     ui::FlexDirection,
 };
 use common::ui::{bundle::ContainerBundle, component::BlockMouseClick};
 
 use crate::{
-    state_machine::turn_sm::resource::TurnData,
-    ui::turn_ui::{
-        attack_button::{component::AttackButtonsRoot, plugin::AttackButtonsPlugin},
-        component::{TopRowRoot, TurnUIRoot},
-        end_turn::{component::EndTurnRoot, plugin::EndTurnPlugin},
-        queued_actions::{component::QueuedActionsRoot, plugin::ActionQueuePlugin},
-        stats::{component::StatsRoot, plugin::StatsPlugin},
+    state_machine::{
+        game_sm::state::GameState,
+        turn_sm::{event::StartGameEv, resource::TurnData},
+    },
+    ui::{
+        plugin::UIPlugin,
+        turn_ui::{
+            attack_button::{component::AttackButtonsRoot, plugin::AttackButtonsPlugin},
+            component::{TopRowRoot, TurnUIRoot},
+            end_turn::{component::EndTurnRoot, plugin::EndTurnPlugin},
+            queued_actions::{component::QueuedActionsRoot, plugin::ActionQueuePlugin},
+            stats::{component::StatsRoot, plugin::StatsPlugin},
+        },
     },
 };
 
@@ -33,7 +41,11 @@ impl Plugin for TurnUIPlugin {
             ActionQueuePlugin,
             AttackButtonsPlugin,
         ))
-        .add_systems(Startup, spawn_ui)
+        .add_systems(
+            OnExit(GameState::InGame),
+            UIPlugin::despawn_root::<TurnUIRoot>,
+        )
+        .add_systems(OnEnter(GameState::InGame), spawn_ui)
         .add_systems(Update, toggle_ui_vis.run_if(resource_changed::<TurnData>));
     }
 }

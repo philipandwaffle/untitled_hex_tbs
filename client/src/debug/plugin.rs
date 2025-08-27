@@ -17,7 +17,7 @@ use crate::{
     config::MasterConfig,
     debug::{resource::*, state::StateDebugPlugin},
     highlight::event::*,
-    state_machine::{net_ms::event::ConnectToServerEv, turn_sm::event::*},
+    state_machine::{net_sm::event::ConnectToServerEv, turn_sm::event::*},
 };
 
 pub struct DebugPlugin;

@@ -23,7 +23,7 @@ mod highlight;
 mod net;
 mod panning_cam;
 mod spawnable;
-mod state_machine;
+pub mod state_machine;
 mod ui;
 mod world;
 

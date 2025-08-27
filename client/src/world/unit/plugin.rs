@@ -1,5 +1,5 @@
 use bevy::{
-    app::{Plugin, PreUpdate, Startup, Update},
+    app::{Plugin, PostUpdate, PreUpdate, Startup, Update},
     asset::Assets,
     ecs::{
         entity::Entity,
@@ -34,19 +34,22 @@ use crate::{
 pub struct UnitPlugin;
 impl Plugin for UnitPlugin {
     fn build(&self, app: &mut bevy::app::App) {
-        let foo: Groups<Entity> = Groups::<Entity>::default();
         app.add_plugins(UnitHUDPlugin)
             .add_event::<MoveUnitEv>()
-            // .insert_resource(Groups<Entity>::default())
+            .insert_resource(Groups::<Entity>::default())
             .add_systems(
-                Update,
-                (setup_units
-                    .run_if(resource_added::<Groups<Unit>>.and(resource_exists::<HexSpace>)),),
+                PostUpdate,
+                spawn_units.run_if(resource_added::<Groups<Unit>>.and(resource_exists::<HexSpace>)),
+            )
+            .add_systems(
+                PostUpdate,
+                despawn_units
+                    .run_if(resource_removed::<Groups<Unit>>.and(resource_exists::<HexSpace>)),
             );
     }
 }
 
-pub fn setup_units(
+pub fn spawn_units(
     hex_space: Res<HexSpace>,
     groups: Res<Groups<Unit>>,
     mut group_ents: ResMut<Groups<Entity>>,
@@ -54,13 +57,6 @@ pub fn setup_units(
     mut mats: ResMut<Assets<StatBarMat>>,
     mut commands: Commands,
 ) {
-    for g in group_ents.inner.iter() {
-        for u in g {
-            commands.entity(*u).despawn();
-        }
-    }
-
-    group_ents.inner.clear();
     for team_i in 0..groups.inner.len() {
         let mut unit_ents = vec![];
         for unit_i in 0..groups.inner[team_i].len() {
@@ -117,4 +113,13 @@ pub fn setup_units(
         }
         group_ents.inner.push(unit_ents);
     }
+}
+
+fn despawn_units(mut commands: Commands, mut group_ents: ResMut<Groups<Entity>>) {
+    for group in group_ents.inner.iter() {
+        for ent in group {
+            commands.entity(*ent).despawn();
+        }
+    }
+    group_ents.inner.clear();
 }

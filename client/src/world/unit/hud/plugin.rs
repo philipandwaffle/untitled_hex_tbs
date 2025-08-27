@@ -21,9 +21,8 @@ impl Plugin for UnitHUDPlugin {
         app.add_plugins(Material2dPlugin::<StatBarMat>::default())
             .add_systems(
                 PostUpdate,
-                update_stat_bars.run_if(
-                    resource_changed::<Groups<Unit>>.and(resource_exists::<Groups<Entity>>),
-                ),
+                update_stat_bars
+                    .run_if(resource_exists::<Groups<Unit>>.and(resource_changed::<Groups<Unit>>)),
             );
     }
 }

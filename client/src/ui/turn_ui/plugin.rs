@@ -58,7 +58,8 @@ impl TurnUIPlugin {
         let root_container = ContainerBundle::default()
             .with_width(100.0)
             .with_height(100.0)
-            .with_flex_dir(FlexDirection::Column);
+            .with_flex_dir(FlexDirection::Column)
+            .with_vis(Visibility::Hidden);
 
         let top_row_container = (
             ContainerBundle::default()

@@ -13,7 +13,10 @@ use bevy::{
 };
 use common::world::unit::{group::Groups, unit::Unit};
 
-use crate::world::unit::{component::UnitMarker, hud::asset::StatBarMat};
+use crate::{
+    state_machine::turn_sm::resource::TurnData,
+    world::unit::{component::UnitMarker, hud::asset::StatBarMat},
+};
 
 pub struct UnitHUDPlugin;
 impl Plugin for UnitHUDPlugin {
@@ -21,8 +24,10 @@ impl Plugin for UnitHUDPlugin {
         app.add_plugins(Material2dPlugin::<StatBarMat>::default())
             .add_systems(
                 PostUpdate,
-                update_stat_bars
-                    .run_if(resource_exists::<Groups<Unit>>.and(resource_changed::<Groups<Unit>>)),
+                update_stat_bars.run_if(
+                    resource_exists::<Groups<Unit>>
+                        .and(resource_changed::<Groups<Unit>>.or(resource_changed::<TurnData>)),
+                ),
             );
     }
 }

@@ -6,12 +6,11 @@ use bevy::{
         entity::Entity,
         event::EventReader,
         query::With,
-        schedule::{Schedule, ScheduleLabel},
+        schedule::ScheduleLabel,
         system::{Commands, Query, Res},
     },
     input::{
         ButtonInput,
-        gestures::RotationGesture,
         keyboard::KeyCode,
         mouse::{MouseScrollUnit, MouseWheel},
     },

@@ -29,7 +29,7 @@ impl Plugin for HexMapPlugin {
         app.add_plugins(HexPlugin)
             .add_systems(
                 PreUpdate,
-                setup_hex_space.run_if(resource_added::<HexSpace>),
+                spawn_hex_space.run_if(resource_added::<HexSpace>),
             )
             .add_systems(
                 PreUpdate,
@@ -38,7 +38,7 @@ impl Plugin for HexMapPlugin {
     }
 }
 
-fn setup_hex_space(
+fn spawn_hex_space(
     hex_space: Res<HexSpace>,
     handles: Res<Handles>,
     mut mats: ResMut<Assets<HighlightMat>>,

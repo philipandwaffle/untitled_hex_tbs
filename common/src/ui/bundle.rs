@@ -2,15 +2,16 @@ use bevy::{
     color::Color,
     ecs::bundle::Bundle,
     render::view::Visibility,
-    text::{TextColor, TextLayout},
+    text::{TextColor, TextLayout, cosmic_text::Selection},
     ui::{
-        BackgroundColor, FlexDirection, Node, Overflow, UiRect, Val,
+        AlignContent, AlignItems, AlignSelf, BackgroundColor, FlexDirection, JustifyContent,
+        JustifyItems, JustifySelf, Node, Overflow, UiRect, Val,
         widget::{Button, Text},
     },
     utils::default,
 };
 
-use crate::ui::component::ButtonColors;
+use crate::{consts::{MENU_BUTTON_HOVER, MENU_BUTTON_NORMAL, MENU_BUTTON_PRESS}, ui::component::ButtonColors};
 
 #[derive(Bundle, Default, Clone)]
 pub struct ContainerBundle {
@@ -64,6 +65,31 @@ impl ContainerBundle {
         return self;
     }
 
+    pub fn with_align_items(mut self, align_items: AlignItems) -> Self {
+        self.node.align_items = align_items;
+        return self;
+    }
+    pub fn with_justify_items(mut self, justify_items: JustifyItems) -> Self {
+        self.node.justify_items = justify_items;
+        return self;
+    }
+    pub fn with_align_self(mut self, align_self: AlignSelf) -> Self {
+        self.node.align_self = align_self;
+        return self;
+    }
+    pub fn with_justify_self(mut self, justify_self: JustifySelf) -> Self {
+        self.node.justify_self = justify_self;
+        return self;
+    }
+    pub fn with_align_content(mut self, align_content: AlignContent) -> Self {
+        self.node.align_content = align_content;
+        return self;
+    }
+    pub fn with_justify_content(mut self, justify_content: JustifyContent) -> Self {
+        self.node.justify_content = justify_content;
+        return self;
+    }
+
     pub fn with_vis(mut self, vis: Visibility) -> Self {
         self.vis = vis;
         return self;
@@ -101,7 +127,7 @@ impl TextContainer {
     }
 }
 
-#[derive(Bundle, Default)]
+#[derive(Bundle, Default, Clone)]
 pub struct ButtonContainer {
     pub container: ContainerBundle,
     colors: ButtonColors,
@@ -119,5 +145,21 @@ impl ButtonContainer {
         self.colors = colors;
         self.container.color = BackgroundColor(colors.normal);
         return self;
+    }
+
+    pub fn menu_button() -> Self {
+        return Self {
+            container: ContainerBundle::default()
+                .with_width(100.0)
+                .with_height(100.0)
+                .with_border(UiRect::all(Val::Px(10.0)))
+                .with_flex_dir(FlexDirection::Column)
+                .with_justify_content(JustifyContent::Center),
+            colors: ButtonColors::default()
+                .with_normal(MENU_BUTTON_NORMAL)
+                .with_hover(MENU_BUTTON_HOVER)
+                .with_press(MENU_BUTTON_PRESS),
+            button: Button,
+        };
     }
 }

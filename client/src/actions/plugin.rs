@@ -1,8 +1,15 @@
 use bevy::{
     app::{Plugin, Update},
-    ecs::{event::EventReader, system::ResMut},
+    ecs::{
+        event::EventReader,
+        schedule::{Condition, IntoScheduleConfigs, common_conditions::resource_exists},
+        system::ResMut,
+    },
 };
-use common::world::unit::{group::Groups, unit::Unit};
+use common::world::{
+    hex_map::hex_space::HexSpace,
+    unit::{group::Groups, unit::Unit},
+};
 
 use crate::actions::{
     events::{DequeueAttackEv, DequeueMovementEv, QueueAttackEv, QueueMovementEv},
@@ -25,7 +32,9 @@ impl Plugin for TurnPlugin {
                     dequeue_movement,
                     queue_attacks,
                     dequeue_attack,
-                ),
+                )
+                    .run_if(resource_exists::<HexSpace>.and(resource_exists::<Groups<Unit>>))
+                    .chain(),
             )
             .add_plugins(VisualsPlugin);
     }

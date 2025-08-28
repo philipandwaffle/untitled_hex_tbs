@@ -9,16 +9,18 @@ use bevy::{
 };
 use bevy_renet::renet::{DefaultChannel, RenetClient, RenetServer};
 
-use crate::net::event::{Payload, WhisperMessage};
+use crate::net::event::{ClientEv, Payload, WhisperMessage};
 
 pub struct ClientNetPlugin;
 impl Plugin for ClientNetPlugin {
     fn build(&self, app: &mut bevy::app::App) {
-        app.add_event::<WhisperMessage>().add_systems(
-            Update,
-            (Self::client_whisper_message, Self::client_receive_message)
-                .run_if(resource_exists::<RenetClient>),
-        );
+        app.add_event::<WhisperMessage>()
+            .add_event::<ClientEv>()
+            .add_systems(
+                Update,
+                (Self::client_whisper_message, Self::client_receive_message)
+                    .run_if(resource_exists::<RenetClient>),
+            );
     }
 }
 impl ClientNetPlugin {

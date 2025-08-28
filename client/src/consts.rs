@@ -30,10 +30,6 @@ pub const HEX_ENV_SCALE: f32 = 0.95;
 pub const UNIT_SCALE: f32 = 0.75;
 
 // UI
-pub const MAIN_MENU_BUTTON_NORMAL: Color = Color::hsla(270.0, 0.65, 0.65, 1.0);
-pub const MAIN_MENU_BUTTON_HOVER: Color = Color::hsla(270.0, 0.65, 0.80, 1.0);
-pub const MAIN_MENU_BUTTON_PRESS: Color = Color::hsla(270.0, 0.65, 0.65, 1.0);
-
 pub const ATTACK_BUTTON_NORMAL: Color = Color::hsla(40.0, 0.65, 0.65, 1.0);
 pub const ATTACK_BUTTON_HOVER: Color = Color::hsla(40.0, 0.65, 0.80, 1.0);
 pub const ATTACK_BUTTON_PRESS: Color = Color::hsla(40.0, 0.65, 0.65, 1.0);

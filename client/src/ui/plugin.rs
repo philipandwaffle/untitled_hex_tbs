@@ -9,12 +9,14 @@ use bevy::{
 };
 use common::ui::plugin::CommonUIPlugin;
 
-use crate::ui::{main_menu::plugin::MainMenuPlugin, turn_ui::plugin::TurnUIPlugin};
+use crate::ui::{
+    lobby::plugin::LobbyPlugin, main_menu::plugin::MainMenuPlugin, turn_ui::plugin::TurnUIPlugin,
+};
 
 pub struct UIPlugin;
 impl Plugin for UIPlugin {
     fn build(&self, app: &mut bevy::app::App) {
-        app.add_plugins((CommonUIPlugin, MainMenuPlugin, TurnUIPlugin));
+        app.add_plugins((CommonUIPlugin, MainMenuPlugin, LobbyPlugin, TurnUIPlugin));
     }
 }
 impl UIPlugin {

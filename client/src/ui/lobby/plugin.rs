@@ -1,19 +1,15 @@
 use bevy::{
     app::{Plugin, Startup, Update},
+    color::Color,
     ecs::{children, component::Component, event::Event, system::Commands},
     prelude::SpawnRelated,
     state::state::{OnEnter, OnExit},
     text::{JustifyText, TextLayout},
     ui::{AlignContent, AlignItems, FlexDirection, JustifyContent, UiRect, Val},
 };
-use common::ui::{
-    bundle::{ButtonContainer, ContainerBundle, TextContainer},
-    component::ButtonColors,
-    plugin::CommonUIPlugin,
-};
+use common::ui::bundle::{ButtonContainer, ContainerBundle, TextContainer};
 
 use crate::{
-    consts::{MAIN_MENU_BUTTON_HOVER, MAIN_MENU_BUTTON_NORMAL, MAIN_MENU_BUTTON_PRESS},
     state_machine::game_sm::{event::MultiplayerEv, state::GameState},
     ui::{
         lobby::component::LobbyRoot,
@@ -40,54 +36,65 @@ impl LobbyPlugin {
             .with_height(100.0)
             .with_flex_dir(FlexDirection::Row);
 
+        let right_container = ContainerBundle::default()
+            .with_width(50.0)
+            .with_height(100.0)
+            .with_flex_dir(FlexDirection::Column);
+
         let client_list_root = ContainerBundle::default()
             .with_width(50.0)
             .with_height(100.0)
-            .with_flex_dir(FlexDirection::Row);
+            .with_color(Color::hsla(0.0, 0.65, 0.65, a));
 
-        let button_container = ContainerBundle::default()
-            .with_width(30.0)
-            .with_height(15.0)
-            .with_border(UiRect::all(Val::Px(10.0)))
-            .with_flex_dir(FlexDirection::Column)
-            .with_justify_content(JustifyContent::Center);
+        let buttons_root = ContainerBundle::default()
+            .with_width(100.0)
+            .with_height(20.0)
+            .with_color(Color::hsla(90.0, 0.65, 0.65, a));
 
-        let button_colors = ButtonColors::default()
-            .with_normal(MAIN_MENU_BUTTON_NORMAL)
-            .with_hover(MAIN_MENU_BUTTON_HOVER)
-            .with_press(MAIN_MENU_BUTTON_PRESS);
+        let chat_root = ContainerBundle::default()
+            .with_width(100.0)
+            .with_height(80.0)
+            .with_flex_dir(FlexDirection::Row)
+            .with_color(Color::hsla(180.0, 0.65, 0.65, a));
+
+        let mut button_container = ButtonContainer::menu_button();
+        button_container.container = button_container
+            .container
+            .with_width(50.0)
+            .with_height(100.0);
 
         commands.spawn((
             root_container,
-            MainMenuRoot,
+            LobbyRoot,
             children![
+                client_list_root,
                 (
-                    ButtonContainer::from_container(button_container.clone())
-                        .with_colors(button_colors),
-                    LobbyRoot,
+                    right_container,
                     children![
-                        TextContainer::default()
-                            .with_text("Multiplayer")
-                            .with_layout(TextLayout::new_with_justify(JustifyText::Center))
-                    ]
-                ),
-                (
-                    ButtonContainer::from_container(button_container.clone())
-                        .with_colors(button_colors),
-                    SettingsButton,
-                    children![
-                        TextContainer::default()
-                            .with_text("Settings")
-                            .with_layout(TextLayout::new_with_justify(JustifyText::Center))
-                    ]
-                ),
-                (
-                    ButtonContainer::from_container(button_container).with_colors(button_colors),
-                    QuitButton,
-                    children![
-                        TextContainer::default()
-                            .with_text("Quit")
-                            .with_layout(TextLayout::new_with_justify(JustifyText::Center))
+                        (
+                            buttons_root,
+                            children![
+                                (
+                                    button_container.clone(),
+                                    children![
+                                        TextContainer::default().with_text("Connect").with_layout(
+                                            TextLayout::new_with_justify(JustifyText::Center)
+                                        )
+                                    ]
+                                ),
+                                (
+                                    button_container,
+                                    children![
+                                        TextContainer::default()
+                                            .with_text("Disconnect")
+                                            .with_layout(TextLayout::new_with_justify(
+                                                JustifyText::Center
+                                            ))
+                                    ]
+                                )
+                            ]
+                        ),
+                        chat_root
                     ]
                 )
             ],

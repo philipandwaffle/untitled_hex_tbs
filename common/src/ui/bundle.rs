@@ -2,7 +2,7 @@ use bevy::{
     color::Color,
     ecs::bundle::Bundle,
     render::view::Visibility,
-    text::{TextColor, TextLayout},
+    text::{TextColor, TextLayout, cosmic_text::Selection},
     ui::{
         AlignContent, AlignItems, AlignSelf, BackgroundColor, FlexDirection, JustifyContent,
         JustifyItems, JustifySelf, Node, Overflow, UiRect, Val,
@@ -11,7 +11,7 @@ use bevy::{
     utils::default,
 };
 
-use crate::ui::component::ButtonColors;
+use crate::{consts::{MENU_BUTTON_HOVER, MENU_BUTTON_NORMAL, MENU_BUTTON_PRESS}, ui::component::ButtonColors};
 
 #[derive(Bundle, Default, Clone)]
 pub struct ContainerBundle {
@@ -127,7 +127,7 @@ impl TextContainer {
     }
 }
 
-#[derive(Bundle, Default)]
+#[derive(Bundle, Default, Clone)]
 pub struct ButtonContainer {
     pub container: ContainerBundle,
     colors: ButtonColors,
@@ -145,5 +145,21 @@ impl ButtonContainer {
         self.colors = colors;
         self.container.color = BackgroundColor(colors.normal);
         return self;
+    }
+
+    pub fn menu_button() -> Self {
+        return Self {
+            container: ContainerBundle::default()
+                .with_width(100.0)
+                .with_height(100.0)
+                .with_border(UiRect::all(Val::Px(10.0)))
+                .with_flex_dir(FlexDirection::Column)
+                .with_justify_content(JustifyContent::Center),
+            colors: ButtonColors::default()
+                .with_normal(MENU_BUTTON_NORMAL)
+                .with_hover(MENU_BUTTON_HOVER)
+                .with_press(MENU_BUTTON_PRESS),
+            button: Button,
+        };
     }
 }

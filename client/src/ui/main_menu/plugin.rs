@@ -13,7 +13,6 @@ use common::ui::{
 };
 
 use crate::{
-    consts::{MAIN_MENU_BUTTON_HOVER, MAIN_MENU_BUTTON_NORMAL, MAIN_MENU_BUTTON_PRESS},
     state_machine::game_sm::{event::MultiplayerEv, state::GameState},
     ui::{
         main_menu::component::{MainMenuRoot, MultiplayerButton, QuitButton, SettingsButton},
@@ -45,25 +44,18 @@ impl MainMenuPlugin {
             .with_align_items(AlignItems::Center)
             .with_justify_content(JustifyContent::Center);
 
-        let button_container = ContainerBundle::default()
+        let mut button_container = ButtonContainer::menu_button();
+        button_container.container = button_container
+            .container
             .with_width(30.0)
-            .with_height(15.0)
-            .with_border(UiRect::all(Val::Px(10.0)))
-            .with_flex_dir(FlexDirection::Column)
-            .with_justify_content(JustifyContent::Center);
-
-        let button_colors = ButtonColors::default()
-            .with_normal(MAIN_MENU_BUTTON_NORMAL)
-            .with_hover(MAIN_MENU_BUTTON_HOVER)
-            .with_press(MAIN_MENU_BUTTON_PRESS);
+            .with_height(15.0);
 
         commands.spawn((
             root_container,
             MainMenuRoot,
             children![
                 (
-                    ButtonContainer::from_container(button_container.clone())
-                        .with_colors(button_colors),
+                    button_container.clone(),
                     MultiplayerButton,
                     children![
                         TextContainer::default()
@@ -72,8 +64,7 @@ impl MainMenuPlugin {
                     ]
                 ),
                 (
-                    ButtonContainer::from_container(button_container.clone())
-                        .with_colors(button_colors),
+                    button_container.clone(),
                     SettingsButton,
                     children![
                         TextContainer::default()
@@ -82,7 +73,7 @@ impl MainMenuPlugin {
                     ]
                 ),
                 (
-                    ButtonContainer::from_container(button_container).with_colors(button_colors),
+                    button_container,
                     QuitButton,
                     children![
                         TextContainer::default()

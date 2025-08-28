@@ -1,2 +1,2 @@
 mod component;
-mod plugin;
+pub mod plugin;

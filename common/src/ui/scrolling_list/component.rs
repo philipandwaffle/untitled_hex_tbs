@@ -1,5 +1,8 @@
-use bevy::{ecs::entity::Entity, platform::collections::HashMap};
+use std::{collections::HashMap, hash::Hash};
 
-pub struct ScrollingList<T> {
-    inner: HashMap<T, Entity>,
+use bevy::ecs::{component::Component, entity::Entity};
+
+#[derive(Component, Default)]
+pub struct ScrollingList<K: Eq + Hash + Copy + Clone> {
+    pub inner: HashMap<K, Entity>,
 }

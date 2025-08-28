@@ -18,6 +18,14 @@ impl WhisperMessage {
 #[repr(u32)]
 pub enum Payload {
     LoadGame(GameState),
+    ClientEvent(ClientEv),
+}
+
+#[derive(Debug, Deserialize, Event, Serialize, Clone)]
+#[repr(u32)]
+pub enum ClientEv {
+    Connect(u64),
+    Disconnect(u64),
 }
 
 #[cfg(test)]

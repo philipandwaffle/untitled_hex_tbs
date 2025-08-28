@@ -1,5 +1,16 @@
-use bevy::ecs::bundle::Bundle;
+use std::marker::PhantomData;
 
-pub enum ListItem<B: Bundle> {
-    Add(B),
+use bevy::ecs::{bundle::Bundle, component::Component, entity::Entity, event::Event};
+
+#[derive(Event)]
+pub enum ListItemEv<K, T> {
+    Add {
+        k: K,
+        ent: Entity,
+        _marker: PhantomData<T>,
+    },
+    Remove {
+        k: K,
+        _marker: PhantomData<T>,
+    },
 }

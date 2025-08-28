@@ -1,6 +1,6 @@
 use bevy::{
-    app::{Plugin, Startup},
-    ecs::{children, system::Commands},
+    app::{Plugin, Startup, Update},
+    ecs::{children, component::Component, event::Event, system::Commands},
     prelude::SpawnRelated,
     state::state::{OnEnter, OnExit},
     text::{JustifyText, TextLayout},
@@ -9,11 +9,12 @@ use bevy::{
 use common::ui::{
     bundle::{ButtonContainer, ContainerBundle, TextContainer},
     component::ButtonColors,
+    plugin::CommonUIPlugin,
 };
 
 use crate::{
     consts::{MAIN_MENU_BUTTON_HOVER, MAIN_MENU_BUTTON_NORMAL, MAIN_MENU_BUTTON_PRESS},
-    state_machine::game_sm::state::GameState,
+    state_machine::game_sm::{event::MultiplayerEv, state::GameState},
     ui::{
         main_menu::component::{MainMenuRoot, MultiplayerButton, QuitButton, SettingsButton},
         plugin::UIPlugin,
@@ -27,7 +28,11 @@ impl Plugin for MainMenuPlugin {
             OnExit(GameState::MainMenu),
             UIPlugin::despawn_root::<MainMenuRoot>,
         )
-        .add_systems(OnEnter(GameState::MainMenu), Self::spawn_ui);
+        .add_systems(OnEnter(GameState::MainMenu), Self::spawn_ui)
+        .add_systems(
+            Update,
+            CommonUIPlugin::handle_button_press::<MultiplayerButton, MultiplayerEv>,
+        );
     }
 }
 impl MainMenuPlugin {

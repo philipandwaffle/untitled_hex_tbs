@@ -10,3 +10,12 @@ impl StartGameEv {
         return Self { inner };
     }
 }
+
+#[derive(Event, Default, Debug)]
+pub struct MultiplayerEv;
+
+#[derive(Event, Debug)]
+pub struct SettingsEv;
+
+#[derive(Event, Debug)]
+pub struct QuitEv;

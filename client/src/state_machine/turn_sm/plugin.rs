@@ -28,10 +28,13 @@ use crate::{
         event::{ClearLayerEv, UpdateAttackableEv, UpdateAttackingEv, UpdateTraversableEv},
         layers::Layer,
     },
-    state_machine::turn_sm::{
-        event::{EndTurnEv, SelectAttackEv, SelectUnitEv, StartGameEv},
-        resource::TurnData,
-        state::TurnState,
+    state_machine::{
+        game_sm::event::StartGameEv,
+        turn_sm::{
+            event::{EndTurnEv, SelectAttackEv, SelectUnitEv},
+            resource::TurnData,
+            state::TurnState,
+        },
     },
     world::{data::WorldData, event::SpawnWorldEv},
 };
@@ -39,8 +42,7 @@ use crate::{
 pub struct TurnSMPlugin;
 impl Plugin for TurnSMPlugin {
     fn build(&self, app: &mut bevy::app::App) {
-        app.add_event::<StartGameEv>()
-            .add_event::<SelectUnitEv>()
+        app.add_event::<SelectUnitEv>()
             .add_event::<SelectAttackEv>()
             .add_event::<EndTurnEv>()
             .insert_resource(TurnData::default())

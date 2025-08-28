@@ -4,9 +4,7 @@ use bevy::{
 };
 
 #[derive(Component, Default)]
-pub struct ClientList {
-    pub inner: HashMap<u64, Entity>,
-}
+pub struct ClientListMarker;
 
 #[derive(Component)]
 pub struct ClientMarker {

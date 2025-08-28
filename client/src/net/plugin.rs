@@ -11,11 +11,11 @@ use bevy_renet::{
     renet::{ConnectionConfig, RenetClient},
 };
 use common::net::{
-    event::{Payload, WhisperMessage},
+    event::{ClientEv, Payload, WhisperMessage},
     plugin::ClientNetPlugin,
 };
 
-use crate::state_machine::turn_sm::event::StartGameEv;
+use crate::state_machine::game_sm::event::StartGameEv;
 
 pub struct NetPlugin;
 impl Plugin for NetPlugin {
@@ -31,6 +31,7 @@ impl Plugin for NetPlugin {
 fn handle_whisper_messages(
     mut ev: EventReader<WhisperMessage>,
     mut start_game_ev: EventWriter<StartGameEv>,
+    mut client_ev: EventWriter<ClientEv>,
 ) {
     for ev in ev.read() {
         let payload = ev.payload.clone();
@@ -38,6 +39,9 @@ fn handle_whisper_messages(
         match payload {
             Payload::LoadGame(game_state) => {
                 start_game_ev.write(StartGameEv::new(game_state));
+            }
+            Payload::ClientEvent(client_event) => {
+                client_ev.write(client_event);
             }
         }
     }

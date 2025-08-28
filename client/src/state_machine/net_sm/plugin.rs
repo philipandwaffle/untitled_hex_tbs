@@ -16,7 +16,7 @@ use bevy::{
 use bevy_renet::netcode::{ClientAuthentication, NetcodeClientTransport};
 use common::consts::PROTOCOL_ID;
 
-use crate::state_machine::net_ms::{event::ConnectToServerEv, state::NetState};
+use crate::state_machine::net_sm::{event::ConnectToServerEv, state::NetState};
 
 pub struct NetSMPlugin;
 impl Plugin for NetSMPlugin {

@@ -4,7 +4,7 @@ use common::world::{
     unit::{group::Groups, unit::Unit},
 };
 
-use crate::state_machine::turn_sm::event::StartGameEv;
+use crate::state_machine::game_sm::event::StartGameEv;
 
 #[derive(Event)]
 pub struct SpawnWorldEv {

@@ -3,7 +3,6 @@ use bevy::{
     color::Color,
     ecs::{
         children,
-        event::EventReader,
         query::With,
         schedule::{IntoScheduleConfigs, common_conditions::resource_changed},
         system::{Commands, Query, Res},
@@ -16,10 +15,7 @@ use bevy::{
 use common::ui::{bundle::ContainerBundle, component::BlockMouseClick};
 
 use crate::{
-    state_machine::{
-        game_sm::state::GameState,
-        turn_sm::{event::StartGameEv, resource::TurnData},
-    },
+    state_machine::{game_sm::state::GameState, turn_sm::resource::TurnData},
     ui::{
         plugin::UIPlugin,
         turn_ui::{
@@ -42,10 +38,10 @@ impl Plugin for TurnUIPlugin {
             AttackButtonsPlugin,
         ))
         .add_systems(
-            OnExit(GameState::InGame),
+            OnExit(GameState::Game),
             UIPlugin::despawn_root::<TurnUIRoot>,
         )
-        .add_systems(OnEnter(GameState::InGame), Self::spawn_ui)
+        .add_systems(OnEnter(GameState::Game), Self::spawn_ui)
         .add_systems(
             Update,
             Self::toggle_ui_vis.run_if(resource_changed::<TurnData>),

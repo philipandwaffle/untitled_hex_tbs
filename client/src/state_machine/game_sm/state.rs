@@ -5,5 +5,7 @@ pub enum GameState {
     #[default]
     Loading,
     MainMenu,
-    InGame,
+    Settings,
+    Lobby,
+    Game,
 }

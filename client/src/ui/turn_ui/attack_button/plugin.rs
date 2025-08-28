@@ -39,7 +39,7 @@ pub struct AttackButtonsPlugin;
 impl Plugin for AttackButtonsPlugin {
     fn build(&self, app: &mut bevy::app::App) {
         app.add_systems(
-            OnEnter(GameState::InGame),
+            OnEnter(GameState::Game),
             Self::spawn_ui.after(TurnUIPlugin::spawn_ui),
         )
         .add_systems(

@@ -4,7 +4,8 @@ use bevy::{
     render::view::Visibility,
     text::{TextColor, TextLayout},
     ui::{
-        BackgroundColor, FlexDirection, Node, Overflow, UiRect, Val,
+        AlignContent, AlignItems, AlignSelf, BackgroundColor, FlexDirection, JustifyContent,
+        JustifyItems, JustifySelf, Node, Overflow, UiRect, Val,
         widget::{Button, Text},
     },
     utils::default,
@@ -61,6 +62,31 @@ impl ContainerBundle {
 
     pub fn with_overflow(mut self, overflow: Overflow) -> Self {
         self.node.overflow = overflow;
+        return self;
+    }
+
+    pub fn with_align_items(mut self, align_items: AlignItems) -> Self {
+        self.node.align_items = align_items;
+        return self;
+    }
+    pub fn with_justify_items(mut self, justify_items: JustifyItems) -> Self {
+        self.node.justify_items = justify_items;
+        return self;
+    }
+    pub fn with_align_self(mut self, align_self: AlignSelf) -> Self {
+        self.node.align_self = align_self;
+        return self;
+    }
+    pub fn with_justify_self(mut self, justify_self: JustifySelf) -> Self {
+        self.node.justify_self = justify_self;
+        return self;
+    }
+    pub fn with_align_content(mut self, align_content: AlignContent) -> Self {
+        self.node.align_content = align_content;
+        return self;
+    }
+    pub fn with_justify_content(mut self, justify_content: JustifyContent) -> Self {
+        self.node.justify_content = justify_content;
         return self;
     }
 

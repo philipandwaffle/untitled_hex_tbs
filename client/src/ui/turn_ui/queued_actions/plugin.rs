@@ -42,7 +42,7 @@ pub struct ActionQueuePlugin;
 impl Plugin for ActionQueuePlugin {
     fn build(&self, app: &mut bevy::app::App) {
         app.add_systems(
-            OnEnter(GameState::InGame),
+            OnEnter(GameState::Game),
             Self::spawn_ui.after(TurnUIPlugin::spawn_ui),
         );
         app.add_systems(

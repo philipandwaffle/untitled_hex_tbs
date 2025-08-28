@@ -43,14 +43,4 @@ impl GameSMPlugin {
     pub fn finish_loading(mut next_state: ResMut<NextState<GameState>>) {
         next_state.set(GameState::MainMenu);
     }
-
-    // pub fn in_game(
-    //     mut start_game_ev: EventReader<StartGameEv>,
-    //     mut next_state: ResMut<NextState<GameState>>,
-    // ) {
-    //     if !start_game_ev.is_empty() {
-    //         start_game_ev.clear();
-    //         next_state.set(GameState::Game);
-    //     }
-    // }
 }

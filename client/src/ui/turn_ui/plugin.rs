@@ -37,11 +37,11 @@ impl Plugin for TurnUIPlugin {
             ActionQueuePlugin,
             AttackButtonsPlugin,
         ))
+        .add_systems(OnEnter(GameState::Game), Self::spawn_ui)
         .add_systems(
             OnExit(GameState::Game),
             UIPlugin::despawn_root::<TurnUIRoot>,
         )
-        .add_systems(OnEnter(GameState::Game), Self::spawn_ui)
         .add_systems(
             Update,
             Self::toggle_ui_vis.run_if(resource_changed::<TurnData>),

@@ -9,13 +9,14 @@ use bevy::{
 };
 use bevy_renet::renet::{DefaultChannel, RenetClient, RenetServer};
 
-use crate::net::event::{ClientEv, NetMessage, Payload};
+use crate::net::event::{ClientEv, NetMessage, Payload, PlayerTurn};
 
 pub struct ClientNetPlugin;
 impl Plugin for ClientNetPlugin {
     fn build(&self, app: &mut bevy::app::App) {
         app.add_event::<NetMessage>()
             .add_event::<ClientEv>()
+            .add_event::<PlayerTurn>()
             .add_systems(
                 Update,
                 (Self::client_whisper_message, Self::client_receive_message)

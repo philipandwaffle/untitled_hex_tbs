@@ -1,6 +1,7 @@
 use bevy::{
     app::{Plugin, Update},
     ecs::event::{EventReader, EventWriter},
+    log::warn,
 };
 use bevy_renet::{RenetClientPlugin, netcode::NetcodeClientPlugin};
 use common::net::{
@@ -8,7 +9,7 @@ use common::net::{
     plugin::ClientNetPlugin,
 };
 
-use crate::state_machine::game_sm::event::StartGameEv;
+use crate::state_machine::{game_sm::event::StartGameEv, turn_sm::event::ApplyPlayerTurnsEv};
 
 pub struct NetPlugin;
 impl Plugin for NetPlugin {
@@ -22,16 +23,23 @@ fn handle_whisper_messages(
     mut ev: EventReader<NetMessage>,
     mut start_game_ev: EventWriter<StartGameEv>,
     mut client_ev: EventWriter<ClientEv>,
+    mut apply_player_turns: EventWriter<ApplyPlayerTurnsEv>,
 ) {
     for ev in ev.read() {
         let payload = ev.payload.clone();
 
         match payload {
+            Payload::ClientEvent(client_event) => {
+                client_ev.write(client_event);
+            }
             Payload::LoadGame(game_state) => {
                 start_game_ev.write(StartGameEv::new(game_state));
             }
-            Payload::ClientEvent(client_event) => {
-                client_ev.write(client_event);
+            Payload::PlayerTurn(_) => {
+                warn!("Received PlayerTurn from server, should only receive PlayerTurns");
+            }
+            Payload::PlayerTurns(player_turns) => {
+                apply_player_turns.write(ApplyPlayerTurnsEv::new(player_turns));
             }
         }
     }

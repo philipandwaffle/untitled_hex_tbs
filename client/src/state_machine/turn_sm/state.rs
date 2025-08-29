@@ -7,5 +7,5 @@ pub enum TurnState {
     SelectUnit,
     QueueMovement,
     QueueAttack,
-    EndTurn,
+    AwaitPlayerTurns,
 }

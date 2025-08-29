@@ -12,17 +12,18 @@ use bevy::{
         state::{NextState, OnEnter, OnExit},
     },
 };
-use common::world::{
-    attack::rangefinder::Rangefinder,
-    hex_map::hex_space::HexSpace,
-    unit::{group::Groups, unit::Unit},
+use common::{
+    actions::resource::QueuedActions,
+    net::event::{NetMessage, Payload, PlayerTurn},
+    world::{
+        attack::rangefinder::Rangefinder,
+        hex_map::hex_space::HexSpace,
+        unit::{group::Groups, unit::Unit},
+    },
 };
 
 use crate::{
-    actions::{
-        events::{QueueAttackEv, QueueMovementEv},
-        resource::QueuedActions,
-    },
+    actions::events::{QueueAttackEv, QueueMovementEv},
     consts::{BLOCKING_ENV_TYPES, BLOCKING_PROP_TYPES},
     highlight::{
         event::{ClearLayerEv, UpdateAttackableEv, UpdateAttackingEv, UpdateTraversableEv},
@@ -31,7 +32,7 @@ use crate::{
     state_machine::{
         game_sm::event::StartGameEv,
         turn_sm::{
-            event::{EndTurnEv, SelectAttackEv, SelectUnitEv},
+            event::{ApplyPlayerTurnsEv, EndTurnEv, SelectAttackEv, SelectUnitEv},
             resource::TurnData,
             state::TurnState,
         },
@@ -45,9 +46,11 @@ impl Plugin for TurnSMPlugin {
         app.add_event::<SelectUnitEv>()
             .add_event::<SelectAttackEv>()
             .add_event::<EndTurnEv>()
+            .add_event::<ApplyPlayerTurnsEv>()
             .insert_resource(TurnData::default())
             .init_state::<TurnState>()
             .add_systems(Update, load_game.run_if(in_state(TurnState::Disabled)))
+            .add_systems(Update, end_turn.run_if(in_state(TurnState::SelectUnit)))
             .add_systems(First, select_unit.run_if(in_state(TurnState::SelectUnit)))
             .add_systems(
                 OnEnter(TurnState::QueueMovement),
@@ -257,6 +260,25 @@ fn queue_attack(
         return;
     }
 }
+
+fn end_turn(
+    mut end_turn: EventReader<EndTurnEv>,
+    mut message: EventWriter<NetMessage>,
+    turn_data: Res<TurnData>,
+    queued_actions: Res<QueuedActions>,
+) {
+    if end_turn.is_empty() {
+        return;
+    }
+
+    end_turn.clear();
+    message.write(NetMessage::new(
+        None,
+        Payload::PlayerTurn(PlayerTurn::new(turn_data.group_id, queued_actions.clone())),
+    ));
+}
+
+fn apply_actions(player_turns: EventReader<ApplyPlayerTurnsEv>) {}
 
 fn update_turn_data(
     mut turn_data: ResMut<TurnData>,

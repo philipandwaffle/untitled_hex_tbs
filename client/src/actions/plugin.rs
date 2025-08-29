@@ -6,14 +6,16 @@ use bevy::{
         system::ResMut,
     },
 };
-use common::world::{
-    hex_map::hex_space::HexSpace,
-    unit::{group::Groups, unit::Unit},
+use common::{
+    actions::resource::QueuedActions,
+    world::{
+        hex_map::hex_space::HexSpace,
+        unit::{group::Groups, unit::Unit},
+    },
 };
 
 use crate::actions::{
     events::{DequeueAttackEv, DequeueMovementEv, QueueAttackEv, QueueMovementEv},
-    resource::QueuedActions,
     visuals::plugin::VisualsPlugin,
 };
 

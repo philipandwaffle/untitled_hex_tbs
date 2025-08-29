@@ -11,17 +11,19 @@ use bevy::{
     math::vec3,
     sprite::Material2dPlugin,
 };
-use common::world::{
-    attack::{applicator::Applicator, rangefinder::Rangefinder},
-    hex_map::{
-        hex::{env::r#type::EnvType, prop::r#type::PropType},
-        hex_space::HexSpace,
+use common::{
+    actions::resource::QueuedActions,
+    world::{
+        attack::{applicator::Applicator, rangefinder::Rangefinder},
+        hex_map::{
+            hex::{env::r#type::EnvType, prop::r#type::PropType},
+            hex_space::HexSpace,
+        },
+        unit::{group::Groups, unit::Unit},
     },
-    unit::{group::Groups, unit::Unit},
 };
 
 use crate::{
-    actions::resource::QueuedActions,
     consts::{HIGHLIGHT_COLORS, HIGHLIGHT_INTENSITIES, NUM_HIGHLIGHT_LAYERS},
     highlight::{
         asset::HighlightMat, component::PropagateHighlight, event::*, layers::Layer,

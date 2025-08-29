@@ -14,13 +14,13 @@ use bevy::{
     state::state::OnEnter,
     ui::{FlexDirection, Interaction, Overflow},
 };
-use common::ui::bundle::{ContainerBundle, TextContainer};
+use common::{
+    actions::resource::QueuedActions,
+    ui::bundle::{ContainerBundle, TextContainer},
+};
 
 use crate::{
-    actions::{
-        events::{DequeueAttackEv, DequeueMovementEv, QueueAttackEv, QueueMovementEv},
-        resource::QueuedActions,
-    },
+    actions::events::{DequeueAttackEv, DequeueMovementEv, QueueAttackEv, QueueMovementEv},
     highlight::event::UpdateTraversableEv,
     state_machine::{
         game_sm::state::GameState,

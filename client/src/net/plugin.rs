@@ -21,9 +21,6 @@ pub struct NetPlugin;
 impl Plugin for NetPlugin {
     fn build(&self, app: &mut bevy::app::App) {
         app.add_plugins((ClientNetPlugin, RenetClientPlugin, NetcodeClientPlugin));
-
-        app.insert_resource(RenetClient::new(ConnectionConfig::default()));
-
         app.add_systems(Update, handle_whisper_messages);
     }
 }

@@ -18,6 +18,7 @@ use common::{
     net::event::ClientEv,
     ui::{
         bundle::{ButtonContainer, ContainerBundle, TextContainer},
+        plugin::CommonUIPlugin,
         scrolling_list::{
             event::ListItemEv, plugin::ScrollingListPlugin, system_set::SpawnScrollingList,
         },
@@ -25,9 +26,14 @@ use common::{
 };
 
 use crate::{
-    state_machine::game_sm::state::GameState,
+    state_machine::{
+        game_sm::state::GameState,
+        net_sm::event::{ConnectEv, DisconnectEv},
+    },
     ui::{
-        lobby::component::{ClientListMarker, ClientListRoot, LobbyRoot},
+        lobby::component::{
+            ClientListMarker, ClientListRoot, ConnectButton, DisconnectButton, LobbyRoot,
+        },
         plugin::UIPlugin,
     },
 };
@@ -49,7 +55,14 @@ impl Plugin for LobbyPlugin {
             OnExit(GameState::Lobby),
             UIPlugin::despawn_root::<LobbyRoot>,
         )
-        .add_systems(Update, Self::handle_client_event);
+        .add_systems(
+            Update,
+            (
+                Self::handle_client_event,
+                CommonUIPlugin::handle_button_press::<ConnectButton, ConnectEv>,
+                CommonUIPlugin::handle_button_press::<DisconnectButton, DisconnectEv>,
+            ),
+        );
     }
 }
 impl LobbyPlugin {
@@ -102,6 +115,7 @@ impl LobbyPlugin {
                             buttons_root,
                             children![
                                 (
+                                    ConnectButton,
                                     button_container.clone(),
                                     children![
                                         TextContainer::default().with_text("Connect").with_layout(
@@ -110,6 +124,7 @@ impl LobbyPlugin {
                                     ]
                                 ),
                                 (
+                                    DisconnectButton,
                                     button_container,
                                     children![
                                         TextContainer::default()

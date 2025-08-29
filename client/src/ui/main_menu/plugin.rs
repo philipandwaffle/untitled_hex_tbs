@@ -1,14 +1,13 @@
 use bevy::{
-    app::{Plugin, Startup, Update},
-    ecs::{children, component::Component, event::Event, system::Commands},
+    app::{Plugin, Update},
+    ecs::{children, system::Commands},
     prelude::SpawnRelated,
     state::state::{OnEnter, OnExit},
     text::{JustifyText, TextLayout},
-    ui::{AlignContent, AlignItems, FlexDirection, JustifyContent, UiRect, Val},
+    ui::{AlignItems, FlexDirection, JustifyContent},
 };
 use common::ui::{
     bundle::{ButtonContainer, ContainerBundle, TextContainer},
-    component::ButtonColors,
     plugin::CommonUIPlugin,
 };
 
@@ -36,7 +35,6 @@ impl Plugin for MainMenuPlugin {
 }
 impl MainMenuPlugin {
     fn spawn_ui(mut commands: Commands) {
-        let a = 0.2;
         let root_container = ContainerBundle::default()
             .with_width(100.0)
             .with_height(100.0)

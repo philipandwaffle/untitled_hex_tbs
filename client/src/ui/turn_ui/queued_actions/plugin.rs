@@ -1,5 +1,5 @@
 use bevy::{
-    app::{First, Plugin, PostStartup, PreUpdate},
+    app::{First, Plugin, PreUpdate},
     ecs::{
         children,
         entity::Entity,

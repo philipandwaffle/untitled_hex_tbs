@@ -1,21 +1,17 @@
 use std::{net::UdpSocket, time::SystemTime};
 
 use bevy::{
-    app::{Plugin, PostUpdate, Update},
+    app::{Plugin, Update},
     ecs::{
         event::EventReader,
         schedule::{Condition, IntoScheduleConfigs},
         system::{Commands, ResMut},
     },
-    state::{
-        app::AppExtStates,
-        condition::in_state,
-        state::{NextState, OnEnter},
-    },
+    state::{app::AppExtStates, condition::in_state, state::NextState},
 };
 use bevy_renet::{
     netcode::{ClientAuthentication, NetcodeClientTransport},
-    renet::{ConnectionConfig, DisconnectReason, RenetClient},
+    renet::{ConnectionConfig, RenetClient},
 };
 use common::consts::PROTOCOL_ID;
 
@@ -31,7 +27,7 @@ impl Plugin for NetSMPlugin {
             .add_event::<DisconnectEv>()
             .init_state::<NetState>()
             .add_systems(
-                PostUpdate,
+                Update,
                 (
                     connect_to_server.run_if(in_state(NetState::Disabled)),
                     disconnect_from_server
@@ -73,7 +69,6 @@ fn connect_to_server(
     }
 }
 fn disconnect_from_server(
-    mut commands: Commands,
     mut ev: EventReader<DisconnectEv>,
     mut client: ResMut<RenetClient>,
     mut next_state: ResMut<NextState<NetState>>,
@@ -85,7 +80,6 @@ fn disconnect_from_server(
     if let Some(_) = ev.read().last() {
         client.disconnect();
         println!("{}", client.is_connected());
-        // commands.remove_resource::<NetcodeClientTransport>();
         next_state.set(NetState::Disabled);
     }
 }

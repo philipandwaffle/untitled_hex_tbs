@@ -1,15 +1,8 @@
 use bevy::{
-    app::{Plugin, PostStartup, Update},
-    ecs::{
-        event::{EventReader, EventWriter},
-        system::ResMut,
-    },
+    app::{Plugin, Update},
+    ecs::event::{EventReader, EventWriter},
 };
-use bevy_renet::{
-    RenetClientPlugin,
-    netcode::NetcodeClientPlugin,
-    renet::{ConnectionConfig, RenetClient},
-};
+use bevy_renet::{RenetClientPlugin, netcode::NetcodeClientPlugin};
 use common::net::{
     event::{ClientEv, NetMessage, Payload},
     plugin::ClientNetPlugin,

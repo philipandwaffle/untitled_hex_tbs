@@ -16,7 +16,7 @@ use bevy::{
 use bevy_renet::renet::{DefaultChannel, RenetServer, ServerEvent};
 use common::{
     net::{
-        event::{Payload, WhisperMessage},
+        event::{ClientEv, NetMessage, Payload},
         game_state::GameState,
     },
     world::{
@@ -55,6 +55,7 @@ fn await_clients(
     mut server_events: EventReader<ServerEvent>,
     mut add_client: EventWriter<AddClientEv>,
     mut remove_client: EventWriter<RemoveClientEv>,
+    mut message: EventWriter<NetMessage>,
 ) {
     for event in server_events.read() {
         match event {
@@ -64,12 +65,32 @@ fn await_clients(
                 let group_id = clients.inner.len();
                 clients.inner.insert(*client_id, group_id);
                 add_client.write(AddClientEv::new(*client_id));
+
+                // Give client that just connected all the other client ids
+                for c in clients.inner.keys().into_iter().filter(|c| *c != client_id) {
+                    message.write(NetMessage::new(
+                        Some(*client_id),
+                        Payload::ClientEvent(ClientEv::Connect(*c)),
+                    ));
+                }
+
+                // Broadcast to all clients that someone connected
+                message.write(NetMessage::new(
+                    None,
+                    Payload::ClientEvent(ClientEv::Connect(*client_id)),
+                ));
             }
             ServerEvent::ClientDisconnected { client_id, reason } => {
                 info!("Client {client_id} disconnected: {reason}");
 
                 clients.inner.remove(client_id);
                 remove_client.write(RemoveClientEv::new(*client_id));
+
+                // Broadcast to all clients that someone disconnected
+                message.write(NetMessage::new(
+                    None,
+                    Payload::ClientEvent(ClientEv::Disconnect(*client_id)),
+                ));
             }
         }
     }
@@ -85,7 +106,7 @@ fn handle_start_game_event(
     next_state.set(NetState::AwaitClientActions);
 }
 
-fn start_game(clients: Res<ClientList>, mut message: EventWriter<WhisperMessage>) {
+fn start_game(clients: Res<ClientList>, mut message: EventWriter<NetMessage>) {
     let mut hex_space = HexSpace::new(vec2(1.0, 1.0), Vec2::ZERO);
 
     // let hexes = space.map.flood_fill(IVec3::ZERO, 10, &vec![], &vec![]);
@@ -127,18 +148,9 @@ fn start_game(clients: Res<ClientList>, mut message: EventWriter<WhisperMessage>
     ]]);
 
     for (client_id, group_id) in clients.inner.iter() {
-        message.write(WhisperMessage {
-            client: Some(*client_id),
-            payload: Payload::LoadGame(GameState::new(
-                *group_id,
-                hex_space.clone(),
-                groups.clone(),
-            )),
-        });
-        // message..send_message(
-        //     *client_id,
-        //     DefaultChannel::ReliableOrdered,
-        //     "server message",
-        // );
+        message.write(NetMessage::new(
+            Some(*client_id),
+            Payload::LoadGame(GameState::new(*group_id, hex_space.clone(), groups.clone())),
+        ));
     }
 }

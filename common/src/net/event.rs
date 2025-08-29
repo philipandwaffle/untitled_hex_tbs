@@ -4,11 +4,11 @@ use serde::{Deserialize, Serialize};
 use crate::net::game_state::GameState;
 
 #[derive(Event, Deserialize, Serialize, Clone)]
-pub struct WhisperMessage {
+pub struct NetMessage {
     pub client: Option<u64>,
     pub payload: Payload,
 }
-impl WhisperMessage {
+impl NetMessage {
     pub fn new(client: Option<u64>, payload: Payload) -> Self {
         return Self { client, payload };
     }

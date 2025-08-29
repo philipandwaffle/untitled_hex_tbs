@@ -1,25 +1,33 @@
+use std::marker::PhantomData;
+
 use bevy::{
-    app::{Plugin, Startup, Update},
+    app::{Plugin, Update},
     color::Color,
     ecs::{
-        children, component::Component, event::Event, schedule::IntoScheduleConfigs,
+        children,
+        event::{EventReader, EventWriter},
+        schedule::IntoScheduleConfigs,
         system::Commands,
     },
     prelude::SpawnRelated,
     state::state::{OnEnter, OnExit},
     text::{JustifyText, TextLayout},
-    ui::{AlignContent, AlignItems, FlexDirection, JustifyContent, UiRect, Val},
+    ui::FlexDirection,
 };
-use common::ui::{
-    bundle::{ButtonContainer, ContainerBundle, TextContainer},
-    scrolling_list::{plugin::ScrollingListPlugin, system_set::SpawnScrollingList},
+use common::{
+    net::event::ClientEv,
+    ui::{
+        bundle::{ButtonContainer, ContainerBundle, TextContainer},
+        scrolling_list::{
+            event::ListItemEv, plugin::ScrollingListPlugin, system_set::SpawnScrollingList,
+        },
+    },
 };
 
 use crate::{
-    state_machine::game_sm::{event::MultiplayerEv, state::GameState},
+    state_machine::game_sm::state::GameState,
     ui::{
         lobby::component::{ClientListMarker, ClientListRoot, LobbyRoot},
-        main_menu::component::{MainMenuRoot, MultiplayerButton, QuitButton, SettingsButton},
         plugin::UIPlugin,
     },
 };
@@ -40,7 +48,8 @@ impl Plugin for LobbyPlugin {
         .add_systems(
             OnExit(GameState::Lobby),
             UIPlugin::despawn_root::<LobbyRoot>,
-        );
+        )
+        .add_systems(Update, Self::handle_client_event);
     }
 }
 impl LobbyPlugin {
@@ -117,5 +126,33 @@ impl LobbyPlugin {
                 )
             ],
         ));
+    }
+
+    fn handle_client_event(
+        mut commands: Commands,
+        mut client_ev: EventReader<ClientEv>,
+        mut list_item_ev: EventWriter<ListItemEv<u64, ClientListRoot>>,
+    ) {
+        for ev in client_ev.read() {
+            match ev {
+                ClientEv::Connect(client_id) => {
+                    let list_item_ent = commands
+                        .spawn(TextContainer::default().with_text(&format!("Client: {client_id}")))
+                        .id();
+
+                    list_item_ev.write(ListItemEv::Add {
+                        k: *client_id,
+                        ent: list_item_ent,
+                        _marker: PhantomData,
+                    });
+                }
+                ClientEv::Disconnect(client_id) => {
+                    list_item_ev.write(ListItemEv::Remove {
+                        k: *client_id,
+                        _marker: PhantomData,
+                    });
+                }
+            }
+        }
     }
 }

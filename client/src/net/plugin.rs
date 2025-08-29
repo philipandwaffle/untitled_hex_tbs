@@ -11,7 +11,7 @@ use bevy_renet::{
     renet::{ConnectionConfig, RenetClient},
 };
 use common::net::{
-    event::{ClientEv, Payload, WhisperMessage},
+    event::{ClientEv, NetMessage, Payload},
     plugin::ClientNetPlugin,
 };
 
@@ -29,7 +29,7 @@ impl Plugin for NetPlugin {
 }
 
 fn handle_whisper_messages(
-    mut ev: EventReader<WhisperMessage>,
+    mut ev: EventReader<NetMessage>,
     mut start_game_ev: EventWriter<StartGameEv>,
     mut client_ev: EventWriter<ClientEv>,
 ) {

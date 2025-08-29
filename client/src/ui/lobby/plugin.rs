@@ -1,18 +1,24 @@
 use bevy::{
     app::{Plugin, Startup, Update},
     color::Color,
-    ecs::{children, component::Component, event::Event, system::Commands},
+    ecs::{
+        children, component::Component, event::Event, schedule::IntoScheduleConfigs,
+        system::Commands,
+    },
     prelude::SpawnRelated,
     state::state::{OnEnter, OnExit},
     text::{JustifyText, TextLayout},
     ui::{AlignContent, AlignItems, FlexDirection, JustifyContent, UiRect, Val},
 };
-use common::ui::bundle::{ButtonContainer, ContainerBundle, TextContainer};
+use common::ui::{
+    bundle::{ButtonContainer, ContainerBundle, TextContainer},
+    scrolling_list::{plugin::ScrollingListPlugin, system_set::SpawnScrollingList},
+};
 
 use crate::{
     state_machine::game_sm::{event::MultiplayerEv, state::GameState},
     ui::{
-        lobby::component::LobbyRoot,
+        lobby::component::{ClientListMarker, ClientListRoot, LobbyRoot},
         main_menu::component::{MainMenuRoot, MultiplayerButton, QuitButton, SettingsButton},
         plugin::UIPlugin,
     },
@@ -21,11 +27,20 @@ use crate::{
 pub struct LobbyPlugin;
 impl Plugin for LobbyPlugin {
     fn build(&self, app: &mut bevy::app::App) {
-        app.add_systems(OnEnter(GameState::Lobby), Self::spawn_ui)
-            .add_systems(
-                OnExit(GameState::Lobby),
-                UIPlugin::despawn_root::<LobbyRoot>,
-            );
+        ScrollingListPlugin::register::<ClientListRoot, ClientListMarker, u64>(
+            app,
+            OnEnter(GameState::Lobby),
+            "Client List",
+        );
+
+        app.add_systems(
+            OnEnter(GameState::Lobby),
+            Self::spawn_ui.before(SpawnScrollingList),
+        )
+        .add_systems(
+            OnExit(GameState::Lobby),
+            UIPlugin::despawn_root::<LobbyRoot>,
+        );
     }
 }
 impl LobbyPlugin {
@@ -41,10 +56,13 @@ impl LobbyPlugin {
             .with_height(100.0)
             .with_flex_dir(FlexDirection::Column);
 
-        let client_list_root = ContainerBundle::default()
-            .with_width(50.0)
-            .with_height(100.0)
-            .with_color(Color::hsla(0.0, 0.65, 0.65, a));
+        let client_list_root = (
+            ClientListRoot,
+            ContainerBundle::default()
+                .with_width(50.0)
+                .with_height(100.0)
+                .with_color(Color::hsla(0.0, 0.65, 0.65, a)),
+        );
 
         let buttons_root = ContainerBundle::default()
             .with_width(100.0)

@@ -6,7 +6,7 @@ use bevy::{
         entity::Entity,
         event::EventReader,
         query::With,
-        schedule::ScheduleLabel,
+        schedule::{IntoScheduleConfigs, ScheduleLabel},
         system::{Commands, Query, Res},
     },
     input::{
@@ -25,7 +25,9 @@ use crate::{
     consts::SCROLL_LINE_HEIGHT,
     ui::{
         bundle::{ContainerBundle, TextContainer},
-        scrolling_list::{component::ScrollingList, event::ListItemEv},
+        scrolling_list::{
+            component::ScrollingList, event::ListItemEv, system_set::SpawnScrollingList,
+        },
     },
 };
 
@@ -94,9 +96,7 @@ impl ScrollingListPlugin {
                 ));
             }
             Err(err) => {
-                error!(
-                    "Attempted to spawn a scrolling list but there are more than one root {err:?}"
-                );
+                error!("Error spawning scrolling list: {err:?}");
             }
         }
     }
@@ -140,9 +140,10 @@ impl ScrollingListPlugin {
         app.add_event::<ListItemEv<K, R>>();
         app.add_systems(
             spawn_schedule,
-            |commands: Commands, root: Query<Entity, With<R>>| {
+            (|commands: Commands, root: Query<Entity, With<R>>| {
                 Self::spawn_list_root::<R, C, K>(commands, root, title);
-            },
+            },)
+                .in_set(SpawnScrollingList),
         );
         app.add_systems(Update, Self::add_remove_item::<R, C, K>);
     }

@@ -1,17 +1,10 @@
 use bevy::{
-    app::{Plugin, PostStartup, Update},
-    ecs::{
-        event::{EventReader, EventWriter},
-        system::ResMut,
-    },
+    app::{Plugin, Update},
+    ecs::event::{EventReader, EventWriter},
 };
-use bevy_renet::{
-    RenetClientPlugin,
-    netcode::NetcodeClientPlugin,
-    renet::{ConnectionConfig, RenetClient},
-};
+use bevy_renet::{RenetClientPlugin, netcode::NetcodeClientPlugin};
 use common::net::{
-    event::{ClientEv, Payload, WhisperMessage},
+    event::{ClientEv, NetMessage, Payload},
     plugin::ClientNetPlugin,
 };
 
@@ -21,15 +14,12 @@ pub struct NetPlugin;
 impl Plugin for NetPlugin {
     fn build(&self, app: &mut bevy::app::App) {
         app.add_plugins((ClientNetPlugin, RenetClientPlugin, NetcodeClientPlugin));
-
-        app.insert_resource(RenetClient::new(ConnectionConfig::default()));
-
         app.add_systems(Update, handle_whisper_messages);
     }
 }
 
 fn handle_whisper_messages(
-    mut ev: EventReader<WhisperMessage>,
+    mut ev: EventReader<NetMessage>,
     mut start_game_ev: EventWriter<StartGameEv>,
     mut client_ev: EventWriter<ClientEv>,
 ) {

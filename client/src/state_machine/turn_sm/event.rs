@@ -1,5 +1,4 @@
 use bevy::ecs::event::Event;
-use common::net::game_state::GameState;
 
 #[derive(Event, Debug)]
 pub struct SelectUnitEv {

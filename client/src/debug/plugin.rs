@@ -17,7 +17,7 @@ use crate::{
     config::MasterConfig,
     debug::{resource::*, state::StateDebugPlugin},
     highlight::event::*,
-    state_machine::{net_sm::event::ConnectToServerEv, turn_sm::event::*},
+    state_machine::{net_sm::event::ConnectEv, turn_sm::event::*},
 };
 
 pub struct DebugPlugin;
@@ -29,15 +29,15 @@ impl Plugin for DebugPlugin {
 
 pub struct DebugShortcutPlugin;
 impl DebugShortcutPlugin {
-    fn connect_to_server(input: Res<ButtonInput<KeyCode>>, mut ev: EventWriter<ConnectToServerEv>) {
+    fn connect_to_server(input: Res<ButtonInput<KeyCode>>, mut ev: EventWriter<ConnectEv>) {
         if input.just_released(KeyCode::Numpad0) {
-            ev.write(ConnectToServerEv);
+            ev.write(ConnectEv);
         }
     }
 }
 impl Plugin for DebugShortcutPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Update, Self::connect_to_server);
+        // app.add_systems(Update, Self::connect_to_server);
     }
 }
 

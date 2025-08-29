@@ -4,46 +4,54 @@ use bevy::{
     app::{Plugin, Update},
     ecs::{
         event::EventReader,
-        schedule::IntoScheduleConfigs,
+        schedule::{Condition, IntoScheduleConfigs},
         system::{Commands, ResMut},
     },
-    state::{
-        app::AppExtStates,
-        condition::in_state,
-        state::{NextState, OnEnter},
-    },
+    state::{app::AppExtStates, condition::in_state, state::NextState},
 };
-use bevy_renet::netcode::{ClientAuthentication, NetcodeClientTransport};
+use bevy_renet::{
+    netcode::{ClientAuthentication, NetcodeClientTransport},
+    renet::{ConnectionConfig, RenetClient},
+};
 use common::consts::PROTOCOL_ID;
 
-use crate::state_machine::net_sm::{event::ConnectToServerEv, state::NetState};
+use crate::state_machine::net_sm::{
+    event::{ConnectEv, DisconnectEv},
+    state::NetState,
+};
 
 pub struct NetSMPlugin;
 impl Plugin for NetSMPlugin {
     fn build(&self, app: &mut bevy::app::App) {
-        app.add_event::<ConnectToServerEv>()
+        app.add_event::<ConnectEv>()
+            .add_event::<DisconnectEv>()
             .init_state::<NetState>()
             .add_systems(
                 Update,
-                connect_to_server.run_if(in_state(NetState::Disabled)),
-            )
-            .add_systems(OnEnter(NetState::InLobby), getting_group_id);
+                (
+                    connect_to_server.run_if(in_state(NetState::Disabled)),
+                    disconnect_from_server
+                        .run_if(in_state(NetState::InLobby).or(in_state(NetState::InGame))),
+                ),
+            );
     }
 }
 
 fn connect_to_server(
     mut commands: Commands,
-    mut ev: EventReader<ConnectToServerEv>,
+    mut ev: EventReader<ConnectEv>,
     mut next_state: ResMut<NextState<NetState>>,
 ) {
     if ev.is_empty() {
         return;
     }
 
-    if let Some(ev) = ev.read().last() {
+    if let Some(_) = ev.read().last() {
+        println!("connecting");
         let cur_time = SystemTime::now()
             .duration_since(SystemTime::UNIX_EPOCH)
             .unwrap();
+        commands.insert_resource(RenetClient::new(ConnectionConfig::default()));
         commands.insert_resource(
             NetcodeClientTransport::new(
                 cur_time,
@@ -60,12 +68,18 @@ fn connect_to_server(
         next_state.set(NetState::InLobby);
     }
 }
-
-fn getting_group_id(
-    mut ev: EventReader<ConnectToServerEv>,
+fn disconnect_from_server(
+    mut ev: EventReader<DisconnectEv>,
+    mut client: ResMut<RenetClient>,
     mut next_state: ResMut<NextState<NetState>>,
 ) {
-    for _ in ev.read() {
-        
+    if ev.is_empty() {
+        return;
+    }
+
+    if let Some(_) = ev.read().last() {
+        client.disconnect();
+        println!("{}", client.is_connected());
+        next_state.set(NetState::Disabled);
     }
 }

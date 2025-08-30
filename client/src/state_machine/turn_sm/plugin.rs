@@ -12,6 +12,7 @@ use bevy::{
         state::{NextState, OnEnter, OnExit},
     },
 };
+
 use common::{
     actions::resource::QueuedActions,
     net::event::{NetMessage, Payload, PlayerTurn},
@@ -31,6 +32,7 @@ use crate::{
     },
     state_machine::{
         game_sm::event::StartGameEv,
+        plugin::SMPlugin,
         turn_sm::{
             event::{ApplyPlayerTurnsEv, EndTurnEv, SelectAttackEv, SelectUnitEv},
             resource::TurnData,
@@ -50,7 +52,7 @@ impl Plugin for TurnSMPlugin {
             .insert_resource(TurnData::default())
             .init_state::<TurnState>()
             .add_systems(Update, load_game.run_if(in_state(TurnState::Disabled)))
-            .add_systems(Update, end_turn.run_if(in_state(TurnState::SelectUnit)))
+            .add_systems(OnEnter(TurnState::AwaitPlayerTurns), end_turn)
             .add_systems(First, select_unit.run_if(in_state(TurnState::SelectUnit)))
             .add_systems(
                 OnEnter(TurnState::QueueMovement),
@@ -70,6 +72,16 @@ impl Plugin for TurnSMPlugin {
                 ),
             )
             .add_systems(First, queue_attack.run_if(in_state(TurnState::QueueAttack)))
+            .add_systems(
+                First,
+                (|ev: EventReader<EndTurnEv>, states: ResMut<NextState<TurnState>>| {
+                    SMPlugin::change_state_event(ev, states, TurnState::AwaitPlayerTurns);
+                })
+                .run_if(
+                    SMPlugin::not_in_state(TurnState::Disabled)
+                        .or(SMPlugin::not_in_state(TurnState::AwaitPlayerTurns)),
+                ),
+            )
             .add_systems(PreUpdate, update_turn_data);
     }
 }

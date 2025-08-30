@@ -26,8 +26,12 @@ fn handle_whisper_messages(
     mut apply_player_turns: EventWriter<ApplyPlayerTurnsEv>,
 ) {
     for ev in ev.read() {
-        let payload = ev.payload.clone();
+        // If no client, ignore
+        if ev.client.is_none() {
+            continue;
+        }
 
+        let payload = ev.payload.clone();
         match payload {
             Payload::ClientEvent(client_event) => {
                 client_ev.write(client_event);

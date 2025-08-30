@@ -19,17 +19,27 @@ impl Plugin for ClientNetPlugin {
             .add_event::<PlayerTurn>()
             .add_systems(
                 Update,
-                (Self::client_whisper_message, Self::client_receive_message)
-                    .run_if(resource_exists::<RenetClient>),
+                (Self::send_message, Self::receive_message).run_if(resource_exists::<RenetClient>),
             );
     }
 }
 impl ClientNetPlugin {
     // Message server from client
-    fn client_whisper_message(mut server: ResMut<RenetClient>, mut ev: EventReader<NetMessage>) {}
+    fn send_message(mut server: ResMut<RenetClient>, mut ev: EventReader<NetMessage>) {
+        for msg in ev.read() {
+            let message =
+                bincode::serde::encode_to_vec(msg.payload.clone(), bincode::config::standard())
+                    .unwrap();
+
+            if msg.client.is_none() {
+                info!("Sending message to server: {message:?}");
+                server.send_message(DefaultChannel::ReliableOrdered, message);
+            }
+        }
+    }
 
     // Receive message from server
-    fn client_receive_message(mut client: ResMut<RenetClient>, mut ev: EventWriter<NetMessage>) {
+    fn receive_message(mut client: ResMut<RenetClient>, mut ev: EventWriter<NetMessage>) {
         if let Some(message) = client.receive_message(DefaultChannel::ReliableOrdered) {
             let payload: Payload =
                 bincode::serde::decode_from_slice(&message, bincode::config::standard())
@@ -37,7 +47,7 @@ impl ClientNetPlugin {
                     .0;
             info!("Received message from server: {:?}", payload);
 
-            ev.write(NetMessage::new(None, payload));
+            ev.write(NetMessage::new(Some(0), payload));
         }
     }
 }

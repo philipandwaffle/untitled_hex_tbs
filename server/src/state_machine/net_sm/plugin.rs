@@ -16,7 +16,7 @@ use bevy::{
 use bevy_renet::renet::{DefaultChannel, RenetServer, ServerEvent};
 use common::{
     net::{
-        event::{ClientEv, NetMessage, Payload},
+        event::{ClientEv, NetMessage, Payload, PlayerTurn},
         game_state::GameState,
     },
     world::{
@@ -32,7 +32,11 @@ use common::{
 use rand::random;
 
 use crate::{
-    state_machine::net_sm::{event::StartGameEv, resource::ClientList, state::NetState},
+    state_machine::net_sm::{
+        event::StartGameEv,
+        resource::{ClientList, Player, PlayerList},
+        state::NetState,
+    },
     ui::client_list::event::{AddClientEv, RemoveClientEv},
 };
 
@@ -42,16 +46,22 @@ impl Plugin for NetSMPlugin {
         app.add_event::<StartGameEv>()
             .init_state::<NetState>()
             .init_resource::<ClientList>()
+            .init_resource::<PlayerList>()
             .add_systems(
                 Update,
                 (await_clients, handle_start_game_event).run_if(in_state(NetState::AwaitClients)),
             )
-            .add_systems(OnEnter(NetState::AwaitClientActions), start_game);
+            .add_systems(OnEnter(NetState::AwaitClientActions), start_game)
+            .add_systems(
+                Update,
+                receive_player_turn.run_if(in_state(NetState::AwaitClientActions)),
+            );
     }
 }
 
 fn await_clients(
     mut clients: ResMut<ClientList>,
+    mut players: ResMut<PlayerList>,
     mut server_events: EventReader<ServerEvent>,
     mut add_client: EventWriter<AddClientEv>,
     mut remove_client: EventWriter<RemoveClientEv>,
@@ -64,6 +74,8 @@ fn await_clients(
 
                 let group_id = clients.inner.len();
                 clients.inner.insert(*client_id, group_id);
+                players.inner.insert(group_id, Player::new());
+
                 add_client.write(AddClientEv::new(*client_id));
 
                 // Give client that just connected all the other client ids
@@ -152,5 +164,14 @@ fn start_game(clients: Res<ClientList>, mut message: EventWriter<NetMessage>) {
             Some(*client_id),
             Payload::LoadGame(GameState::new(*group_id, hex_space.clone(), groups.clone())),
         ));
+    }
+}
+
+fn receive_player_turn(
+    mut player_list: ResMut<PlayerList>,
+    mut player_turn: EventReader<PlayerTurn>,
+) {
+    for ev in player_turn.read() {
+        player_list.inner[ev.group_id].turn = Some(ev.actions.clone());
     }
 }

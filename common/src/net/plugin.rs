@@ -55,10 +55,12 @@ impl ClientNetPlugin {
 pub struct ServerNetPlugin;
 impl Plugin for ServerNetPlugin {
     fn build(&self, app: &mut bevy::app::App) {
-        app.add_event::<NetMessage>().add_systems(
-            Update,
-            (Self::send_message, Self::receive_message).run_if(resource_exists::<RenetServer>),
-        );
+        app.add_event::<NetMessage>()
+            .add_event::<PlayerTurn>()
+            .add_systems(
+                Update,
+                (Self::send_message, Self::receive_message).run_if(resource_exists::<RenetServer>),
+            );
     }
 }
 impl ServerNetPlugin {

@@ -15,11 +15,11 @@ pub struct NetPlugin;
 impl Plugin for NetPlugin {
     fn build(&self, app: &mut bevy::app::App) {
         app.add_plugins((ClientNetPlugin, RenetClientPlugin, NetcodeClientPlugin));
-        app.add_systems(Update, handle_whisper_messages);
+        app.add_systems(Update, handle_server_messages);
     }
 }
 
-fn handle_whisper_messages(
+fn handle_server_messages(
     mut ev: EventReader<NetMessage>,
     mut start_game_ev: EventWriter<StartGameEv>,
     mut client_ev: EventWriter<ClientEv>,

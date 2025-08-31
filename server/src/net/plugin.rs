@@ -13,7 +13,7 @@ use bevy_renet::{
 use common::{
     consts::PROTOCOL_ID,
     net::{
-        event::{ClientEv, NetMessage, Payload, PlayerTurn},
+        event::{NetMessage, Payload, PlayerTurn, Recipient},
         plugin::ServerNetPlugin,
     },
 };
@@ -49,8 +49,7 @@ fn handle_server_messages(
     mut player_turn_ev: EventWriter<PlayerTurn>,
 ) {
     for ev in ev.read() {
-        // If client, ignore
-        if ev.client.is_some() {
+        if ev.recipient != Recipient::Internal {
             continue;
         }
 

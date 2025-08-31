@@ -5,7 +5,7 @@ use bevy::{
 };
 use bevy_renet::{RenetClientPlugin, netcode::NetcodeClientPlugin};
 use common::net::{
-    event::{ClientEv, NetMessage, Payload},
+    event::{ClientEv, NetMessage, Payload, Recipient},
     plugin::ClientNetPlugin,
 };
 
@@ -26,8 +26,7 @@ fn handle_server_messages(
     mut apply_player_turns: EventWriter<ApplyPlayerTurnsEv>,
 ) {
     for ev in ev.read() {
-        // If no client, ignore
-        if ev.client.is_none() {
+        if ev.recipient != Recipient::Internal {
             continue;
         }
 

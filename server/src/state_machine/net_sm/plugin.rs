@@ -1,22 +1,22 @@
 use bevy::{
     app::{App, Plugin, Update},
     ecs::{
-        event::{Event, EventReader, EventWriter},
+        event::{EventReader, EventWriter},
         schedule::IntoScheduleConfigs,
-        system::{Commands, Res, ResMut},
+        system::{Res, ResMut},
     },
     log::info,
     math::{IVec3, Vec2, ivec3, vec2},
     state::{
         app::AppExtStates,
         condition::in_state,
-        state::{NextState, OnEnter, States},
+        state::{NextState, OnEnter},
     },
 };
-use bevy_renet::renet::{DefaultChannel, RenetServer, ServerEvent};
+use bevy_renet::renet::ServerEvent;
 use common::{
     net::{
-        event::{ClientEv, NetMessage, Payload, PlayerTurn},
+        event::{ClientEv, NetMessage, Payload, PlayerTurn, Recipient},
         game_state::GameState,
     },
     world::{
@@ -81,14 +81,14 @@ fn await_clients(
                 // Give client that just connected all the other client ids
                 for c in clients.inner.keys().into_iter().filter(|c| *c != client_id) {
                     message.write(NetMessage::new(
-                        Some(*client_id),
+                        Recipient::Client(*client_id),
                         Payload::ClientEvent(ClientEv::Connect(*c)),
                     ));
                 }
 
                 // Broadcast to all clients that someone connected
                 message.write(NetMessage::new(
-                    None,
+                    Recipient::AllClients,
                     Payload::ClientEvent(ClientEv::Connect(*client_id)),
                 ));
             }
@@ -100,7 +100,7 @@ fn await_clients(
 
                 // Broadcast to all clients that someone disconnected
                 message.write(NetMessage::new(
-                    None,
+                    Recipient::AllClients,
                     Payload::ClientEvent(ClientEv::Disconnect(*client_id)),
                 ));
             }
@@ -161,7 +161,7 @@ fn start_game(clients: Res<ClientList>, mut message: EventWriter<NetMessage>) {
 
     for (client_id, group_id) in clients.inner.iter() {
         message.write(NetMessage::new(
-            Some(*client_id),
+            Recipient::Client(*client_id),
             Payload::LoadGame(GameState::new(*group_id, hex_space.clone(), groups.clone())),
         ));
     }

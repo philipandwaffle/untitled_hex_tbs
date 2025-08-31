@@ -15,7 +15,7 @@ use bevy::{
 
 use common::{
     actions::resource::QueuedActions,
-    net::event::{NetMessage, Payload, PlayerTurn},
+    net::event::{NetMessage, Payload, PlayerTurn, Recipient},
     world::{
         attack::rangefinder::Rangefinder,
         hex_map::hex_space::HexSpace,
@@ -285,7 +285,7 @@ fn end_turn(
 
     end_turn.clear();
     message.write(NetMessage::new(
-        None,
+        Recipient::Server,
         Payload::PlayerTurn(PlayerTurn::new(turn_data.group_id, queued_actions.clone())),
     ));
 }

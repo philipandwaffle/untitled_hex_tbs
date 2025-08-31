@@ -5,11 +5,11 @@ use bevy::{
         schedule::{IntoScheduleConfigs, common_conditions::resource_exists},
         system::ResMut,
     },
-    log::info,
+    log::{info, warn},
 };
 use bevy_renet::renet::{DefaultChannel, RenetClient, RenetServer};
 
-use crate::net::event::{ClientEv, NetMessage, Payload, PlayerTurn};
+use crate::net::event::{ClientEv, NetMessage, Payload, PlayerTurn, Recipient};
 
 pub struct ClientNetPlugin;
 impl Plugin for ClientNetPlugin {
@@ -27,12 +27,11 @@ impl ClientNetPlugin {
     // Message server from client
     fn send_message(mut server: ResMut<RenetClient>, mut ev: EventReader<NetMessage>) {
         for msg in ev.read() {
-            let message =
-                bincode::serde::encode_to_vec(msg.payload.clone(), bincode::config::standard())
-                    .unwrap();
-
-            if msg.client.is_none() {
-                info!("Sending message to server: {message:?}");
+            if msg.recipient == Recipient::Server {
+                info!("Sending message to server: {msg:?}");
+                let message =
+                    bincode::serde::encode_to_vec(msg.payload.clone(), bincode::config::standard())
+                        .unwrap();
                 server.send_message(DefaultChannel::ReliableOrdered, message);
             }
         }
@@ -47,7 +46,7 @@ impl ClientNetPlugin {
                     .0;
             info!("Received message from server: {:?}", payload);
 
-            ev.write(NetMessage::new(Some(0), payload));
+            ev.write(NetMessage::new(Recipient::Internal, payload));
         }
     }
 }
@@ -70,25 +69,40 @@ impl ServerNetPlugin {
             let message =
                 bincode::serde::encode_to_vec(msg.payload.clone(), bincode::config::standard())
                     .unwrap();
-
-            if let Some(client_id) = msg.client {
-                info!("Sending message to client {client_id}: {message:?}");
-                server.send_message(client_id, DefaultChannel::ReliableOrdered, message);
-            } else {
-                info!("Sending message to all clients: {message:?}");
-                server.broadcast_message(DefaultChannel::ReliableOrdered, message);
+            match msg.recipient {
+                Recipient::AllClients => {
+                    info!("Sending message to all clients: {msg:?}");
+                    server.broadcast_message(DefaultChannel::ReliableOrdered, message);
+                }
+                Recipient::Client(client_id) => {
+                    info!("Sending message to client {client_id}: {msg:?}");
+                    server.send_message(client_id, DefaultChannel::ReliableOrdered, message);
+                }
+                Recipient::Server => {
+                    warn!("Tried to send server message from server, message not processed");
+                }
+                Recipient::Internal => {
+                    // Do nothing
+                }
             }
         }
     }
 
     // Receive message from client
-    fn receive_message(mut server: ResMut<RenetServer>) {
+    fn receive_message(mut server: ResMut<RenetServer>, mut ev: EventWriter<NetMessage>) {
         // Receive message from all clients
         for client_id in server.clients_id() {
             while let Some(message) =
                 server.receive_message(client_id, DefaultChannel::ReliableOrdered)
             {
-                info!("Received message from client: {message:?}");
+                let payload: Payload =
+                    bincode::serde::decode_from_slice(&message, bincode::config::standard())
+                        .unwrap()
+                        .0;
+
+                info!("Received message from client {client_id}: {payload:?}");
+
+                ev.write(NetMessage::new(Recipient::Internal, payload));
             }
         }
     }

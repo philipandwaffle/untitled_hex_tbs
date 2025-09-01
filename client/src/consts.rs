@@ -46,10 +46,6 @@ pub const END_TURN_BUTTON_NORMAL: Color = Color::hsla(0.0, 0.65, 0.65, 1.0);
 pub const END_TURN_BUTTON_HOVER: Color = Color::hsla(0.0, 0.65, 0.80, 1.0);
 pub const END_TURN_BUTTON_PRESS: Color = Color::hsla(0.0, 0.65, 0.65, 1.0);
 
-// Path finding
-pub const BLOCKING_ENV_TYPES: [EnvType; 1] = [EnvType::Water];
-pub const BLOCKING_PROP_TYPES: [PropType; 1] = [PropType::Wall];
-
 // Highlights
 pub const NUM_HIGHLIGHT_LAYERS: usize = 5;
 pub const HIGHLIGHT_COLORS: [Hsla; NUM_HIGHLIGHT_LAYERS] = [

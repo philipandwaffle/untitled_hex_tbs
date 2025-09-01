@@ -103,7 +103,7 @@ impl AttackButtonsPlugin {
         mut writer: TextUiWriter,
     ) {
         if let Some(unit_id) = turn_data.unit {
-            let unit = groups.get_unit(unit_id);
+            let unit = groups.get_unit(&unit_id);
             let attack_text = unit.get_attack_text();
             for (action_button, children) in action_ents.iter() {
                 for text_ent in text_ents.iter_many(children) {

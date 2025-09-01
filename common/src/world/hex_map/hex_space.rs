@@ -4,9 +4,15 @@ use bevy::{
 };
 use serde::{Deserialize, Serialize};
 
-use crate::world::hex_map::{
-    hex::{hex::Hex, hex_extension::CubeHex},
-    hex_map::HexMap,
+use crate::{
+    actions::queued_actions::QueuedAttack,
+    world::{
+        attack::applicator::Applicator,
+        hex_map::{
+            hex::{hex::Hex, hex_extension::CubeHex},
+            hex_map::HexMap,
+        },
+    },
 };
 
 pub const SQRT_3: f32 = 1.732050807568877293527446341505872367_f32;
@@ -57,5 +63,13 @@ impl HexSpace {
         let r = ORIENTATION[6] * pt.x + ORIENTATION[7] * pt.y;
 
         return vec3(q, r, -q - r).hex_round();
+    }
+
+    pub fn apply_attacks(&mut self, attacks: Vec<QueuedAttack>) {
+        for a in attacks {
+            a.attack
+                .applicator
+                .apply_effects(a.attack.effects, a.target, self);
+        }
     }
 }

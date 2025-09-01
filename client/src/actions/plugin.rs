@@ -67,7 +67,7 @@ fn dequeue_movement(
     for ev in dequeue_movement_ev.read() {
         if let Some(moves) = queued_actions.movements.get_mut(&ev.unit_id) {
             moves.pop();
-            groups.get_unit_mut(ev.unit_id).apply_move_cost(true, 1);
+            groups.get_unit_mut(&ev.unit_id).apply_move_cost(true, 1);
         }
     }
 }
@@ -96,7 +96,7 @@ fn dequeue_attack(
         if let Some(attacks) = queued_actions.attacks.get_mut(&ev.unit_id) {
             let a = attacks[ev.queued_index].attack.clone();
             groups
-                .get_unit_mut(ev.unit_id)
+                .get_unit_mut(&ev.unit_id)
                 .apply_attack_cost(true, a.get_ap_cost());
 
             attacks.remove(ev.queued_index);

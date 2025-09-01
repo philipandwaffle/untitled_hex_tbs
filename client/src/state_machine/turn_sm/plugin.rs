@@ -15,6 +15,7 @@ use bevy::{
 
 use common::{
     actions::resource::QueuedActions,
+    consts::{BLOCKING_ENV_TYPES, BLOCKING_PROP_TYPES},
     net::event::{NetMessage, Payload, PlayerTurn, Recipient},
     world::{
         attack::rangefinder::Rangefinder,
@@ -25,7 +26,6 @@ use common::{
 
 use crate::{
     actions::events::{QueueAttackEv, QueueMovementEv},
-    consts::{BLOCKING_ENV_TYPES, BLOCKING_PROP_TYPES},
     highlight::{
         event::{ClearLayerEv, UpdateAttackableEv, UpdateAttackingEv, UpdateTraversableEv},
         layers::Layer,
@@ -166,7 +166,7 @@ fn queue_movement(
 
             // Attempt to move unit
             if let Some(unit_id) = turn_data.unit {
-                let u = groups.get_unit_mut(unit_id);
+                let u = groups.get_unit_mut(&unit_id);
 
                 // Calculate path unit will take
                 let mut from = u.pos;
@@ -228,7 +228,7 @@ fn queue_attack(
     if let Some(attack_i) = turn_data.attack {
         if let Some(unit_id) = turn_data.unit {
             if let Some(cur_hover_hex) = world_data.hover_hex {
-                let unit = groups.get_unit(unit_id);
+                let unit = groups.get_unit(&unit_id);
                 let source = unit.pos;
                 let attack = unit.attacks[attack_i].clone();
                 let in_range = attack
@@ -260,7 +260,7 @@ fn queue_attack(
                     // Check if attack is valid
                     if in_range && unit.can_attack(attack_i) {
                         groups
-                            .get_unit_mut(unit_id)
+                            .get_unit_mut(&unit_id)
                             .apply_attack_cost(false, attack.ap_cost);
                         queue_attack_ev.write(QueueAttackEv::new(unit_id, cur_hover_hex, attack));
                     }

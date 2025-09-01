@@ -45,8 +45,8 @@ fn update_stat_bars(
 
     for group_i in 0..groups.inner.len() {
         for unit_i in 0..groups.inner[group_i].len() {
-            let unit = groups.get_unit([group_i, unit_i]);
-            let unit_ent = ent_groups.get_unit([group_i, unit_i]);
+            let unit = groups.get_unit(&[group_i, unit_i]);
+            let unit_ent = ent_groups.get_unit(&[group_i, unit_i]);
 
             if let Ok(unit_marker) = units.get(*unit_ent) {
                 // hp

@@ -134,7 +134,7 @@ fn queue_attacks(
                         &hex_space,
                         MatKey::Red,
                         ATTACK_LINE_THICKNESS,
-                        groups.get_unit(a.unit_id).pos,
+                        groups.get_unit(&a.unit_id).pos,
                         a.queued_attack.target,
                     ))
                     .id();

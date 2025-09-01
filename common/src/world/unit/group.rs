@@ -1,9 +1,15 @@
-use std::ops::{Index, IndexMut};
+use std::{
+    collections::HashMap,
+    ops::{Index, IndexMut},
+};
 
-use bevy::{ecs::resource::Resource, math::IVec3};
+use bevy::{
+    ecs::resource::Resource,
+    math::{HasTangent, IVec3},
+};
 use serde::{Deserialize, Serialize};
 
-use crate::world::unit::unit::Unit;
+use crate::{actions::queued_actions::QueuedMovement, world::unit::unit::Unit};
 
 #[derive(Debug, Clone, Resource, Serialize, Deserialize)]
 pub struct Groups<T> {
@@ -33,10 +39,10 @@ impl<T> Groups<T> {
         return Self { inner: groups };
     }
 
-    pub fn get_unit(&self, id: [usize; 2]) -> &T {
+    pub fn get_unit(&self, id: &[usize; 2]) -> &T {
         return &self.inner[id[0]][id[1]];
     }
-    pub fn get_unit_mut(&mut self, id: [usize; 2]) -> &mut T {
+    pub fn get_unit_mut(&mut self, id: &[usize; 2]) -> &mut T {
         return &mut self.inner[id[0]][id[1]];
     }
 }

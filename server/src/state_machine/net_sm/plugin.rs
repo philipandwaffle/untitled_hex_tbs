@@ -3,14 +3,14 @@ use bevy::{
     ecs::{
         event::{EventReader, EventWriter},
         schedule::IntoScheduleConfigs,
-        system::{Res, ResMut},
+        system::{Commands, Res, ResMut},
     },
     log::info,
     math::{IVec3, Vec2, ivec3, vec2},
     state::{
         app::AppExtStates,
         condition::in_state,
-        state::{NextState, OnEnter},
+        state::{NextState, OnEnter, OnExit},
     },
 };
 use bevy_renet::renet::ServerEvent;
@@ -26,7 +26,10 @@ use common::{
             hex_map::HexMap,
             hex_space::HexSpace,
         },
-        unit::{group::Groups, unit::Unit},
+        unit::{
+            group::{self, Groups},
+            unit::Unit,
+        },
     },
 };
 use rand::random;
@@ -49,17 +52,22 @@ impl Plugin for NetSMPlugin {
             .init_resource::<PlayerList>()
             .add_systems(
                 Update,
-                (await_clients, handle_start_game_event).run_if(in_state(NetState::AwaitClients)),
+                (await_client_connections, handle_start_game_event)
+                    .run_if(in_state(NetState::AwaitClientConnections)),
             )
-            .add_systems(OnEnter(NetState::AwaitClientActions), start_game)
+            .add_systems(OnExit(NetState::AwaitClientConnections), start_game)
             .add_systems(
                 Update,
-                receive_player_turn.run_if(in_state(NetState::AwaitClientActions)),
+                receive_player_actions.run_if(in_state(NetState::AwaitClientActions)),
+            )
+            .add_systems(
+                OnExit(NetState::AwaitClientActions),
+                (apply_actions, send_players_actions),
             );
     }
 }
 
-fn await_clients(
+fn await_client_connections(
     mut clients: ResMut<ClientList>,
     mut players: ResMut<PlayerList>,
     mut server_events: EventReader<ServerEvent>,
@@ -118,7 +126,11 @@ fn handle_start_game_event(
     next_state.set(NetState::AwaitClientActions);
 }
 
-fn start_game(clients: Res<ClientList>, mut message: EventWriter<NetMessage>) {
+fn start_game(
+    mut commands: Commands,
+    clients: Res<ClientList>,
+    mut message: EventWriter<NetMessage>,
+) {
     let mut hex_space = HexSpace::new(vec2(1.0, 1.0), Vec2::ZERO);
 
     // let hexes = space.map.flood_fill(IVec3::ZERO, 10, &vec![], &vec![]);
@@ -165,13 +177,39 @@ fn start_game(clients: Res<ClientList>, mut message: EventWriter<NetMessage>) {
             Payload::LoadGame(GameState::new(*group_id, hex_space.clone(), groups.clone())),
         ));
     }
+
+    commands.insert_resource(hex_space);
+    commands.insert_resource(groups);
 }
 
-fn receive_player_turn(
+fn receive_player_actions(
     mut player_list: ResMut<PlayerList>,
     mut player_turn: EventReader<PlayerTurn>,
+    mut next_state: ResMut<NextState<NetState>>,
 ) {
+    if player_turn.is_empty() {
+        return;
+    }
+
     for ev in player_turn.read() {
         player_list.inner[ev.group_id].turn = Some(ev.actions.clone());
     }
+
+    if player_list.inner.iter().all(|player| player.turn.is_some()) {
+        next_state.set(NetState::AwaitClientActions);
+    }
 }
+
+fn apply_actions(
+    mut hex_space: ResMut<HexSpace>,
+    mut groups: ResMut<Groups<Unit>>,
+    mut player_list: ResMut<PlayerList>,
+) {
+    for player in player_list.inner.iter_mut() {
+        if let Some(actions) = &player.turn {
+            
+        }
+    }
+}
+
+fn send_players_actions() {}

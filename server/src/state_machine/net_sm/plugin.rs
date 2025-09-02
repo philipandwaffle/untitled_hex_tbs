@@ -175,6 +175,21 @@ fn start_game(
             4,
             [Gunshot.as_attack(), Grenade.as_attack(), Melee.as_attack()],
         ),
+    ],vec![
+        Unit::new(
+            ivec3(6, 0, -6),
+            10,
+            10,
+            4,
+            [Gunshot.as_attack(), Grenade.as_attack(), Melee.as_attack()],
+        ),
+        Unit::new(
+            ivec3(6, -6, 0),
+            10,
+            10,
+            4,
+            [Gunshot.as_attack(), Grenade.as_attack(), Melee.as_attack()],
+        ),
     ]]);
 
     for (client_id, group_id) in clients.inner.iter() {

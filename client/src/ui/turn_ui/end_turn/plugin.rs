@@ -3,15 +3,13 @@ use bevy::{
     ecs::{
         children,
         entity::Entity,
-        event::EventWriter,
-        query::{Changed, With},
+        query::With,
         schedule::IntoScheduleConfigs,
         system::{Commands, Query},
     },
     prelude::SpawnRelated,
     state::state::OnEnter,
     text::{JustifyText, TextLayout},
-    ui::Interaction,
 };
 use common::ui::{
     bundle::{ContainerBundle, TextContainer},

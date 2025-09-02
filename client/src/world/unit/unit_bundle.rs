@@ -22,19 +22,24 @@ pub struct UnitBundle {
 }
 impl UnitBundle {
     pub fn new(
+        group_id: usize,
         pos: Vec2,
         hp_bar: Entity,
         ap_bar: Entity,
         mv_bar: Entity,
         handles: &Handles,
     ) -> Self {
+        let mut mat_key = MatKey::Purple;
+        if group_id == 1 {
+            mat_key = MatKey::Blue;
+        }
         return Self {
             unit_marker: UnitMarker::new(hp_bar, ap_bar, mv_bar),
             trans: Transform::from_translation(pos.extend(UNIT_Z))
                 .with_scale(vec3(UNIT_SCALE, UNIT_SCALE, 1.0)),
             vis: Visibility::Inherited,
             mesh: Mesh2d(handles.get_mesh(MeshKey::Circle)),
-            mat: MeshMaterial2d(handles.get_mat(MatKey::Purple)),
+            mat: MeshMaterial2d(handles.get_mat(mat_key)),
         };
     }
 }

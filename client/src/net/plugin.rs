@@ -9,7 +9,7 @@ use common::net::{
     plugin::ClientNetPlugin,
 };
 
-use crate::state_machine::{game_sm::event::StartGameEv, turn_sm::event::ApplyPlayerActionsEv};
+use crate::state_machine::game_sm::event::StartGameEv;
 
 pub struct NetPlugin;
 impl Plugin for NetPlugin {

@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use bevy::{
-    app::{Plugin, PostStartup, PreUpdate, Update},
+    app::{Plugin, PreUpdate, Update},
     ecs::{
         entity::Entity,
         event::EventReader,

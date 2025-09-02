@@ -100,6 +100,7 @@ pub fn spawn_units(
 
             let unit_ent = commands
                 .spawn(UnitBundle::new(
+                    team_i,
                     hex_space.ihex_to_pixel(groups.inner[team_i][unit_i].pos),
                     hp_ent,
                     ap_ent,

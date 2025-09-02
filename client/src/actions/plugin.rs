@@ -1,5 +1,3 @@
-use std::collections::VecDeque;
-
 use bevy::{
     app::{Plugin, Update},
     ecs::{
@@ -12,12 +10,11 @@ use common::{
     actions::resource::{PlayerActions, UnitActions},
     world::{
         hex_map::hex_space::HexSpace,
-        unit::{self, group::Groups, unit::Unit},
+        unit::{group::Groups, unit::Unit},
     },
 };
 
 use crate::actions::{
-    // events::{DequeueAttackEv, DequeueMovementEv, QueueAttackEv, QueueMovementEv},
     events::{ActionEv, ActionEvType},
     visuals::{event::VisualEv, plugin::VisualsPlugin},
 };
@@ -26,10 +23,6 @@ pub struct ActionsPlugin;
 impl Plugin for ActionsPlugin {
     fn build(&self, app: &mut bevy::app::App) {
         app.add_event::<ActionEv>()
-            // .add_event::<QueueMovementEv>()
-            //     .add_event::<DequeueMovementEv>()
-            //     .add_event::<QueueAttackEv>()
-            //     .add_event::<DequeueAttackEv>()
             .insert_resource(PlayerActions::default())
             .add_systems(
                 Update,

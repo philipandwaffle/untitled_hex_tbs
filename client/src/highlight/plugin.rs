@@ -1,5 +1,5 @@
 use bevy::{
-    app::{App, Plugin, PostUpdate, PreUpdate, Startup},
+    app::{App, Plugin, PostUpdate, PreUpdate},
     ecs::{
         event::EventReader,
         schedule::{

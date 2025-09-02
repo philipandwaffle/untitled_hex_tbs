@@ -14,7 +14,10 @@ use bevy::{
 };
 
 use common::{
-    actions::{queued_actions::{QueuedAttack, QueuedMovement}, resource::PlayerActions},
+    actions::{
+        queued_actions::{QueuedAttack, QueuedMovement},
+        resource::PlayerActions,
+    },
     consts::{BLOCKING_ENV_TYPES, BLOCKING_PROP_TYPES},
     net::event::{NetMessage, Payload, PlayerEv, Recipient},
     world::{
@@ -117,6 +120,7 @@ fn load_game(
 fn select_unit(
     mouse_input: Res<ButtonInput<MouseButton>>,
     groups: Res<Groups<Unit>>,
+    turn_data: Res<TurnData>,
     world_data: Res<WorldData>,
     mut next_state: ResMut<NextState<TurnState>>,
     mut select_unit_ev: EventWriter<SelectUnitEv>,
@@ -124,13 +128,16 @@ fn select_unit(
 ) {
     if mouse_input.just_released(MouseButton::Left) {
         if let Some(cur_hover_hex) = world_data.hover_hex {
-            let next_unit = groups.find_unit_i(cur_hover_hex);
-            select_unit_ev.write(SelectUnitEv::new(next_unit));
+            if let Some(unit_id) = groups.find_unit_id(cur_hover_hex) {
+                if unit_id[0] == turn_data.group_i {
+                    next_state.set(TurnState::QueueMovement);
+                    update_traversable_ev.write(UpdateTraversableEv);
+                    select_unit_ev.write(SelectUnitEv::new(Some(unit_id[1])));
 
-            if next_unit.is_some() {
-                next_state.set(TurnState::QueueMovement);
-                update_traversable_ev.write(UpdateTraversableEv);
+                    return;
+                }
             }
+            select_unit_ev.write(SelectUnitEv::new(None));
         }
     }
 }
@@ -267,7 +274,9 @@ fn queue_attack(
                             .apply_attack_cost(false, attack.ap_cost);
                         queue_attack_ev.write(ActionEv {
                             unit_id,
-                            ev_type: ActionEvType::PushAttack {attack: QueuedAttack::new(cur_hover_hex, attack)  },
+                            ev_type: ActionEvType::PushAttack {
+                                attack: QueuedAttack::new(cur_hover_hex, attack),
+                            },
                         });
                     }
                 }
@@ -292,7 +301,10 @@ fn end_turn(
     end_turn.clear();
     message.write(NetMessage::new(
         Recipient::Server,
-        Payload::PlayerEvent(PlayerEv::Turn(player_actions.clone())),
+        Payload::PlayerEvent(PlayerEv::Turn(PlayerActions {
+            group_id: turn_data.group_i,
+            actions: player_actions.actions.clone(),
+        })),
     ));
 }
 

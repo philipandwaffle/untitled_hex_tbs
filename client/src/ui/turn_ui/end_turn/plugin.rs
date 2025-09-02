@@ -3,17 +3,18 @@ use bevy::{
     ecs::{
         children,
         entity::Entity,
-        event::EventWriter,
-        query::{Changed, With},
+        query::With,
         schedule::IntoScheduleConfigs,
         system::{Commands, Query},
     },
     prelude::SpawnRelated,
     state::state::OnEnter,
     text::{JustifyText, TextLayout},
-    ui::Interaction,
 };
-use common::ui::bundle::{ContainerBundle, TextContainer};
+use common::ui::{
+    bundle::{ContainerBundle, TextContainer},
+    plugin::CommonUIPlugin,
+};
 
 use crate::{
     state_machine::{game_sm::state::GameState, turn_sm::event::EndTurnEv},
@@ -33,7 +34,10 @@ impl Plugin for EndTurnPlugin {
             OnEnter(GameState::Game),
             Self::spawn_ui.after(TurnUIPlugin::spawn_ui),
         )
-        .add_systems(First, Self::end_turn_button_pressed);
+        .add_systems(
+            First,
+            CommonUIPlugin::handle_button_press::<EndTurnButton, EndTurnEv>,
+        );
     }
 }
 impl EndTurnPlugin {
@@ -51,20 +55,6 @@ impl EndTurnPlugin {
                     .with_layout(TextLayout::default().with_justify(JustifyText::Center))
                 ],
             ));
-        }
-    }
-
-    fn end_turn_button_pressed(
-        mut ev: EventWriter<EndTurnEv>,
-        interactions: Query<&Interaction, (Changed<Interaction>, With<EndTurnButton>)>,
-    ) {
-        for i in interactions {
-            match i {
-                Interaction::Pressed => {
-                    ev.write(EndTurnEv);
-                }
-                _ => {}
-            }
         }
     }
 }

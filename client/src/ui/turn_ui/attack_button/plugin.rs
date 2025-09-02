@@ -84,7 +84,7 @@ impl AttackButtonsPlugin {
         {
             let index = action_button.index;
 
-            if let Some(cur_index) = turn_data.attack {
+            if let Some(cur_index) = turn_data.attack_i {
                 if cur_index == index {
                     select_action_ev.write(SelectAttackEv::new(None));
                     return;
@@ -102,8 +102,8 @@ impl AttackButtonsPlugin {
         text_ents: Query<Entity, With<Text>>,
         mut writer: TextUiWriter,
     ) {
-        if let Some(unit_id) = turn_data.unit {
-            let unit = groups.get_unit(unit_id);
+        if let Some(unit_id) = turn_data.get_unit_id() {
+            let unit = groups.get_unit(&unit_id);
             let attack_text = unit.get_attack_text();
             for (action_button, children) in action_ents.iter() {
                 for text_ent in text_ents.iter_many(children) {

@@ -1,27 +1,16 @@
-use std::{net::UdpSocket, time::SystemTime};
-
 use bevy::{
     DefaultPlugins,
-    app::{App, Update},
-    ecs::{
-        event::EventReader,
-        system::{Res, ResMut},
-    },
+    app::App,
     log::LogPlugin,
     prelude::PluginGroup,
     utils::default,
     window::{Window, WindowMode, WindowPlugin},
 };
-use bevy_renet::{
-    RenetServerPlugin,
-    netcode::{NetcodeServerPlugin, NetcodeServerTransport, ServerAuthentication, ServerConfig},
-    renet::{ConnectionConfig, DefaultChannel, RenetServer, ServerEvent},
-};
-use common::{consts::PROTOCOL_ID, net::plugin::ServerNetPlugin};
 
-use crate::{state_machine::plugin::SMPlugin, ui::plugin::UIPlugin};
+use crate::{net::plugin::NetPlugin, state_machine::plugin::SMPlugin, ui::plugin::UIPlugin};
 
 mod consts;
+mod net;
 mod state_machine;
 mod ui;
 
@@ -53,30 +42,10 @@ fn main() {
                 level: bevy::log::Level::INFO,
                 ..default()
             }),
-        RenetServerPlugin,
-        NetcodeServerPlugin,
-        ServerNetPlugin,
+        NetPlugin,
         SMPlugin,
         UIPlugin,
     ));
-
-    let server_addr = "127.0.0.1:5000";
-    app.insert_resource(RenetServer::new(ConnectionConfig::default()));
-    app.insert_resource(
-        NetcodeServerTransport::new(
-            ServerConfig {
-                current_time: SystemTime::now()
-                    .duration_since(SystemTime::UNIX_EPOCH)
-                    .unwrap(),
-                max_clients: 64,
-                protocol_id: PROTOCOL_ID,
-                public_addresses: vec![server_addr.parse().unwrap()],
-                authentication: ServerAuthentication::Unsecure,
-            },
-            UdpSocket::bind(server_addr).unwrap(),
-        )
-        .unwrap(),
-    );
 
     app.run();
 }

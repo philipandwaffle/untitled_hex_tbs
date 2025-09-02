@@ -1,10 +1,11 @@
 use bevy::{
     app::{Plugin, Update},
     ecs::event::{EventReader, EventWriter},
+    log::warn,
 };
 use bevy_renet::{RenetClientPlugin, netcode::NetcodeClientPlugin};
 use common::net::{
-    event::{ClientEv, NetMessage, Payload},
+    event::{ClientEv, NetMessage, Payload, PlayerEv, Recipient},
     plugin::ClientNetPlugin,
 };
 
@@ -14,25 +15,37 @@ pub struct NetPlugin;
 impl Plugin for NetPlugin {
     fn build(&self, app: &mut bevy::app::App) {
         app.add_plugins((ClientNetPlugin, RenetClientPlugin, NetcodeClientPlugin));
-        app.add_systems(Update, handle_whisper_messages);
+        app.add_systems(Update, handle_server_messages);
     }
 }
 
-fn handle_whisper_messages(
+fn handle_server_messages(
     mut ev: EventReader<NetMessage>,
     mut start_game_ev: EventWriter<StartGameEv>,
-    mut client_ev: EventWriter<ClientEv>,
+    mut client_ev_writer: EventWriter<ClientEv>,
+    mut player_ev_writer: EventWriter<PlayerEv>,
 ) {
     for ev in ev.read() {
-        let payload = ev.payload.clone();
+        if ev.recipient != Recipient::Internal {
+            continue;
+        }
 
+        let payload = ev.payload.clone();
         match payload {
+            Payload::ClientEvent(client_event) => {
+                client_ev_writer.write(client_event);
+            }
             Payload::LoadGame(game_state) => {
                 start_game_ev.write(StartGameEv::new(game_state));
             }
-            Payload::ClientEvent(client_event) => {
-                client_ev.write(client_event);
-            }
+            Payload::PlayerEvent(player_ev) => match player_ev {
+                PlayerEv::Turn(_) => {
+                    warn!("Received PlayerTurn from server, should only receive PlayerTurns");
+                }
+                PlayerEv::Turns(player_actions) => {
+                    player_ev_writer.write(PlayerEv::Turns(player_actions));
+                }
+            },
         }
     }
 }

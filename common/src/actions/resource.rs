@@ -1,0 +1,42 @@
+use std::collections::{HashMap, VecDeque};
+
+use bevy::ecs::{event::Event, resource::Resource};
+use serde::{Deserialize, Serialize};
+
+use crate::actions::queued_actions::{QueuedAttack, QueuedMovement};
+
+#[derive(Debug, Resource, Default, Deserialize, Serialize, Clone)]
+pub struct PlayerActions {
+    pub group_id: usize,
+    pub actions: HashMap<usize, UnitActions>,
+}
+impl PlayerActions {
+    pub fn get_unit_id(&self, unit_i: usize) -> [usize; 2] {
+        return [self.group_id, unit_i];
+    }
+
+    pub fn get_unit_actions_mut(&mut self, unit_i: usize) -> Option<&mut UnitActions> {
+        return self.actions.get_mut(&unit_i);
+    }
+
+    pub fn get_unit_actions(&self, unit_i: usize) -> Option<&UnitActions> {
+        return self.actions.get(&unit_i);
+    }
+}
+
+#[derive(Debug, Default, Deserialize, Serialize, Clone)]
+pub struct UnitActions {
+    pub movements: VecDeque<QueuedMovement>,
+    pub attacks: Vec<QueuedAttack>,
+}
+impl UnitActions {
+    pub fn with_movement(mut self, movement: QueuedMovement) -> Self {
+        self.movements.push_back(movement);
+        return self;
+    }
+
+    pub fn with_attack(mut self, attack: QueuedAttack) -> Self {
+        self.attacks.push(attack);
+        return self;
+    }
+}

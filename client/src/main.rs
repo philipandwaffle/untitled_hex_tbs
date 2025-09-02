@@ -8,7 +8,7 @@ use bevy::{
 };
 
 use crate::{
-    actions::plugin::TurnPlugin, assets::handles::HandlesPlugin, config::ConfigPlugin,
+    actions::plugin::ActionsPlugin, assets::handles::HandlesPlugin, config::ConfigPlugin,
     debug::plugin::DebugPlugin, highlight::plugin::HighlightPlugin, net::plugin::NetPlugin,
     panning_cam::PanningCamPlugin, state_machine::plugin::SMPlugin, ui::plugin::UIPlugin,
     world::plugin::WorldPlugin,
@@ -65,7 +65,7 @@ fn main() {
         HandlesPlugin,
         PanningCamPlugin,
         WorldPlugin,
-        TurnPlugin,
+        ActionsPlugin,
         SMPlugin,
         UIPlugin,
     ));

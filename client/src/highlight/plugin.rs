@@ -1,5 +1,5 @@
 use bevy::{
-    app::{App, Plugin, PostUpdate, PreUpdate, Startup},
+    app::{App, Plugin, PostUpdate, PreUpdate},
     ecs::{
         event::EventReader,
         schedule::{
@@ -11,17 +11,19 @@ use bevy::{
     math::vec3,
     sprite::Material2dPlugin,
 };
-use common::world::{
-    attack::{applicator::Applicator, rangefinder::Rangefinder},
-    hex_map::{
-        hex::{env::r#type::EnvType, prop::r#type::PropType},
-        hex_space::HexSpace,
+use common::{
+    actions::resource::PlayerActions,
+    world::{
+        attack::{applicator::Applicator, rangefinder::Rangefinder},
+        hex_map::{
+            hex::{env::r#type::EnvType, prop::r#type::PropType},
+            hex_space::HexSpace,
+        },
+        unit::{group::Groups, unit::Unit},
     },
-    unit::{group::Groups, unit::Unit},
 };
 
 use crate::{
-    actions::resource::QueuedActions,
     consts::{HIGHLIGHT_COLORS, HIGHLIGHT_INTENSITIES, NUM_HIGHLIGHT_LAYERS},
     highlight::{
         asset::HighlightMat, component::PropagateHighlight, event::*, layers::Layer,
@@ -95,16 +97,18 @@ fn update_traversable(
     mut highlight_map: ResMut<HighlightMap>,
     turn_data: Res<TurnData>,
     groups: Res<Groups<Unit>>,
-    queued_actions: Res<QueuedActions>,
+    player_actions: Res<PlayerActions>,
     hex_space: Res<HexSpace>,
 ) {
     for _ in update_traversable_ev.read() {
         highlight_map.clear_highlight(Layer::Traversable);
-        if let Some(unit_id) = turn_data.unit {
-            let u = groups.get_unit(unit_id);
+        if let Some(unit_id) = turn_data.get_unit_id() {
+            let unit_i = unit_id[1];
+            let u = groups.get_unit(&unit_id);
+
             let mut source = u.pos;
-            if let Some(queued_moves) = queued_actions.movements.get(&unit_id) {
-                if let Some(last_move) = queued_moves.last() {
+            if let Some(unit_actions) = player_actions.get_unit_actions(unit_i) {
+                if let Some(last_move) = unit_actions.movements.back() {
                     source = last_move.to;
                 }
             }
@@ -135,9 +139,9 @@ fn update_attackable(
 ) {
     for _ in update_attackable_ev.read() {
         highlight_map.clear_highlight(Layer::Attackable);
-        if let Some(unit_id) = turn_data.unit {
-            if let Some(attack_index) = turn_data.attack {
-                let u = groups.get_unit(unit_id);
+        if let Some(unit_id) = turn_data.get_unit_id() {
+            if let Some(attack_index) = turn_data.attack_i {
+                let u = groups.get_unit(&unit_id);
                 for hex in u.attacks[attack_index]
                     .rangefinder
                     .get_attackable(u.pos, &hex_space)
@@ -159,10 +163,10 @@ fn update_attacking(
 ) {
     for _ in update_attacking_ev.read() {
         highlight_map.clear_highlight(Layer::Attacking);
-        if let Some(unit_id) = turn_data.unit {
-            if let Some(attack_index) = turn_data.attack {
+        if let Some(unit_id) = turn_data.get_unit_id() {
+            if let Some(attack_index) = turn_data.attack_i {
                 if let Some(hover_pos) = world_data.hover_hex {
-                    let u = groups.get_unit(unit_id);
+                    let u = groups.get_unit(&unit_id);
                     for hex in u.attacks[attack_index]
                         .applicator
                         .get_effected_hexes(hover_pos, &hex_space)

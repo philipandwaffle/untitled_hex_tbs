@@ -1,9 +1,11 @@
 use std::fmt::Debug;
 
 use bevy::math::IVec3;
-use common::world::attack::attacks::Attack;
 
-#[derive(Clone, Debug)]
+use crate::world::attack::attacks::Attack;
+use serde::{Deserialize, Serialize};
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
 pub struct QueuedMovement {
     pub from: IVec3,
     pub to: IVec3,
@@ -17,7 +19,7 @@ impl QueuedMovement {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Deserialize, Serialize)]
 pub struct QueuedAttack {
     pub target: IVec3,
     pub attack: Attack,

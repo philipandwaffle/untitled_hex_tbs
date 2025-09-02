@@ -2,9 +2,9 @@ use bevy::{
     app::Plugin,
     ecs::{
         event::{Event, EventReader},
-        system::ResMut,
+        system::{Res, ResMut},
     },
-    state::state::{FreelyMutableState, NextState, States},
+    state::state::{FreelyMutableState, NextState, State, States},
 };
 
 use crate::state_machine::{
@@ -26,6 +26,13 @@ impl SMPlugin {
         if !ev.is_empty() {
             ev.clear();
             states.set(next_state);
+        }
+    }
+
+    pub fn not_in_state<S: States>(state: S) -> impl FnMut(Option<Res<State<S>>>) -> bool + Clone {
+        move |current_state: Option<Res<State<S>>>| match current_state {
+            Some(current_state) => *current_state != state,
+            None => false,
         }
     }
 }

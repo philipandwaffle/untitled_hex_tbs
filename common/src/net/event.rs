@@ -1,24 +1,34 @@
 use bevy::ecs::event::Event;
 use serde::{Deserialize, Serialize};
 
-use crate::net::game_state::GameState;
+use crate::{actions::resource::PlayerActions, net::game_state::GameState};
 
-#[derive(Event, Deserialize, Serialize, Clone)]
+#[derive(Event, Debug, Deserialize, Serialize, Clone)]
 pub struct NetMessage {
-    pub client: Option<u64>,
+    pub recipient: Recipient,
     pub payload: Payload,
 }
 impl NetMessage {
-    pub fn new(client: Option<u64>, payload: Payload) -> Self {
-        return Self { client, payload };
+    pub fn new(recipient: Recipient, payload: Payload) -> Self {
+        return Self { recipient, payload };
     }
+}
+
+#[derive(Debug, Deserialize, Serialize, Clone, PartialEq)]
+#[repr(u32)]
+pub enum Recipient {
+    AllClients,
+    Client(u64),
+    Server,
+    Internal, // When processing message use this recipient to send message to other internal systems
 }
 
 #[derive(Debug, Deserialize, Serialize, Clone)]
 #[repr(u32)]
 pub enum Payload {
-    LoadGame(GameState),
     ClientEvent(ClientEv),
+    LoadGame(GameState),
+    PlayerEvent(PlayerEv),
 }
 
 #[derive(Debug, Deserialize, Event, Serialize, Clone)]
@@ -26,6 +36,13 @@ pub enum Payload {
 pub enum ClientEv {
     Connect(u64),
     Disconnect(u64),
+}
+
+#[derive(Debug, Deserialize, Event, Serialize, Clone)]
+#[repr(u32)]
+pub enum PlayerEv {
+    Turn(PlayerActions),
+    Turns(Vec<PlayerActions>),
 }
 
 #[cfg(test)]

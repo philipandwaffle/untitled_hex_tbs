@@ -49,7 +49,7 @@ impl<T> Groups<T> {
     pub fn get_unit(&self, id: &[usize; 2]) -> &T {
         return &self.inner[id[0]][id[1]];
     }
-    pub fn get_unit_mut(&mut self, id: &[usize; 2]) -> Option<&mut T> {
+    pub fn get_unit_mut(&mut self, id: &[usize; 2]) -> &mut T {
         return &mut self.inner[id[0]][id[1]];
     }
 }

@@ -135,7 +135,7 @@ impl TurnUIPlugin {
         mut ui_root: Query<&mut Visibility, With<TurnUIRoot>>,
     ) {
         if let Ok(mut root_vis) = ui_root.single_mut() {
-            *root_vis = if turn_data.unit.is_some() {
+            *root_vis = if turn_data.unit_i.is_some() {
                 Visibility::Visible
             } else {
                 Visibility::Hidden

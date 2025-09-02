@@ -63,7 +63,7 @@ impl StatsPlugin {
         ap_ents: Query<Entity, With<APText>>,
         mut writer: TextUiWriter,
     ) {
-        if let Some(unit_id) = turn_data.unit {
+        if let Some(unit_id) = turn_data.get_unit_id() {
             let unit = groups.get_unit(&unit_id);
             let hp_text = format!("HP: {}/{}", unit.cur_hp, unit.max_hp);
             let ap_text = format!("AP: {}/{}", unit.cur_ap, unit.max_ap);

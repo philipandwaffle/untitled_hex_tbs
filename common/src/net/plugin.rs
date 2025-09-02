@@ -9,14 +9,14 @@ use bevy::{
 };
 use bevy_renet::renet::{DefaultChannel, RenetClient, RenetServer};
 
-use crate::net::event::{ClientEv, NetMessage, Payload, PlayerTurn, Recipient};
+use crate::net::event::{ClientEv, NetMessage, Payload, PlayerEv, Recipient};
 
 pub struct ClientNetPlugin;
 impl Plugin for ClientNetPlugin {
     fn build(&self, app: &mut bevy::app::App) {
         app.add_event::<NetMessage>()
             .add_event::<ClientEv>()
-            .add_event::<PlayerTurn>()
+            .add_event::<PlayerEv>()
             .add_systems(
                 Update,
                 (Self::send_message, Self::receive_message).run_if(resource_exists::<RenetClient>),
@@ -55,7 +55,7 @@ pub struct ServerNetPlugin;
 impl Plugin for ServerNetPlugin {
     fn build(&self, app: &mut bevy::app::App) {
         app.add_event::<NetMessage>()
-            .add_event::<PlayerTurn>()
+            .add_event::<PlayerEv>()
             .add_systems(
                 Update,
                 (Self::send_message, Self::receive_message).run_if(resource_exists::<RenetServer>),

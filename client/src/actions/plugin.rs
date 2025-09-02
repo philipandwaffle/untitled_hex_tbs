@@ -1,40 +1,39 @@
+use std::collections::VecDeque;
+
 use bevy::{
     app::{Plugin, Update},
     ecs::{
-        event::EventReader,
+        event::{EventReader, EventWriter},
         schedule::{Condition, IntoScheduleConfigs, common_conditions::resource_exists},
         system::ResMut,
     },
 };
 use common::{
-    actions::resource::QueuedActions,
+    actions::resource::{PlayerActions, UnitActions},
     world::{
         hex_map::hex_space::HexSpace,
-        unit::{group::Groups, unit::Unit},
+        unit::{self, group::Groups, unit::Unit},
     },
 };
 
 use crate::actions::{
-    events::{DequeueAttackEv, DequeueMovementEv, QueueAttackEv, QueueMovementEv},
-    visuals::plugin::VisualsPlugin,
+    // events::{DequeueAttackEv, DequeueMovementEv, QueueAttackEv, QueueMovementEv},
+    events::{ActionEv, ActionEvType},
+    visuals::{event::VisualEv, plugin::VisualsPlugin},
 };
 
-pub struct TurnPlugin;
-impl Plugin for TurnPlugin {
+pub struct ActionsPlugin;
+impl Plugin for ActionsPlugin {
     fn build(&self, app: &mut bevy::app::App) {
-        app.add_event::<QueueMovementEv>()
-            .add_event::<DequeueMovementEv>()
-            .add_event::<QueueAttackEv>()
-            .add_event::<DequeueAttackEv>()
-            .insert_resource(QueuedActions::default())
+        app.add_event::<ActionEv>()
+            // .add_event::<QueueMovementEv>()
+            //     .add_event::<DequeueMovementEv>()
+            //     .add_event::<QueueAttackEv>()
+            //     .add_event::<DequeueAttackEv>()
+            .insert_resource(PlayerActions::default())
             .add_systems(
                 Update,
-                (
-                    queue_movement,
-                    dequeue_movement,
-                    queue_attacks,
-                    dequeue_attack,
-                )
+                (handle_action_ev,)
                     .run_if(resource_exists::<HexSpace>.and(resource_exists::<Groups<Unit>>))
                     .chain(),
             )
@@ -42,64 +41,53 @@ impl Plugin for TurnPlugin {
     }
 }
 
-fn queue_movement(
-    mut movement_events: EventReader<QueueMovementEv>,
-    mut queued_actions: ResMut<QueuedActions>,
-) {
-    for m in movement_events.read() {
-        let unit_id = m.unit_id;
-
-        if let Some(moves) = queued_actions.movements.get_mut(&unit_id) {
-            moves.push(m.queued_move.clone());
-        } else {
-            queued_actions
-                .movements
-                .insert(unit_id, vec![m.queued_move.clone()]);
-        }
-    }
-}
-
-fn dequeue_movement(
-    mut dequeue_movement_ev: EventReader<DequeueMovementEv>,
-    mut queued_actions: ResMut<QueuedActions>,
+fn handle_action_ev(
+    mut action_ev: EventReader<ActionEv>,
+    mut visual_ev: EventWriter<VisualEv>,
+    mut player_actions: ResMut<PlayerActions>,
     mut groups: ResMut<Groups<Unit>>,
 ) {
-    for ev in dequeue_movement_ev.read() {
-        if let Some(moves) = queued_actions.movements.get_mut(&ev.unit_id) {
-            moves.pop();
-            groups.get_unit_mut(&ev.unit_id).apply_move_cost(true, 1);
-        }
-    }
-}
+    for ev in action_ev.read() {
+        let unit_id = ev.unit_id;
+        let unit_i = unit_id[1];
 
-fn queue_attacks(
-    mut attack_events: EventReader<QueueAttackEv>,
-    mut queued_actions: ResMut<QueuedActions>,
-) {
-    for a in attack_events.read() {
-        if let Some(attacks) = queued_actions.attacks.get_mut(&a.unit_id) {
-            attacks.push(a.queued_attack.clone());
+        if let Some(unit_actions) = player_actions.actions.get_mut(&unit_i) {
+            match &ev.ev_type {
+                ActionEvType::PushMovement { movement } => {
+                    unit_actions.movements.push_back(movement.clone());
+                }
+                ActionEvType::PopMovement => {
+                    unit_actions.movements.pop_front();
+                    groups.get_unit_mut(&unit_id).apply_move_cost(true, 1);
+                }
+                ActionEvType::PushAttack { attack } => {
+                    unit_actions.attacks.push(attack.clone());
+                }
+                ActionEvType::PopAttack { attack_i } => {
+                    let a = unit_actions.attacks[*attack_i].attack.clone();
+                    groups
+                        .get_unit_mut(&unit_id)
+                        .apply_attack_cost(true, a.get_ap_cost());
+
+                    unit_actions.attacks.remove(*attack_i);
+                }
+            }
         } else {
-            queued_actions
-                .attacks
-                .insert(a.unit_id, vec![a.queued_attack.clone()]);
+            match &ev.ev_type {
+                ActionEvType::PushMovement { movement } => {
+                    player_actions.actions.insert(
+                        unit_i,
+                        UnitActions::default().with_movement(movement.clone()),
+                    );
+                }
+                ActionEvType::PushAttack { attack } => {
+                    player_actions
+                        .actions
+                        .insert(unit_i, UnitActions::default().with_attack(attack.clone()));
+                }
+                _ => {}
+            }
         }
-    }
-}
-
-fn dequeue_attack(
-    mut dequeue_attack_ev: EventReader<DequeueAttackEv>,
-    mut queued_actions: ResMut<QueuedActions>,
-    mut groups: ResMut<Groups<Unit>>,
-) {
-    for ev in dequeue_attack_ev.read() {
-        if let Some(attacks) = queued_actions.attacks.get_mut(&ev.unit_id) {
-            let a = attacks[ev.queued_index].attack.clone();
-            groups
-                .get_unit_mut(&ev.unit_id)
-                .apply_attack_cost(true, a.get_ap_cost());
-
-            attacks.remove(ev.queued_index);
-        }
+        visual_ev.write(ev.clone().into());
     }
 }

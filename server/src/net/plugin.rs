@@ -13,7 +13,7 @@ use bevy_renet::{
 use common::{
     consts::PROTOCOL_ID,
     net::{
-        event::{NetMessage, Payload, PlayerTurn, Recipient},
+        event::{NetMessage, Payload, PlayerEv, Recipient},
         plugin::ServerNetPlugin,
     },
 };
@@ -46,7 +46,7 @@ impl Plugin for NetPlugin {
 
 fn handle_server_messages(
     mut ev: EventReader<NetMessage>,
-    mut player_turn_ev: EventWriter<PlayerTurn>,
+    mut player_turn_ev: EventWriter<PlayerEv>,
 ) {
     for ev in ev.read() {
         if ev.recipient != Recipient::Internal {
@@ -61,12 +61,14 @@ fn handle_server_messages(
             Payload::LoadGame(_) => {
                 warn!("Received LoadGame from client, should only be sent by server");
             }
-            Payload::PlayerTurn(player_turn) => {
-                player_turn_ev.write(player_turn);
-            }
-            Payload::PlayerTurns(_) => {
-                warn!("Received PlayerTurns from client, should only be sent by server");
-            }
+            Payload::PlayerEvent(player_turn) => match player_turn {
+                PlayerEv::Turn(player_actions) => {
+                    player_turn_ev.write(PlayerEv::Turn(player_actions));
+                }
+                PlayerEv::Turns(_) => {
+                    warn!("Received players turns from client, should only be sent by server");
+                }
+            },
         }
     }
 }

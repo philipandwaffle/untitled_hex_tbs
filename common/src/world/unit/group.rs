@@ -16,7 +16,7 @@ pub struct Groups<T> {
     pub inner: Vec<Vec<T>>,
 }
 impl Groups<Unit> {
-    pub fn find_unit(&self, hex: IVec3) -> Option<[usize; 2]> {
+    pub fn find_unit_id(&self, hex: IVec3) -> Option<[usize; 2]> {
         let mut res = None;
         for team_i in 0..self.inner.len() {
             for unit_i in 0..self.inner[team_i].len() {
@@ -26,6 +26,13 @@ impl Groups<Unit> {
             }
         }
         return res;
+    }
+    pub fn find_unit_i(&self, hex: IVec3) -> Option<usize> {
+        if let Some(unit_id) = self.find_unit_id(hex) {
+            return Some(unit_id[1]);
+        } else {
+            return None;
+        }
     }
 }
 
@@ -42,7 +49,7 @@ impl<T> Groups<T> {
     pub fn get_unit(&self, id: &[usize; 2]) -> &T {
         return &self.inner[id[0]][id[1]];
     }
-    pub fn get_unit_mut(&mut self, id: &[usize; 2]) -> &mut T {
+    pub fn get_unit_mut(&mut self, id: &[usize; 2]) -> Option<&mut T> {
         return &mut self.inner[id[0]][id[1]];
     }
 }

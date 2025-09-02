@@ -1,7 +1,7 @@
 use bevy::ecs::event::Event;
 use serde::{Deserialize, Serialize};
 
-use crate::{actions::resource::QueuedActions, net::game_state::GameState};
+use crate::{actions::resource::PlayerActions, net::game_state::GameState};
 
 #[derive(Event, Debug, Deserialize, Serialize, Clone)]
 pub struct NetMessage {
@@ -28,8 +28,7 @@ pub enum Recipient {
 pub enum Payload {
     ClientEvent(ClientEv),
     LoadGame(GameState),
-    PlayerTurn(PlayerTurn),
-    PlayerTurns(Vec<PlayerTurn>),
+    PlayerEvent(PlayerEv),
 }
 
 #[derive(Debug, Deserialize, Event, Serialize, Clone)]
@@ -40,14 +39,10 @@ pub enum ClientEv {
 }
 
 #[derive(Debug, Deserialize, Event, Serialize, Clone)]
-pub struct PlayerTurn {
-    pub group_id: usize,
-    pub actions: QueuedActions,
-}
-impl PlayerTurn {
-    pub fn new(group_id: usize, actions: QueuedActions) -> Self {
-        return Self { group_id, actions };
-    }
+#[repr(u32)]
+pub enum PlayerEv {
+    Turn(PlayerActions),
+    Turns(Vec<PlayerActions>),
 }
 
 #[cfg(test)]

@@ -4,54 +4,92 @@ use common::{
     world::attack::attacks::Attack,
 };
 
-#[derive(Event, Debug)]
-pub struct QueueMovementEv {
+use crate::actions::visuals::event::{VisualEv, VisualEvType};
+
+#[derive(Event, Clone)]
+pub struct ActionEv {
     pub unit_id: [usize; 2],
-    pub queued_move: QueuedMovement,
+    pub ev_type: ActionEvType,
 }
-impl QueueMovementEv {
-    pub fn new(unit_id: [usize; 2], source: IVec3, dest: IVec3) -> Self {
-        return Self {
-            unit_id,
-            queued_move: QueuedMovement::new(source, dest),
-        };
+impl Into<VisualEv> for ActionEv {
+    fn into(self) -> VisualEv {
+        match self.ev_type {
+            ActionEvType::PushMovement { movement } => VisualEv {
+                unit_id: self.unit_id,
+                ev_type: VisualEvType::PushMovement { movement },
+            },
+            ActionEvType::PopMovement => VisualEv {
+                unit_id: self.unit_id,
+                ev_type: VisualEvType::PopMovement,
+            },
+            ActionEvType::PushAttack { attack } => VisualEv {
+                unit_id: self.unit_id,
+                ev_type: VisualEvType::PushAttack { attack },
+            },
+            ActionEvType::PopAttack { attack_i } => VisualEv {
+                unit_id: self.unit_id,
+                ev_type: VisualEvType::PopAttack { attack_i },
+            },
+        }
     }
 }
 
-#[derive(Event)]
-pub struct DequeueMovementEv {
-    pub unit_id: [usize; 2],
-}
-impl DequeueMovementEv {
-    pub fn new(unit_id: [usize; 2]) -> Self {
-        return Self { unit_id };
-    }
+#[derive(Clone)]
+pub enum ActionEvType {
+    PushMovement { movement: QueuedMovement },
+    PopMovement,
+    PushAttack { attack: QueuedAttack },
+    PopAttack { attack_i: usize },
 }
 
-#[derive(Event, Debug)]
-pub struct QueueAttackEv {
-    pub unit_id: [usize; 2],
-    pub queued_attack: QueuedAttack,
-}
-impl QueueAttackEv {
-    pub fn new(unit_id: [usize; 2], target: IVec3, attack: Attack) -> Self {
-        return Self {
-            unit_id,
-            queued_attack: QueuedAttack::new(target, attack),
-        };
-    }
-}
+// #[derive(Event, Debug)]
+// pub struct QueueMovementEv {
+//     pub unit_i: usize,
+//     pub queued_move: QueuedMovement,
+// }
+// impl QueueMovementEv {
+//     pub fn new(unit_i: usize, source: IVec3, dest: IVec3) -> Self {
+//         return Self {
+//             unit_i,
+//             queued_move: QueuedMovement::new(source, dest),
+//         };
+//     }
+// }
 
-#[derive(Event)]
-pub struct DequeueAttackEv {
-    pub unit_id: [usize; 2],
-    pub queued_index: usize,
-}
-impl DequeueAttackEv {
-    pub fn new(unit_id: [usize; 2], index: usize) -> Self {
-        return Self {
-            unit_id,
-            queued_index: index,
-        };
-    }
-}
+// #[derive(Event)]
+// pub struct DequeueMovementEv {
+//     pub unit_i: usize,
+// }
+// impl DequeueMovementEv {
+//     pub fn new(unit_i: usize) -> Self {
+//         return Self { unit_i };
+//     }
+// }
+
+// #[derive(Event, Debug)]
+// pub struct QueueAttackEv {
+//     pub unit_i: usize,
+//     pub queued_attack: QueuedAttack,
+// }
+// impl QueueAttackEv {
+//     pub fn new(unit_i: usize, target: IVec3, attack: Attack) -> Self {
+//         return Self {
+//             unit_i,
+//             queued_attack: QueuedAttack::new(target, attack),
+//         };
+//     }
+// }
+
+// #[derive(Event)]
+// pub struct DequeueAttackEv {
+//     pub unit_i: usize,
+//     pub queued_index: usize,
+// }
+// impl DequeueAttackEv {
+//     pub fn new(unit_i: usize, index: usize) -> Self {
+//         return Self {
+//             unit_i,
+//             queued_index: index,
+//         };
+//     }
+// }

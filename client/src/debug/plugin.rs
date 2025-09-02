@@ -13,7 +13,7 @@ use bevy::{
 };
 
 use crate::{
-    actions::events::{QueueAttackEv, QueueMovementEv},
+    // actions::events::{QueueAttackEv, QueueMovementEv},
     config::MasterConfig,
     debug::{resource::*, state::StateDebugPlugin},
     highlight::event::*,
@@ -91,8 +91,8 @@ impl Plugin for EventDebugPlugin {
                 debug_event::<UpdateAttackableEv>
                     .run_if(resource_exists::<DebugUpdateAttackableEv>),
                 debug_event::<UpdateAttackingEv>.run_if(resource_exists::<DebugUpdateAttackingEv>),
-                debug_event::<QueueMovementEv>.run_if(resource_exists::<DebugQueueMovementEv>),
-                debug_event::<QueueAttackEv>.run_if(resource_exists::<DebugQueueAttackEv>),
+                // debug_event::<QueueMovementEv>.run_if(resource_exists::<DebugQueueMovementEv>),
+                // debug_event::<QueueAttackEv>.run_if(resource_exists::<DebugQueueAttackEv>),
             ),
         );
     }

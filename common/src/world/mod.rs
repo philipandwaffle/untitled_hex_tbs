@@ -1,9 +1,15 @@
 use std::collections::{HashMap, VecDeque};
 
+use bevy::math::IVec3;
+
 use crate::{
-    actions::queued_actions::{QueuedAttack, QueuedMovement},
+    actions::{
+        queued_actions::{QueuedAttack, QueuedMovement},
+        resource::PlayerActions,
+    },
     consts::{BLOCKING_ENV_TYPES, BLOCKING_PROP_TYPES},
     world::{
+        attack::attacks::Attack,
         hex_map::hex_space::HexSpace,
         unit::{group::Groups, unit::Unit},
     },
@@ -17,40 +23,67 @@ pub mod unit;
 impl Apply for (&mut HexSpace, &mut Groups<Unit>) {
     fn apply_movement_step(
         &mut self,
-        movements: &mut HashMap<[usize; 2], VecDeque<QueuedMovement>>,
+        players_actions: &mut Vec<PlayerActions>,
+        occupied: &mut Vec<IVec3>,
     ) {
         let (hex_space, units) = self;
 
-        for unit_id in (movements.clone()).keys() {
-            let u = units.get_unit_mut(unit_id);
-
-            if let Some(unit_movements) = movements.get_mut(unit_id) {
-                if let Some(m) = unit_movements.pop_front() {
-                    u.pos += m.to;
+        for player_actions in players_actions.iter_mut() {
+            let group_i = player_actions.group_id;
+            for (unit_i, unit_actions) in player_actions.actions.iter_mut() {
+                if let Some(movement) = unit_actions.movements.pop_front() {
+                    let u = units.get_unit_mut(&[group_i, *unit_i]);
                     if let Some(h) = hex_space.map.get_hex(&u.pos) {
+                        // If last movement check if space is occupied
+                        let moves_left = unit_actions.movements.len();
+                        if moves_left == 1 {
+                            // can't move to occupied space so turn get's skipped
+                            if occupied.contains(&movement.to) {
+                                unit_actions.attacks.clear();
+                                continue;
+                            }
+                        } else if moves_left == 0 {
+                            occupied.push(movement.to);
+                        }
+
+                        // If hex is blocked cancel the rest of the action
                         if h.matches_filter(
                             &BLOCKING_ENV_TYPES.to_vec(),
                             &BLOCKING_PROP_TYPES.to_vec(),
                         ) {
-                            //Validation?
+                            unit_actions.attacks.clear();
+                            unit_actions.movements.clear();
+                            continue;
                         }
 
-                        // Collect effects
+                        // move unit and collect effects
                         u.effects.extend_from_slice(&h.effects);
+                        u.pos += movement.to;
                     }
                 }
             }
         }
     }
-    fn apply_attacks(&mut self, attacks: HashMap<[usize; 2], Vec<QueuedAttack>>) {
+    fn apply_attacks(&mut self, players_actions: &mut Vec<PlayerActions>) {
         let (hex_space, _) = self;
 
         hex_space.apply_attacks(
-            attacks
+            players_actions
                 .iter()
-                .flat_map(|(_, attacks)| attacks.clone())
+                .flat_map(|player_actions| {
+                    player_actions
+                        .actions
+                        .iter()
+                        .flat_map(|(_, unit_actions)| unit_actions.attacks.clone())
+                })
                 .collect(),
         );
+
+        for player_actions in players_actions.iter_mut() {
+            for (_, unit_actions) in player_actions.actions.iter_mut() {
+                unit_actions.attacks.clear();
+            }
+        }
     }
 
     fn apply_hex_effects(&mut self) {
@@ -74,8 +107,9 @@ pub trait Apply {
     }
     fn apply_movement_step(
         &mut self,
-        movements: &mut HashMap<[usize; 2], VecDeque<QueuedMovement>>,
+        player_actions: &mut Vec<PlayerActions>,
+        occupied: &mut Vec<IVec3>,
     );
-    fn apply_attacks(&mut self, attacks: HashMap<[usize; 2], Vec<QueuedAttack>>);
+    fn apply_attacks(&mut self, player_actions: &mut Vec<PlayerActions>);
     fn apply_hex_effects(&mut self);
 }

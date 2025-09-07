@@ -1,7 +1,7 @@
 use std::fmt::Debug;
 
 use bevy::{
-    app::{App, Last, Plugin, Update},
+    app::{App, Last, Plugin},
     ecs::{
         event::{Event, EventReader, EventWriter},
         schedule::{IntoScheduleConfigs, common_conditions::resource_exists},
@@ -9,21 +9,28 @@ use bevy::{
     },
     input::{ButtonInput, keyboard::KeyCode},
     log::info,
-    pbr::LightKeyCache,
 };
+use common::debug::DebugSystems;
 
 use crate::{
-    // actions::events::{QueueAttackEv, QueueMovementEv},
     config::MasterConfig,
-    debug::{resource::*, state::StateDebugPlugin},
+    debug::resource::*,
     highlight::event::*,
-    state_machine::{net_sm::event::ConnectEv, turn_sm::event::*},
+    state_machine::{
+        game_sm::state::GameState,
+        net_sm::{event::ConnectEv, state::NetState},
+        turn_sm::{event::*, state::TurnState},
+    },
 };
 
 pub struct DebugPlugin;
 impl Plugin for DebugPlugin {
     fn build(&self, app: &mut bevy::app::App) {
-        app.add_plugins((DebugShortcutPlugin, EventDebugPlugin, StateDebugPlugin));
+        app.add_plugins((DebugShortcutPlugin, EventDebugPlugin));
+
+        DebugSystems::register_log_state::<TurnState>(app);
+        DebugSystems::register_log_state::<GameState>(app);
+        DebugSystems::register_log_state::<NetState>(app);
     }
 }
 

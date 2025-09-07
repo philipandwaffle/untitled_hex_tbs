@@ -1,3 +1,3 @@
 pub mod event;
 pub mod plugin;
-mod state;
+pub mod state;

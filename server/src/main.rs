@@ -7,9 +7,13 @@ use bevy::{
     window::{Window, WindowMode, WindowPlugin},
 };
 
-use crate::{net::plugin::NetPlugin, state_machine::plugin::SMPlugin, ui::plugin::UIPlugin};
+use crate::{
+    debug::plugin::DebugPlugin, net::plugin::NetPlugin, state_machine::plugin::SMPlugin,
+    ui::plugin::UIPlugin,
+};
 
 mod consts;
+mod debug;
 mod net;
 mod state_machine;
 mod ui;
@@ -45,6 +49,7 @@ fn main() {
         NetPlugin,
         SMPlugin,
         UIPlugin,
+        DebugPlugin,
     ));
 
     app.run();

@@ -17,7 +17,10 @@ use bevy::{
 };
 use bevy_renet::renet::ServerEvent;
 use common::{
-    actions::{queued_actions::QueuedMovement, resource::PlayerActions},
+    actions::{
+        queued_actions::QueuedMovement,
+        resource::{PlayerActions, PlayersActions},
+    },
     net::{
         event::{ClientEv, NetMessage, Payload, PlayerEv, Recipient},
         game_state::GameState,
@@ -251,12 +254,12 @@ fn apply_actions(
 fn send_players_actions(player_list: ResMut<PlayerList>, mut message: EventWriter<NetMessage>) {
     message.write(NetMessage::new(
         Recipient::AllClients,
-        Payload::PlayerEvent(PlayerEv::Turns(
+        Payload::PlayerEvent(PlayerEv::Turns(PlayersActions(
             player_list
                 .inner
                 .iter()
                 .map(|p| p.actions.clone().unwrap_or_default())
                 .collect(),
-        )),
+        ))),
     ));
 }

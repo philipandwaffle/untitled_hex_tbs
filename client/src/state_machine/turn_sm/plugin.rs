@@ -3,11 +3,13 @@ use bevy::{
     ecs::{
         event::{Event, EventReader, EventWriter},
         schedule::{Condition, IntoScheduleConfigs, common_conditions::resource_changed},
-        system::{Res, ResMut},
+        system::{Commands, Res, ResMut},
+        world,
     },
     input::{ButtonInput, mouse::MouseButton},
     state::{
         app::AppExtStates,
+        commands,
         condition::in_state,
         state::{NextState, OnEnter, OnExit},
     },
@@ -16,11 +18,12 @@ use bevy::{
 use common::{
     actions::{
         queued_actions::{QueuedAttack, QueuedMovement},
-        resource::PlayerActions,
+        resource::{PlayerActions, PlayersActions},
     },
     consts::{BLOCKING_ENV_TYPES, BLOCKING_PROP_TYPES},
     net::event::{NetMessage, Payload, PlayerEv, Recipient},
     world::{
+        Apply,
         attack::rangefinder::Rangefinder,
         hex_map::hex_space::HexSpace,
         unit::{group::Groups, unit::Unit},
@@ -56,7 +59,7 @@ impl Plugin for TurnSMPlugin {
             .insert_resource(TurnData::default())
             .init_state::<TurnState>()
             .add_systems(Update, load_game.run_if(in_state(TurnState::Disabled)))
-            .add_systems(OnEnter(TurnState::AwaitPlayerTurns), end_turn)
+            .add_systems(OnEnter(TurnState::AwaitPlayersTurns), end_turn)
             .add_systems(First, select_unit.run_if(in_state(TurnState::SelectUnit)))
             .add_systems(
                 OnEnter(TurnState::QueueMovement),
@@ -79,12 +82,16 @@ impl Plugin for TurnSMPlugin {
             .add_systems(
                 First,
                 (|ev: EventReader<EndTurnEv>, states: ResMut<NextState<TurnState>>| {
-                    SMPlugin::change_state_event(ev, states, TurnState::AwaitPlayerTurns);
+                    SMPlugin::change_state_event(ev, states, TurnState::AwaitPlayersTurns);
                 })
                 .run_if(
                     SMPlugin::not_in_state(TurnState::Disabled)
-                        .or(SMPlugin::not_in_state(TurnState::AwaitPlayerTurns)),
+                        .or(SMPlugin::not_in_state(TurnState::AwaitPlayersTurns)),
                 ),
+            )
+            .add_systems(
+                First,
+                insert_player_turns.run_if(in_state(TurnState::AwaitPlayersTurns)),
             )
             .add_systems(PreUpdate, update_turn_data);
     }
@@ -308,7 +315,29 @@ fn end_turn(
     ));
 }
 
-fn apply_actions(player_turns: EventReader<ApplyPlayerActionsEv>) {}
+fn insert_player_turns(
+    mut commands: Commands,
+    mut players_turns_ev: EventReader<ApplyPlayerActionsEv>,
+    mut next_state: ResMut<NextState<TurnState>>,
+) {
+    if players_turns_ev.is_empty() {
+        return;
+    }
+
+    let players_turns = players_turns_ev.read().last().unwrap().turns.clone();
+    next_state.set(TurnState::ApplyPlayersTurns);
+    commands.insert_resource(PlayersActions(players_turns));
+}
+fn apply_player_turns(
+    mut hex_space: ResMut<HexSpace>,
+    mut units: ResMut<Groups<Unit>>,
+    mut players_actions: ResMut<PlayersActions>,
+) {
+    let mut world = (hex_space.into_inner(), units.into_inner());
+
+    let mut occupied = vec![];
+    world.apply_movement_step(&mut players_actions.0, &mut occupied);
+}
 
 fn update_turn_data(
     mut turn_data: ResMut<TurnData>,

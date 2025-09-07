@@ -6,6 +6,9 @@ use serde::{Deserialize, Serialize};
 use crate::actions::queued_actions::{QueuedAttack, QueuedMovement};
 
 #[derive(Debug, Resource, Default, Deserialize, Serialize, Clone)]
+pub struct PlayersActions(pub Vec<PlayerActions>);
+
+#[derive(Debug, Resource, Default, Deserialize, Serialize, Clone)]
 pub struct PlayerActions {
     pub group_id: usize,
     pub actions: HashMap<usize, UnitActions>,

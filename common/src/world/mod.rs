@@ -21,6 +21,21 @@ pub mod hex_map;
 pub mod unit;
 
 impl Apply for (&mut HexSpace, &mut Groups<Unit>) {
+    fn apply_actions(&mut self, mut players_actions: Vec<PlayerActions>) {
+        let mut occupied = vec![];
+
+        while !players_actions.iter().all(|player_actions| {
+            player_actions
+                .actions
+                .iter()
+                .all(|(_, unit_actions)| unit_actions.movements.is_empty())
+        }) {
+            self.apply_movement_step(&mut players_actions, &mut occupied);
+        }
+
+        self.apply_attacks(&mut players_actions);
+        self.apply_hex_effects();
+    }
     fn apply_movement_step(
         &mut self,
         players_actions: &mut Vec<PlayerActions>,
@@ -102,14 +117,15 @@ impl Apply for (&mut HexSpace, &mut Groups<Unit>) {
 }
 
 pub trait Apply {
+    fn apply_actions(&mut self, players_actions: Vec<PlayerActions>);
     fn validate() {
         todo!();
     }
     fn apply_movement_step(
         &mut self,
-        player_actions: &mut Vec<PlayerActions>,
+        players_actions: &mut Vec<PlayerActions>,
         occupied: &mut Vec<IVec3>,
     );
-    fn apply_attacks(&mut self, player_actions: &mut Vec<PlayerActions>);
+    fn apply_attacks(&mut self, players_actions: &mut Vec<PlayerActions>);
     fn apply_hex_effects(&mut self);
 }

@@ -1,9 +1,9 @@
 use std::{any::type_name, fmt::Debug};
 
 use bevy::{
-    app::{App, Plugin, Update},
+    app::{App, Update},
     ecs::{
-        event::{Event, EventReader, EventRegistry},
+        event::{Event, EventReader},
         system::Res,
     },
     log::info,

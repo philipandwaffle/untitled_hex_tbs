@@ -1,5 +1,3 @@
-use std::collections::{HashMap, VecDeque};
-
 use bevy::{
     app::{App, Plugin, Update},
     ecs::{
@@ -12,15 +10,12 @@ use bevy::{
     state::{
         app::AppExtStates,
         condition::in_state,
-        state::{NextState, OnEnter, OnExit},
+        state::{NextState, OnExit},
     },
 };
 use bevy_renet::renet::ServerEvent;
 use common::{
-    actions::{
-        queued_actions::QueuedMovement,
-        resource::{PlayerActions, PlayersActions},
-    },
+    actions::resource::{PlayerActions, PlayersActions},
     net::{
         event::{ClientEv, NetMessage, Payload, PlayerEv, Recipient},
         game_state::GameState,
@@ -33,10 +28,7 @@ use common::{
             hex_map::HexMap,
             hex_space::HexSpace,
         },
-        unit::{
-            group::{self, Groups},
-            unit::Unit,
-        },
+        unit::{group::Groups, unit::Unit},
     },
 };
 use rand::random;

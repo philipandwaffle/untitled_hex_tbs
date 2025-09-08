@@ -5,7 +5,7 @@ use bevy::{
         schedule::{IntoScheduleConfigs, common_conditions::resource_exists},
         system::ResMut,
     },
-    log::{info, trace, warn},
+    log::{trace, warn},
 };
 use bevy_renet::renet::{DefaultChannel, RenetClient, RenetServer};
 

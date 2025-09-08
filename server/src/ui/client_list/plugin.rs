@@ -4,20 +4,14 @@ use bevy::{
     app::{Plugin, Startup, Update},
     ecs::{
         children,
-        entity::Entity,
         event::{EventReader, EventWriter},
-        query::With,
-        system::{Commands, Query},
+        system::Commands,
     },
     prelude::SpawnRelated,
-    ui::{FlexDirection, Overflow},
 };
-use common::{
-    consts::SCROLL_LINE_HEIGHT,
-    ui::{
-        bundle::{ContainerBundle, TextContainer},
-        scrolling_list::{event::ListItemEv, plugin::ScrollingListPlugin},
-    },
+use common::ui::{
+    bundle::{ContainerBundle, TextContainer},
+    scrolling_list::{event::ListItemEv, plugin::ScrollingListPlugin},
 };
 
 use crate::ui::{

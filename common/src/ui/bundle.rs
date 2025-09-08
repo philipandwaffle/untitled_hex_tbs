@@ -2,7 +2,7 @@ use bevy::{
     color::Color,
     ecs::bundle::Bundle,
     render::view::Visibility,
-    text::{TextColor, TextLayout, cosmic_text::Selection},
+    text::{TextColor, TextLayout},
     ui::{
         AlignContent, AlignItems, AlignSelf, BackgroundColor, FlexDirection, JustifyContent,
         JustifyItems, JustifySelf, Node, Overflow, UiRect, Val,
@@ -11,7 +11,10 @@ use bevy::{
     utils::default,
 };
 
-use crate::{consts::{MENU_BUTTON_HOVER, MENU_BUTTON_NORMAL, MENU_BUTTON_PRESS}, ui::component::ButtonColors};
+use crate::{
+    consts::{MENU_BUTTON_HOVER, MENU_BUTTON_NORMAL, MENU_BUTTON_PRESS},
+    ui::component::ButtonColors,
+};
 
 #[derive(Bundle, Default, Clone)]
 pub struct ContainerBundle {

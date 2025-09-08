@@ -7,6 +7,10 @@ use crate::{
         game_sm::{event::*, state::GameState},
         net_sm::{event::*, state::NetState},
         turn_sm::{event::*, state::TurnState},
+        world_sm::{
+            event::{FinishedMoveUnitsEv, MoveUnitsEv},
+            state::WorldState,
+        },
     },
 };
 
@@ -28,6 +32,9 @@ impl Plugin for LoggerPlugin {
         }
         if logging_config.states.net {
             LoggingSystems::register_log_state::<NetState>(app);
+        }
+        if logging_config.states.world {
+            LoggingSystems::register_log_state::<WorldState>(app);
         }
 
         if logging_config.events.highlight {
@@ -52,6 +59,10 @@ impl Plugin for LoggerPlugin {
             LoggingSystems::register_log_event::<SelectAttackEv>(app);
             LoggingSystems::register_log_event::<EndTurnEv>(app);
             LoggingSystems::register_log_event::<ApplyPlayerActionsEv>(app);
+        }
+        if logging_config.events.world_sm {
+            LoggingSystems::register_log_event::<MoveUnitsEv>(app);
+            LoggingSystems::register_log_event::<FinishedMoveUnitsEv>(app);
         }
     }
 }

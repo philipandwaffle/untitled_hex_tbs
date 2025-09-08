@@ -25,6 +25,7 @@ pub struct ClientStates {
     pub turn: bool,
     pub game: bool,
     pub net: bool,
+    pub world: bool,
 }
 
 #[derive(ConfigTag, Serialize, Deserialize, Clone, Copy)]
@@ -33,6 +34,7 @@ pub struct ClientEvents {
     pub game_sm: bool,
     pub net_sm: bool,
     pub turn_sm: bool,
+    pub world_sm: bool,
 }
 
 #[derive(ConfigTag, Serialize, Deserialize, Clone, Copy)]

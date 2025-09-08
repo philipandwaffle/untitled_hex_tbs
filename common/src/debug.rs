@@ -19,7 +19,11 @@ impl LoggingSystems {
         }
     }
     fn log_state<S: States>(s: Res<State<S>>) {
-        info!("Changed {} to {:?}", type_name::<S>(), s.get());
+        info!(
+            "State {} changed to {:?}",
+            type_name::<S>().split("::").last().unwrap(),
+            s.get()
+        );
     }
 
     pub fn register_log_event<E: Event + Debug>(app: &mut App) {
@@ -27,7 +31,7 @@ impl LoggingSystems {
     }
     fn log_event<E: Event + Debug>(mut ev: EventReader<E>) {
         for ev in ev.read() {
-            info!("Read {} with {:?}", type_name::<E>(), ev);
+            info!("Event {} with {:?}", type_name::<E>(), ev);
         }
     }
 }

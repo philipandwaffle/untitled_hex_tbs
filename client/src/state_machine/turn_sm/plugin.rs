@@ -45,6 +45,7 @@ use crate::{
             resource::TurnData,
             state::TurnState,
         },
+        world_sm::{event::MoveUnitsEv, state::WorldState},
     },
     world::{data::WorldData, event::SpawnWorldEv},
 };
@@ -92,6 +93,11 @@ impl Plugin for TurnSMPlugin {
             .add_systems(
                 First,
                 insert_player_turns.run_if(in_state(TurnState::AwaitPlayersTurns)),
+            )
+            .add_systems(
+                First,
+                apply_player_turns
+                    .run_if(in_state(TurnState::ApplyPlayersTurns).and(in_state(WorldState::Idle))),
             )
             .add_systems(PreUpdate, update_turn_data);
     }
@@ -332,11 +338,13 @@ fn apply_player_turns(
     mut hex_space: ResMut<HexSpace>,
     mut units: ResMut<Groups<Unit>>,
     mut players_actions: ResMut<PlayersActions>,
+    mut ev: EventWriter<MoveUnitsEv>,
 ) {
     let mut world = (hex_space.into_inner(), units.into_inner());
 
     let mut occupied = vec![];
     world.apply_movement_step(&mut players_actions.0, &mut occupied);
+    ev.write(MoveUnitsEv);
 }
 
 fn update_turn_data(

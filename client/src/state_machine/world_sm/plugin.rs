@@ -1,0 +1,108 @@
+use bevy::{
+    app::{Plugin, Update},
+    ecs::{
+        entity::Entity,
+        event::EventReader,
+        query::With,
+        schedule::IntoScheduleConfigs,
+        system::{Commands, Query, Res, ResMut},
+    },
+    state::{
+        app::AppExtStates,
+        condition::in_state,
+        state::{NextState, OnEnter},
+    },
+    time::Time,
+    transform::components::Transform,
+};
+use common::world::{
+    hex_map::hex_space::HexSpace,
+    unit::{group::Groups, unit::Unit},
+};
+
+use crate::{
+    consts::UNIT_Z,
+    state_machine::{
+        plugin::SMPlugin,
+        world_sm::{
+            component::Moving,
+            event::{FinishedMoveUnitsEv, MoveUnitsEv},
+            state::WorldState,
+        },
+    },
+    world::unit::component::UnitMarker,
+};
+
+pub struct WorldSMPlugin;
+impl Plugin for WorldSMPlugin {
+    fn build(&self, app: &mut bevy::app::App) {
+        app.init_state::<WorldState>()
+            .add_event::<MoveUnitsEv>()
+            .add_event::<FinishedMoveUnitsEv>()
+            .add_systems(
+                Update,
+                (|ev: EventReader<MoveUnitsEv>, states: ResMut<NextState<WorldState>>| {
+                    SMPlugin::change_state_event(ev, states, WorldState::MoveUnits);
+                })
+                .run_if(in_state(WorldState::Idle)),
+            )
+            .add_systems(Update, Self::update_moving)
+            .add_systems(OnEnter(WorldState::MoveUnits), Self::move_units)
+            .add_systems(
+                Update,
+                Self::units_moved.run_if(in_state(WorldState::MoveUnits)),
+            );
+    }
+}
+impl WorldSMPlugin {
+    fn update_moving(
+        mut commands: Commands,
+        mut moving: Query<(Entity, &mut Transform, &mut Moving)>,
+        time: Res<Time>,
+    ) {
+        let delta = time.delta();
+        for (ent, mut trans, mut m) in moving.iter_mut() {
+            m.timer.tick(delta);
+
+            let progress = (m.timer.elapsed_secs() * m.speed).clamp(0.0, 1.0);
+            trans.translation = m.from.lerp(m.to, progress).extend(UNIT_Z);
+
+            if progress == 1.0 {
+                commands.entity(ent).remove::<Moving>();
+            }
+        }
+    }
+
+    fn move_units(
+        mut commands: Commands,
+        units_q: Query<&Transform, With<UnitMarker>>,
+        hex_space: Res<HexSpace>,
+        unit_ents: Res<Groups<Entity>>,
+        units: Res<Groups<Unit>>,
+    ) {
+        for group_i in 0..units.inner.len() {
+            for unit_i in 0..units.inner[group_i].len() {
+                let unit_id = [group_i, unit_i];
+
+                let unit = units.get_unit(&unit_id);
+                let ent = unit_ents.get_unit(&unit_id);
+
+                if let Ok(trans) = units_q.get(*ent) {
+                    commands.entity(*ent).insert(Moving::new(
+                        1.0,
+                        trans.translation.truncate(),
+                        hex_space.ihex_to_pixel(unit.pos),
+                    ));
+                }
+            }
+        }
+    }
+    fn units_moved(
+        moving: Query<(), (With<Moving>, With<UnitMarker>)>,
+        mut next_state: ResMut<NextState<WorldState>>,
+    ) {
+        if moving.iter().len() == 0 {
+            next_state.set(WorldState::Idle);
+        }
+    }
+}

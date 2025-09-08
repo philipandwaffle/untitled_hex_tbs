@@ -6,6 +6,6 @@ pub enum NetState {
     #[default]
     AwaitClientConnections,
     AwaitClientActions,
-    ValidateActions,
+    ProcessActions,
     EndGame,
 }

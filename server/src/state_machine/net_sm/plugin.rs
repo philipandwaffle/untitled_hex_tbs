@@ -4,7 +4,7 @@ use bevy::{
     app::{App, Plugin, Update},
     ecs::{
         event::{EventReader, EventWriter},
-        schedule::IntoScheduleConfigs,
+        schedule::{Condition, IntoScheduleConfigs, common_conditions::resource_changed},
         system::{Commands, Res, ResMut},
     },
     log::info,
@@ -65,8 +65,16 @@ impl Plugin for NetSMPlugin {
             .add_systems(OnExit(NetState::AwaitClientConnections), start_game)
             .add_systems(
                 Update,
-                (receive_player_actions, players_finished)
+                receive_player_actions
                     .run_if(in_state(NetState::AwaitClientActions))
+                    .chain(),
+            )
+            .add_systems(
+                Update,
+                players_finished
+                    .run_if(
+                        in_state(NetState::AwaitClientActions).and(resource_changed::<PlayerList>),
+                    )
                     .chain(),
             )
             .add_systems(
@@ -229,7 +237,7 @@ fn players_finished(player_list: Res<PlayerList>, mut next_state: ResMut<NextSta
         .iter()
         .all(|player| player.actions.is_some())
     {
-        next_state.set(NetState::AwaitClientActions);
+        next_state.set(NetState::ProcessActions);
     }
 }
 

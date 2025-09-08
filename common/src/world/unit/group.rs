@@ -1,15 +1,9 @@
-use std::{
-    collections::HashMap,
-    ops::{Index, IndexMut},
-};
+use std::ops::{Index, IndexMut};
 
-use bevy::{
-    ecs::resource::Resource,
-    math::{HasTangent, IVec3},
-};
+use bevy::{ecs::resource::Resource, math::IVec3};
 use serde::{Deserialize, Serialize};
 
-use crate::{actions::queued_actions::QueuedMovement, world::unit::unit::Unit};
+use crate::world::unit::unit::Unit;
 
 #[derive(Debug, Clone, Resource, Serialize, Deserialize)]
 pub struct Groups<T> {

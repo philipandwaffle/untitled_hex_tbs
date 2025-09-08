@@ -1,10 +1,8 @@
-use std::collections::{HashMap, VecDeque};
-
 use bevy::{
     app::{App, Plugin, Update},
     ecs::{
         event::{EventReader, EventWriter},
-        schedule::IntoScheduleConfigs,
+        schedule::{Condition, IntoScheduleConfigs, common_conditions::resource_changed},
         system::{Commands, Res, ResMut},
     },
     log::info,
@@ -12,12 +10,12 @@ use bevy::{
     state::{
         app::AppExtStates,
         condition::in_state,
-        state::{NextState, OnEnter, OnExit},
+        state::{NextState, OnExit},
     },
 };
 use bevy_renet::renet::ServerEvent;
 use common::{
-    actions::{queued_actions::QueuedMovement, resource::PlayerActions},
+    actions::resource::{PlayerActions, PlayersActions},
     net::{
         event::{ClientEv, NetMessage, Payload, PlayerEv, Recipient},
         game_state::GameState,
@@ -30,10 +28,7 @@ use common::{
             hex_map::HexMap,
             hex_space::HexSpace,
         },
-        unit::{
-            group::{self, Groups},
-            unit::Unit,
-        },
+        unit::{group::Groups, unit::Unit},
     },
 };
 use rand::random;
@@ -62,8 +57,16 @@ impl Plugin for NetSMPlugin {
             .add_systems(OnExit(NetState::AwaitClientConnections), start_game)
             .add_systems(
                 Update,
-                (receive_player_actions, players_finished)
+                receive_player_actions
                     .run_if(in_state(NetState::AwaitClientActions))
+                    .chain(),
+            )
+            .add_systems(
+                Update,
+                players_finished
+                    .run_if(
+                        in_state(NetState::AwaitClientActions).and(resource_changed::<PlayerList>),
+                    )
                     .chain(),
             )
             .add_systems(
@@ -160,37 +163,40 @@ fn start_game(
             .insert(hex, Hex::default().with_env(env_type).with_props(props));
     }
 
-    let groups = Groups::new(vec![vec![
-        Unit::new(
-            ivec3(-6, 0, 6),
-            10,
-            10,
-            4,
-            [Gunshot.as_attack(), Grenade.as_attack(), Melee.as_attack()],
-        ),
-        Unit::new(
-            ivec3(-6, 6, 0),
-            10,
-            10,
-            4,
-            [Gunshot.as_attack(), Grenade.as_attack(), Melee.as_attack()],
-        ),
-    ],vec![
-        Unit::new(
-            ivec3(6, 0, -6),
-            10,
-            10,
-            4,
-            [Gunshot.as_attack(), Grenade.as_attack(), Melee.as_attack()],
-        ),
-        Unit::new(
-            ivec3(6, -6, 0),
-            10,
-            10,
-            4,
-            [Gunshot.as_attack(), Grenade.as_attack(), Melee.as_attack()],
-        ),
-    ]]);
+    let groups = Groups::new(vec![
+        vec![
+            Unit::new(
+                ivec3(-6, 0, 6),
+                10,
+                10,
+                4,
+                [Gunshot.as_attack(), Grenade.as_attack(), Melee.as_attack()],
+            ),
+            Unit::new(
+                ivec3(-6, 6, 0),
+                10,
+                10,
+                4,
+                [Gunshot.as_attack(), Grenade.as_attack(), Melee.as_attack()],
+            ),
+        ],
+        vec![
+            Unit::new(
+                ivec3(6, 0, -6),
+                10,
+                10,
+                4,
+                [Gunshot.as_attack(), Grenade.as_attack(), Melee.as_attack()],
+            ),
+            Unit::new(
+                ivec3(6, -6, 0),
+                10,
+                10,
+                4,
+                [Gunshot.as_attack(), Grenade.as_attack(), Melee.as_attack()],
+            ),
+        ],
+    ]);
 
     for (client_id, group_id) in clients.inner.iter() {
         message.write(NetMessage::new(
@@ -223,52 +229,37 @@ fn players_finished(player_list: Res<PlayerList>, mut next_state: ResMut<NextSta
         .iter()
         .all(|player| player.actions.is_some())
     {
-        next_state.set(NetState::AwaitClientActions);
+        next_state.set(NetState::ProcessActions);
     }
 }
 
-// This is unholy,
-// Passing to future phil to worry about ;-;
 fn apply_actions(
     hex_space: ResMut<HexSpace>,
     groups: ResMut<Groups<Unit>>,
     player_list: Res<PlayerList>,
 ) {
-    // let mut player_actions = PlayerActions::default();
+    // Collect players actions
+    let players_actions = player_list
+        .inner
+        .iter()
+        .filter(|p| p.actions.is_some())
+        .map(|p| p.actions.clone().unwrap())
+        .collect::<Vec<PlayerActions>>();
 
-    // // merge player actions
-    // for player in player_list.inner.iter() {
-    //     let p = player.clone();
+    let mut world = (hex_space.into_inner(), groups.into_inner());
 
-    //     if let Some(actions) = p.actions {
-    //         for (unit_id, movement) in actions.movements {
-    //             player_actions.movements.insert(unit_id, movement);
-    //         }
-
-    //         for (unit_id, attacks) in actions.attacks {
-    //             player_actions.attacks.insert(unit_id, attacks);
-    //         }
-    //     }
-    // }
-
-    // let mut world = (hex_space.into_inner(), groups.into_inner());
-
-    // world.apply_hex_effects();
-    // while player_actions.movements.iter().all(|(_, m)| !m.is_empty()) {
-    //     world.apply_movement_step(&mut player_actions.movements);
-    // }
-    // world.apply_attacks(player_actions.attacks);
+    world.apply_actions(players_actions);
 }
 
-fn send_players_actions(mut player_list: ResMut<PlayerList>, mut message: EventWriter<NetMessage>) {
+fn send_players_actions(player_list: ResMut<PlayerList>, mut message: EventWriter<NetMessage>) {
     message.write(NetMessage::new(
         Recipient::AllClients,
-        Payload::PlayerEvent(PlayerEv::Turns(
+        Payload::PlayerEvent(PlayerEv::Turns(PlayersActions(
             player_list
                 .inner
                 .iter()
                 .map(|p| p.actions.clone().unwrap_or_default())
                 .collect(),
-        )),
+        ))),
     ));
 }

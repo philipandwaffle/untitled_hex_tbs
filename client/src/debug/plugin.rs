@@ -1,105 +1,57 @@
-use std::fmt::Debug;
-
-use bevy::{
-    app::{App, Last, Plugin, Update},
-    ecs::{
-        event::{Event, EventReader, EventWriter},
-        schedule::{IntoScheduleConfigs, common_conditions::resource_exists},
-        system::Res,
-    },
-    input::{ButtonInput, keyboard::KeyCode},
-    log::info,
-    pbr::LightKeyCache,
-};
+use bevy::app::Plugin;
+use common::{config::master_config::MasterConfig, debug::LoggingSystems};
 
 use crate::{
-    // actions::events::{QueueAttackEv, QueueMovementEv},
-    config::MasterConfig,
-    debug::{resource::*, state::StateDebugPlugin},
     highlight::event::*,
-    state_machine::{net_sm::event::ConnectEv, turn_sm::event::*},
+    state_machine::{
+        game_sm::{event::*, state::GameState},
+        net_sm::{event::*, state::NetState},
+        turn_sm::{event::*, state::TurnState},
+    },
 };
 
-pub struct DebugPlugin;
-impl Plugin for DebugPlugin {
+pub struct LoggerPlugin;
+impl Plugin for LoggerPlugin {
     fn build(&self, app: &mut bevy::app::App) {
-        app.add_plugins((DebugShortcutPlugin, EventDebugPlugin, StateDebugPlugin));
-    }
-}
-
-pub struct DebugShortcutPlugin;
-impl DebugShortcutPlugin {
-    fn connect_to_server(input: Res<ButtonInput<KeyCode>>, mut ev: EventWriter<ConnectEv>) {
-        if input.just_released(KeyCode::Numpad0) {
-            ev.write(ConnectEv);
-        }
-    }
-}
-impl Plugin for DebugShortcutPlugin {
-    fn build(&self, app: &mut App) {
-        // app.add_systems(Update, Self::connect_to_server);
-    }
-}
-
-pub struct EventDebugPlugin;
-impl Plugin for EventDebugPlugin {
-    fn build(&self, app: &mut App) {
-        let events = app
+        let logging_config = app
             .world()
             .get_resource::<MasterConfig>()
             .unwrap()
-            .debug
-            .events;
+            .logging
+            .client;
 
-        if events.select_unit_ev {
-            app.insert_resource(DebugSelectUnitEv);
+        if logging_config.states.turn {
+            LoggingSystems::register_log_state::<TurnState>(app);
         }
-        if events.select_attack_ev {
-            app.insert_resource(DebugSelectAttackEv);
+        if logging_config.states.game {
+            LoggingSystems::register_log_state::<GameState>(app);
         }
-        if events.clear_layer_ev {
-            app.insert_resource(DebugClearLayerEv);
-        }
-        if events.update_hover_ev {
-            app.insert_resource(DebugUpdateHoverEv);
-        }
-        if events.update_traversable_ev {
-            app.insert_resource(DebugUpdateTraversableEv);
-        }
-        if events.update_attackable_ev {
-            app.insert_resource(DebugUpdateAttackableEv);
-        }
-        if events.update_attacking_ev {
-            app.insert_resource(DebugUpdateAttackingEv);
-        }
-        if events.queue_movement_ev {
-            app.insert_resource(DebugQueueMovementEv);
-        }
-        if events.queue_attack_ev {
-            app.insert_resource(DebugQueueAttackEv);
+        if logging_config.states.net {
+            LoggingSystems::register_log_state::<NetState>(app);
         }
 
-        app.add_systems(
-            Last,
-            (
-                debug_event::<SelectUnitEv>.run_if(resource_exists::<DebugSelectUnitEv>),
-                debug_event::<SelectAttackEv>.run_if(resource_exists::<DebugSelectAttackEv>),
-                debug_event::<ClearLayerEv>.run_if(resource_exists::<DebugClearLayerEv>),
-                debug_event::<UpdateHoverEv>.run_if(resource_exists::<DebugUpdateHoverEv>),
-                debug_event::<UpdateTraversableEv>
-                    .run_if(resource_exists::<DebugUpdateTraversableEv>),
-                debug_event::<UpdateAttackableEv>
-                    .run_if(resource_exists::<DebugUpdateAttackableEv>),
-                debug_event::<UpdateAttackingEv>.run_if(resource_exists::<DebugUpdateAttackingEv>),
-                // debug_event::<QueueMovementEv>.run_if(resource_exists::<DebugQueueMovementEv>),
-                // debug_event::<QueueAttackEv>.run_if(resource_exists::<DebugQueueAttackEv>),
-            ),
-        );
-    }
-}
-
-fn debug_event<E: Event + Debug>(mut ev: EventReader<E>) {
-    for e in ev.read() {
-        info!("Received event: {e:?}");
+        if logging_config.events.highlight {
+            LoggingSystems::register_log_event::<ClearLayerEv>(app);
+            LoggingSystems::register_log_event::<UpdateHoverEv>(app);
+            LoggingSystems::register_log_event::<UpdateTraversableEv>(app);
+            LoggingSystems::register_log_event::<UpdateAttackingEv>(app);
+            LoggingSystems::register_log_event::<UpdateAttackableEv>(app);
+        }
+        if logging_config.events.game_sm {
+            LoggingSystems::register_log_event::<StartGameEv>(app);
+            LoggingSystems::register_log_event::<MultiplayerEv>(app);
+            LoggingSystems::register_log_event::<SettingsEv>(app);
+            LoggingSystems::register_log_event::<QuitEv>(app);
+        }
+        if logging_config.events.net_sm {
+            LoggingSystems::register_log_event::<ConnectEv>(app);
+            LoggingSystems::register_log_event::<DisconnectEv>(app);
+        }
+        if logging_config.events.turn_sm {
+            LoggingSystems::register_log_event::<SelectUnitEv>(app);
+            LoggingSystems::register_log_event::<SelectAttackEv>(app);
+            LoggingSystems::register_log_event::<EndTurnEv>(app);
+            LoggingSystems::register_log_event::<ApplyPlayerActionsEv>(app);
+        }
     }
 }

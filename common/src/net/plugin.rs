@@ -5,7 +5,7 @@ use bevy::{
         schedule::{IntoScheduleConfigs, common_conditions::resource_exists},
         system::ResMut,
     },
-    log::{info, warn},
+    log::{trace, warn},
 };
 use bevy_renet::renet::{DefaultChannel, RenetClient, RenetServer};
 
@@ -28,7 +28,7 @@ impl ClientNetPlugin {
     fn send_message(mut server: ResMut<RenetClient>, mut ev: EventReader<NetMessage>) {
         for msg in ev.read() {
             if msg.recipient == Recipient::Server {
-                info!("Sending message to server: {msg:?}");
+                trace!("Sending message to server: {msg:?}");
                 let message =
                     bincode::serde::encode_to_vec(msg.payload.clone(), bincode::config::standard())
                         .unwrap();
@@ -44,7 +44,7 @@ impl ClientNetPlugin {
                 bincode::serde::decode_from_slice(&message, bincode::config::standard())
                     .unwrap()
                     .0;
-            info!("Received message from server: {:?}", payload);
+            trace!("Received message from server: {:?}", payload);
 
             ev.write(NetMessage::new(Recipient::Internal, payload));
         }
@@ -71,11 +71,11 @@ impl ServerNetPlugin {
                     .unwrap();
             match msg.recipient {
                 Recipient::AllClients => {
-                    info!("Sending message to all clients: {msg:?}");
+                    trace!("Sending message to all clients: {msg:?}");
                     server.broadcast_message(DefaultChannel::ReliableOrdered, message);
                 }
                 Recipient::Client(client_id) => {
-                    info!("Sending message to client {client_id}: {msg:?}");
+                    trace!("Sending message to client {client_id}: {msg:?}");
                     server.send_message(client_id, DefaultChannel::ReliableOrdered, message);
                 }
                 Recipient::Server => {
@@ -100,7 +100,7 @@ impl ServerNetPlugin {
                         .unwrap()
                         .0;
 
-                info!("Received message from client {client_id}: {payload:?}");
+                trace!("Received message from client {client_id}: {payload:?}");
 
                 ev.write(NetMessage::new(Recipient::Internal, payload));
             }

@@ -9,5 +9,8 @@ bevy_renet.workspace = true
 bincode.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+strum.workspace = true
+strum_macros.workspace = true
 serde_repr = "0.1.20"
+my_derive = { path = "../my_derive" }
 

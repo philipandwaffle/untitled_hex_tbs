@@ -9,7 +9,7 @@ use common::net::{
     plugin::ClientNetPlugin,
 };
 
-use crate::state_machine::game_sm::event::StartGameEv;
+use crate::state_machine::{game_sm::event::StartGameEv, turn_sm::event::ApplyPlayerActionsEv};
 
 pub struct NetPlugin;
 impl Plugin for NetPlugin {
@@ -23,7 +23,7 @@ fn handle_server_messages(
     mut ev: EventReader<NetMessage>,
     mut start_game_ev: EventWriter<StartGameEv>,
     mut client_ev_writer: EventWriter<ClientEv>,
-    mut player_ev_writer: EventWriter<PlayerEv>,
+    mut apply_players_actions_ev_writer: EventWriter<ApplyPlayerActionsEv>,
 ) {
     for ev in ev.read() {
         if ev.recipient != Recipient::Internal {
@@ -43,7 +43,8 @@ fn handle_server_messages(
                     warn!("Received PlayerTurn from server, should only receive PlayerTurns");
                 }
                 PlayerEv::Turns(player_actions) => {
-                    player_ev_writer.write(PlayerEv::Turns(player_actions));
+                    apply_players_actions_ev_writer
+                        .write(ApplyPlayerActionsEv::new(player_actions.0));
                 }
             },
         }

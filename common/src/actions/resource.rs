@@ -1,9 +1,12 @@
 use std::collections::{HashMap, VecDeque};
 
-use bevy::ecs::{event::Event, resource::Resource};
+use bevy::ecs::resource::Resource;
 use serde::{Deserialize, Serialize};
 
 use crate::actions::queued_actions::{QueuedAttack, QueuedMovement};
+
+#[derive(Debug, Resource, Default, Deserialize, Serialize, Clone)]
+pub struct PlayersActions(pub Vec<PlayerActions>);
 
 #[derive(Debug, Resource, Default, Deserialize, Serialize, Clone)]
 pub struct PlayerActions {

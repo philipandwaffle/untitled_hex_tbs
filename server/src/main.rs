@@ -6,10 +6,15 @@ use bevy::{
     utils::default,
     window::{Window, WindowMode, WindowPlugin},
 };
+use common::config::plugin::ConfigPlugin;
 
-use crate::{net::plugin::NetPlugin, state_machine::plugin::SMPlugin, ui::plugin::UIPlugin};
+use crate::{
+    debug::plugin::DebugPlugin, net::plugin::NetPlugin, state_machine::plugin::SMPlugin,
+    ui::plugin::UIPlugin,
+};
 
 mod consts;
+mod debug;
 mod net;
 mod state_machine;
 mod ui;
@@ -42,10 +47,10 @@ fn main() {
                 level: bevy::log::Level::INFO,
                 ..default()
             }),
-        NetPlugin,
-        SMPlugin,
-        UIPlugin,
+        ConfigPlugin::new("config.json"),
     ));
+
+    app.add_plugins((NetPlugin, SMPlugin, UIPlugin, DebugPlugin));
 
     app.run();
 }

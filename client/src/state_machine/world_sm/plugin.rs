@@ -39,6 +39,7 @@ impl Plugin for WorldSMPlugin {
         app.init_state::<WorldState>()
             .add_event::<MoveUnitsEv>()
             .add_event::<FinishedMoveUnitsEv>()
+            .add_systems(Update, Self::update_moving)
             .add_systems(
                 Update,
                 (|ev: EventReader<MoveUnitsEv>, states: ResMut<NextState<WorldState>>| {
@@ -46,7 +47,6 @@ impl Plugin for WorldSMPlugin {
                 })
                 .run_if(in_state(WorldState::Idle)),
             )
-            .add_systems(Update, Self::update_moving)
             .add_systems(OnEnter(WorldState::MoveUnits), Self::move_units)
             .add_systems(
                 Update,
@@ -60,11 +60,13 @@ impl WorldSMPlugin {
         mut moving: Query<(Entity, &mut Transform, &mut Moving)>,
         time: Res<Time>,
     ) {
-        let delta = time.delta();
+        let dt = time.delta_secs();
         for (ent, mut trans, mut m) in moving.iter_mut() {
-            m.timer.tick(delta);
+            println!("Moving");
+            m.elapsed += dt;
 
-            let progress = (m.timer.elapsed_secs() * m.speed).clamp(0.0, 1.0);
+            let progress = (m.elapsed * m.speed).clamp(0.0, 1.0);
+            println!("progress: {progress}");
             trans.translation = m.from.lerp(m.to, progress).extend(UNIT_Z);
 
             if progress == 1.0 {
@@ -102,7 +104,7 @@ impl WorldSMPlugin {
         mut next_state: ResMut<NextState<WorldState>>,
     ) {
         if moving.iter().len() == 0 {
-            next_state.set(WorldState::Idle);
+            // next_state.set(WorldState::Idle);
         }
     }
 }

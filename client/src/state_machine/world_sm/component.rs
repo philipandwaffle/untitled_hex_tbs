@@ -2,7 +2,7 @@ use bevy::{ecs::component::Component, math::Vec2, time::Timer};
 
 #[derive(Component)]
 pub struct Moving {
-    pub timer: Timer,
+    pub elapsed: f32,
     pub speed: f32,
     pub from: Vec2,
     pub to: Vec2,
@@ -10,7 +10,7 @@ pub struct Moving {
 impl Moving {
     pub fn new(speed: f32, from: Vec2, to: Vec2) -> Self {
         return Self {
-            timer: Timer::default(),
+            elapsed: 0.0,
             speed,
             from,
             to,

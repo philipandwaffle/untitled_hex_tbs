@@ -1,0 +1,50 @@
+use bevy::ecs::resource::Resource;
+use serde::{Deserialize, Serialize};
+
+use crate::config::config::ConfigTag;
+use my_derive::ConfigTag;
+
+#[derive(ConfigTag, Serialize, Deserialize, Clone, Copy, Resource)]
+pub struct MasterConfig {
+    pub logging: Logging,
+}
+
+#[derive(ConfigTag, Serialize, Deserialize, Clone, Copy)]
+pub struct Logging {
+    pub server: ServerLogging,
+    pub client: ClientLogging,
+}
+
+#[derive(ConfigTag, Serialize, Deserialize, Clone, Copy)]
+pub struct ClientLogging {
+    pub states: ClientStates,
+    pub events: ClientEvents,
+}
+#[derive(ConfigTag, Serialize, Deserialize, Clone, Copy)]
+pub struct ClientStates {
+    pub turn: bool,
+    pub game: bool,
+    pub net: bool,
+}
+
+#[derive(ConfigTag, Serialize, Deserialize, Clone, Copy)]
+pub struct ClientEvents {
+    pub highlight: bool,
+    pub game_sm: bool,
+    pub net_sm: bool,
+    pub turn_sm: bool,
+}
+
+#[derive(ConfigTag, Serialize, Deserialize, Clone, Copy)]
+pub struct ServerLogging {
+    pub states: ServerStates,
+    pub events: ServerEvents,
+}
+#[derive(ConfigTag, Serialize, Deserialize, Clone, Copy)]
+pub struct ServerStates {
+    pub net: bool,
+}
+#[derive(ConfigTag, Serialize, Deserialize, Clone, Copy)]
+pub struct ServerEvents {
+    pub net_sm: bool,
+}

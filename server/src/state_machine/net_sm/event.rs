@@ -1,4 +1,4 @@
 use bevy::ecs::event::Event;
 
-#[derive(Event)]
+#[derive(Debug, Event)]
 pub struct StartGameEv;

@@ -6,6 +6,7 @@ use bevy::{
     utils::default,
     window::{Window, WindowMode, WindowPlugin},
 };
+use common::config::plugin::ConfigPlugin;
 
 use crate::{
     debug::plugin::DebugPlugin, net::plugin::NetPlugin, state_machine::plugin::SMPlugin,
@@ -46,11 +47,10 @@ fn main() {
                 level: bevy::log::Level::INFO,
                 ..default()
             }),
-        NetPlugin,
-        SMPlugin,
-        UIPlugin,
-        DebugPlugin,
+        ConfigPlugin::new("config.json"),
     ));
+
+    app.add_plugins((NetPlugin, SMPlugin, UIPlugin, DebugPlugin));
 
     app.run();
 }

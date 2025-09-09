@@ -2,6 +2,7 @@ use bevy::{
     app::{Plugin, PostUpdate},
     asset::Assets,
     ecs::{
+        children,
         entity::Entity,
         schedule::{
             Condition, IntoScheduleConfigs,
@@ -10,6 +11,7 @@ use bevy::{
         system::{Commands, Res, ResMut},
     },
     math::vec2,
+    prelude::SpawnRelated,
 };
 use common::world::{
     hex_map::hex_space::HexSpace,
@@ -27,7 +29,7 @@ use crate::{
             component::{APBar, HPBar, MPBar},
             plugin::UnitHUDPlugin,
         },
-        unit_bundle::UnitBundle,
+        unit_bundle::{UnitRootBundle, UnitSpriteBundle},
     },
 };
 
@@ -99,13 +101,14 @@ pub fn spawn_units(
                 .id();
 
             let unit_ent = commands
-                .spawn(UnitBundle::new(
-                    team_i,
-                    hex_space.ihex_to_pixel(groups.inner[team_i][unit_i].pos),
-                    hp_ent,
-                    ap_ent,
-                    mv_ent,
-                    &handles,
+                .spawn((
+                    UnitRootBundle::new(
+                        hex_space.ihex_to_pixel(groups.inner[team_i][unit_i].pos),
+                        hp_ent,
+                        ap_ent,
+                        mv_ent,
+                    ),
+                    children![UnitSpriteBundle::new(team_i, &handles)],
                 ))
                 .add_children(&[hp_ent, ap_ent, mv_ent])
                 .id();

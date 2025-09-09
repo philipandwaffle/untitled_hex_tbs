@@ -30,7 +30,7 @@ use crate::{
             state::WorldState,
         },
     },
-    world::unit::component::UnitMarker,
+    world::unit::component::UnitRoot,
 };
 
 pub struct WorldSMPlugin;
@@ -62,11 +62,8 @@ impl WorldSMPlugin {
     ) {
         let dt = time.delta_secs();
         for (ent, mut trans, mut m) in moving.iter_mut() {
-            println!("Moving");
             m.elapsed += dt;
-
             let progress = (m.elapsed * m.speed).clamp(0.0, 1.0);
-            println!("progress: {progress}");
             trans.translation = m.from.lerp(m.to, progress).extend(UNIT_Z);
 
             if progress == 1.0 {
@@ -77,7 +74,7 @@ impl WorldSMPlugin {
 
     fn move_units(
         mut commands: Commands,
-        units_q: Query<&Transform, With<UnitMarker>>,
+        units_q: Query<&Transform, With<UnitRoot>>,
         hex_space: Res<HexSpace>,
         unit_ents: Res<Groups<Entity>>,
         units: Res<Groups<Unit>>,
@@ -90,17 +87,19 @@ impl WorldSMPlugin {
                 let ent = unit_ents.get_unit(&unit_id);
 
                 if let Ok(trans) = units_q.get(*ent) {
-                    commands.entity(*ent).insert(Moving::new(
+                    let moving = Moving::new(
                         1.0,
                         trans.translation.truncate(),
                         hex_space.ihex_to_pixel(unit.pos),
-                    ));
+                    );
+                    println!("{:?}", moving);
+                    commands.entity(*ent).insert(moving);
                 }
             }
         }
     }
     fn units_moved(
-        moving: Query<(), (With<Moving>, With<UnitMarker>)>,
+        moving: Query<(), (With<Moving>, With<UnitRoot>)>,
         mut next_state: ResMut<NextState<WorldState>>,
     ) {
         if moving.iter().len() == 0 {

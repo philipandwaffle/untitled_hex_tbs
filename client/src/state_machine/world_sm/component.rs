@@ -1,6 +1,6 @@
-use bevy::{ecs::component::Component, math::Vec2, time::Timer};
+use bevy::{ecs::component::Component, math::Vec2};
 
-#[derive(Component)]
+#[derive(Debug, Component)]
 pub struct Moving {
     pub elapsed: f32,
     pub speed: f32,

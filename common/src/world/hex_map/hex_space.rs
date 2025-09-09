@@ -47,8 +47,8 @@ impl HexSpace {
         return self.hex_to_pixel(vec3(hex.x as f32, hex.y as f32, hex.z as f32));
     }
     pub fn hex_to_pixel(&self, hex: Vec3) -> Vec2 {
-        let x = (ORIENTATION[0] * hex.x + ORIENTATION[1] * hex.y) * self.size.x;
-        let y = (ORIENTATION[2] * hex.x + ORIENTATION[3] * hex.y) * self.size.y;
+        let x = 1.5 * hex.x * self.size.x;
+        let y = ((SQRT_3 / 2.0 * hex.x) + (SQRT_3 * hex.y)) * self.size.y;
 
         return self.origin + vec2(x, y);
     }
@@ -59,8 +59,8 @@ impl HexSpace {
             (pos.y - self.origin.y) / self.size.y,
         );
 
-        let q = ORIENTATION[4] * pt.x + ORIENTATION[5] * pt.y;
-        let r = ORIENTATION[6] * pt.x + ORIENTATION[7] * pt.y;
+        let q = 2.0 / 3.0 * pt.x;
+        let r = (-1.0 / 3.0 * pt.x) + (SQRT_3 / 3.0 * pt.y);
 
         return vec3(q, r, -q - r).hex_round();
     }

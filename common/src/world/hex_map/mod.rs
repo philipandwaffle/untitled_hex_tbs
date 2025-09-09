@@ -4,12 +4,23 @@ pub mod hex_space;
 
 #[cfg(test)]
 mod test_hex_space {
-    use bevy::math::IVec3;
+    use bevy::math::{IVec3, Vec2, ivec3, vec2};
 
     use crate::world::hex_map::{
         hex::{env::r#type::EnvType, hex::Hex, hex_extension::ICubeHex},
-        hex_map::HexMap,
+        hex_map::{HexMap, NEIGHBOURS},
+        hex_space::HexSpace,
     };
+
+    #[test]
+    fn ihex_to_pixel() {
+        let hex_space = HexSpace::new(vec2(1.0, 1.0), Vec2::ZERO);
+        for hex in NEIGHBOURS {
+            let pixel = hex_space.ihex_to_pixel(hex);
+            println!("hex {hex} = pixel {pixel}");
+            assert_eq!(hex_space.pixel_to_ihex(pixel), hex);
+        }
+    }
 
     #[test]
     fn flood_fill_dist() {

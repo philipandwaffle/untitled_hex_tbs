@@ -1,3 +1,5 @@
+use std::{thread::sleep, time::Duration};
+
 use bevy::{
     app::{App, Plugin, Update},
     ecs::{
@@ -145,13 +147,13 @@ fn start_game(
     // let hexes = space.map.flood_fill(IVec3::ZERO, 10, &vec![], &vec![]);
     let hexes = HexMap::<Hex>::fill(IVec3::ZERO, 10);
     for hex in hexes {
-        let env_type = if random::<f32>() <= 0.1 {
+        let env_type = if random::<f32>() <= -0.1 {
             EnvType::Water
         } else {
             EnvType::Grass
         };
 
-        let props = if random::<f32>() <= 0.2 {
+        let props = if random::<f32>() <= -0.2 {
             vec![PropType::Wall]
         } else {
             vec![]
@@ -166,36 +168,36 @@ fn start_game(
     let groups = Groups::new(vec![
         vec![
             Unit::new(
-                ivec3(-6, 0, 6),
+                ivec3(0, -1, 1),
                 10,
                 10,
                 4,
                 [Gunshot.as_attack(), Grenade.as_attack(), Melee.as_attack()],
             ),
-            Unit::new(
-                ivec3(-6, 6, 0),
-                10,
-                10,
-                4,
-                [Gunshot.as_attack(), Grenade.as_attack(), Melee.as_attack()],
-            ),
+            // Unit::new(
+            //     ivec3(-6, 6, 0),
+            //     10,
+            //     10,
+            //     4,
+            //     [Gunshot.as_attack(), Grenade.as_attack(), Melee.as_attack()],
+            // ),
         ],
-        vec![
-            Unit::new(
-                ivec3(6, 0, -6),
-                10,
-                10,
-                4,
-                [Gunshot.as_attack(), Grenade.as_attack(), Melee.as_attack()],
-            ),
-            Unit::new(
-                ivec3(6, -6, 0),
-                10,
-                10,
-                4,
-                [Gunshot.as_attack(), Grenade.as_attack(), Melee.as_attack()],
-            ),
-        ],
+        // vec![
+        //     Unit::new(
+        //         ivec3(6, 0, -6),
+        //         10,
+        //         10,
+        //         4,
+        //         [Gunshot.as_attack(), Grenade.as_attack(), Melee.as_attack()],
+        //     ),
+        //     Unit::new(
+        //         ivec3(6, -6, 0),
+        //         10,
+        //         10,
+        //         4,
+        //         [Gunshot.as_attack(), Grenade.as_attack(), Melee.as_attack()],
+        //     ),
+        // ],
     ]);
 
     for (client_id, group_id) in clients.inner.iter() {
@@ -252,6 +254,9 @@ fn apply_actions(
 }
 
 fn send_players_actions(player_list: ResMut<PlayerList>, mut message: EventWriter<NetMessage>) {
+    // Easy 'fix' to wait for client to get into correct state
+    sleep(Duration::from_secs(1));
+
     message.write(NetMessage::new(
         Recipient::AllClients,
         Payload::PlayerEvent(PlayerEv::Turns(PlayersActions(

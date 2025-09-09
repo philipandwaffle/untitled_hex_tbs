@@ -6,5 +6,7 @@ pub enum WorldState {
     #[default]
     Idle,
     MoveUnits,
+    MovingUnits,
     Attack,
+    Attacking,
 }

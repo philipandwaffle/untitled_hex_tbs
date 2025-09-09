@@ -15,9 +15,13 @@ use bevy::{
     time::Time,
     transform::components::Transform,
 };
-use common::world::{
-    hex_map::hex_space::HexSpace,
-    unit::{group::Groups, unit::Unit},
+use common::{
+    actions::resource::PlayersActions,
+    world::{
+        Apply,
+        hex_map::hex_space::HexSpace,
+        unit::{group::Groups, unit::Unit},
+    },
 };
 
 use crate::{
@@ -26,7 +30,7 @@ use crate::{
         plugin::SMPlugin,
         world_sm::{
             component::Moving,
-            event::{FinishedMoveUnitsEv, MoveUnitsEv},
+            event::{ApplyPlayersActionsEv, FinishedMoveUnitsEv, MoveUnitsEv},
             state::WorldState,
         },
     },
@@ -37,20 +41,25 @@ pub struct WorldSMPlugin;
 impl Plugin for WorldSMPlugin {
     fn build(&self, app: &mut bevy::app::App) {
         app.init_state::<WorldState>()
+            .add_event::<ApplyPlayersActionsEv>()
             .add_event::<MoveUnitsEv>()
             .add_event::<FinishedMoveUnitsEv>()
             .add_systems(Update, Self::update_moving)
             .add_systems(
                 Update,
-                (|ev: EventReader<MoveUnitsEv>, states: ResMut<NextState<WorldState>>| {
+                (|ev: EventReader<ApplyPlayersActionsEv>,
+                  states: ResMut<NextState<WorldState>>| {
                     SMPlugin::change_state_event(ev, states, WorldState::MoveUnits);
                 })
                 .run_if(in_state(WorldState::Idle)),
             )
-            .add_systems(OnEnter(WorldState::MoveUnits), Self::move_units)
+            .add_systems(
+                OnEnter(WorldState::MoveUnits),
+                (Self::apply_movement_step, Self::move_units).chain(),
+            )
             .add_systems(
                 Update,
-                Self::units_moved.run_if(in_state(WorldState::MoveUnits)),
+                Self::units_moved.run_if(in_state(WorldState::MovingUnits)),
             );
     }
 }
@@ -71,6 +80,16 @@ impl WorldSMPlugin {
             }
         }
     }
+    fn apply_movement_step(
+        mut hex_space: ResMut<HexSpace>,
+        mut units: ResMut<Groups<Unit>>,
+        mut players_actions: ResMut<PlayersActions>,
+    ) {
+        let mut world = (hex_space.into_inner(), units.into_inner());
+
+        let mut occupied = vec![];
+        world.apply_movement_step(&mut players_actions.0, &mut occupied);
+    }
 
     fn move_units(
         mut commands: Commands,
@@ -78,6 +97,7 @@ impl WorldSMPlugin {
         hex_space: Res<HexSpace>,
         unit_ents: Res<Groups<Entity>>,
         units: Res<Groups<Unit>>,
+        mut next_state: ResMut<NextState<WorldState>>,
     ) {
         for group_i in 0..units.inner.len() {
             for unit_i in 0..units.inner[group_i].len() {
@@ -97,13 +117,15 @@ impl WorldSMPlugin {
                 }
             }
         }
+
+        next_state.set(WorldState::MovingUnits);
     }
     fn units_moved(
         moving: Query<(), (With<Moving>, With<UnitRoot>)>,
         mut next_state: ResMut<NextState<WorldState>>,
     ) {
         if moving.iter().len() == 0 {
-            // next_state.set(WorldState::Idle);
+            next_state.set(WorldState::MoveUnits);
         }
     }
 }

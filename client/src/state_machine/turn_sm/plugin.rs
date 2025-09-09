@@ -45,7 +45,10 @@ use crate::{
             resource::TurnData,
             state::TurnState,
         },
-        world_sm::{event::MoveUnitsEv, state::WorldState},
+        world_sm::{
+            event::{ApplyPlayersActionsEv, MoveUnitsEv},
+            state::WorldState,
+        },
     },
     world::{data::WorldData, event::SpawnWorldEv},
 };
@@ -94,11 +97,11 @@ impl Plugin for TurnSMPlugin {
                 First,
                 insert_player_turns.run_if(in_state(TurnState::AwaitPlayersTurns)),
             )
-            .add_systems(
-                First,
-                apply_player_turns
-                    .run_if(in_state(TurnState::ApplyPlayersTurns).and(in_state(WorldState::Idle))),
-            )
+            // .add_systems(
+            //     First,
+            //     apply_player_turns
+            //         .run_if(in_state(TurnState::ApplyPlayersTurns).and(in_state(WorldState::Idle))),
+            // )
             .add_systems(PreUpdate, update_turn_data);
     }
 }
@@ -324,6 +327,7 @@ fn end_turn(
 fn insert_player_turns(
     mut commands: Commands,
     mut players_turns_ev: EventReader<ApplyPlayerActionsEv>,
+    mut apply_players_actions_ev: EventWriter<ApplyPlayersActionsEv>,
     mut next_state: ResMut<NextState<TurnState>>,
 ) {
     if players_turns_ev.is_empty() {
@@ -331,20 +335,9 @@ fn insert_player_turns(
     }
 
     let players_turns = players_turns_ev.read().last().unwrap().turns.clone();
-    next_state.set(TurnState::ApplyPlayersTurns);
     commands.insert_resource(PlayersActions(players_turns));
-}
-fn apply_player_turns(
-    mut hex_space: ResMut<HexSpace>,
-    mut units: ResMut<Groups<Unit>>,
-    mut players_actions: ResMut<PlayersActions>,
-    mut ev: EventWriter<MoveUnitsEv>,
-) {
-    let mut world = (hex_space.into_inner(), units.into_inner());
-
-    let mut occupied = vec![];
-    world.apply_movement_step(&mut players_actions.0, &mut occupied);
-    ev.write(MoveUnitsEv);
+    next_state.set(TurnState::ApplyPlayersTurns);
+    apply_players_actions_ev.write(ApplyPlayersActionsEv);
 }
 
 fn update_turn_data(

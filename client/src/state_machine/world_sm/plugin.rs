@@ -81,8 +81,8 @@ impl WorldSMPlugin {
         }
     }
     fn apply_movement_step(
-        mut hex_space: ResMut<HexSpace>,
-        mut units: ResMut<Groups<Unit>>,
+        hex_space: ResMut<HexSpace>,
+        units: ResMut<Groups<Unit>>,
         mut players_actions: ResMut<PlayersActions>,
     ) {
         let mut world = (hex_space.into_inner(), units.into_inner());

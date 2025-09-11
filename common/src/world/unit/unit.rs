@@ -16,7 +16,6 @@ pub struct Unit {
     pub max_mp: u32,
     pub attacks: [Attack; 3],
     pub effects: Vec<EffectType>,
-    pub moved: bool,
 }
 impl Unit {
     pub fn new(pos: IVec3, max_hp: u32, max_ap: u32, max_mp: u32, attacks: [Attack; 3]) -> Self {
@@ -30,7 +29,6 @@ impl Unit {
             max_mp,
             attacks,
             effects: vec![],
-            moved: false,
         };
     }
 

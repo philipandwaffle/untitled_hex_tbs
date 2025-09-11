@@ -1,4 +1,4 @@
-mod component;
+pub mod component;
 pub mod events;
 mod hud;
 pub mod plugin;

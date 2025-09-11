@@ -4,13 +4,15 @@
             "states": {
                 "turn": true,
                 "game": true,
-                "net": true
+                "net": true,
+                "world": true
             },
             "events": {
-                "highlight": true,
-                "game_sm": true,
-                "net_sm": true,
-                "turn_sm": true
+                "highlight": false,
+                "game_sm": false,
+                "net_sm": false,
+                "turn_sm": false,
+                "world_sm": true
             }
         },
         "server": {

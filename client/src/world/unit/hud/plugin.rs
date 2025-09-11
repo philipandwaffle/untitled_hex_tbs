@@ -15,7 +15,7 @@ use common::world::unit::{group::Groups, unit::Unit};
 
 use crate::{
     state_machine::turn_sm::resource::TurnData,
-    world::unit::{component::UnitMarker, hud::asset::StatBarMat},
+    world::unit::{component::UnitRoot, hud::asset::StatBarMat},
 };
 
 pub struct UnitHUDPlugin;
@@ -34,7 +34,7 @@ impl Plugin for UnitHUDPlugin {
 
 fn update_stat_bars(
     mut stat_bar_mats: ResMut<Assets<StatBarMat>>,
-    units: Query<&UnitMarker>,
+    units: Query<&UnitRoot>,
     mut stat_bars: Query<&mut MeshMaterial2d<StatBarMat>>,
     groups: Res<Groups<Unit>>,
     ent_groups: Res<Groups<Entity>>,

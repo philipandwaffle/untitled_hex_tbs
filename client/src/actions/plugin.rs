@@ -50,7 +50,7 @@ fn handle_action_ev(
                     unit_actions.movements.push_back(movement.clone());
                 }
                 ActionEvType::PopMovement => {
-                    unit_actions.movements.pop_front();
+                    unit_actions.movements.pop_back();
                     groups.get_unit_mut(&unit_id).apply_move_cost(true, 1);
                 }
                 ActionEvType::PushAttack { attack } => {

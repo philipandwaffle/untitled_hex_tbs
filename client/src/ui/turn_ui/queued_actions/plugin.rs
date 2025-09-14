@@ -11,7 +11,7 @@ use bevy::{
         system::{Commands, Query, Res},
     },
     prelude::SpawnRelated,
-    state::state::OnEnter,
+    state::{condition::in_state, state::OnEnter},
     ui::{FlexDirection, Interaction, Overflow, UiRect},
 };
 use common::{
@@ -31,7 +31,7 @@ use crate::{
     highlight::event::UpdateTraversableEv,
     state_machine::{
         game_sm::state::GameState,
-        turn_sm::{event::SelectUnitEv, resource::TurnData},
+        turn_sm::{event::SelectUnitEv, resource::TurnData, state::TurnState},
     },
     ui::turn_ui::{
         plugin::TurnUIPlugin,
@@ -68,7 +68,10 @@ impl Plugin for ActionQueuePlugin {
         );
         app.add_systems(
             First,
-            (Self::dequeue_movement_pressed, Self::dequeue_attack_pressed),
+            (
+                Self::dequeue_movement_pressed.run_if(in_state(TurnState::QueueMovement)),
+                Self::dequeue_attack_pressed,
+            ),
         );
         app.add_systems(
             PreUpdate,
@@ -221,12 +224,10 @@ impl ActionQueuePlugin {
                 Interaction::Pressed => {
                     if let Some(unit_id) = turn_data.get_unit_id() {
                         let unit_i = &unit_id[1];
-                        if player_actions
-                            .actions
-                            .get(&unit_i)
-                            .is_none_or(|moves| moves.movements.len() == 0)
-                        {
-                            return;
+                        if let Some(unit_actions) = player_actions.actions.get(&unit_i) {
+                            if unit_actions.attacks.len() > 0 {
+                                return;
+                            }
                         }
 
                         dequeue_movement_ev.write(ActionEv {

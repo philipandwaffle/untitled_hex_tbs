@@ -295,7 +295,7 @@ fn queue_attack(
                 }
             }
         } else if let Some(unit_actions) = actions.actions.get(&unit_id[1]) {
-            if unit_actions.movements.is_empty() {
+            if unit_actions.attacks.is_empty() {
                 next_state.set(TurnState::QueueMovement);
             }
         }

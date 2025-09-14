@@ -212,7 +212,6 @@ fn queue_movement(
                     // Apply cost and queue movement
                     u.apply_move_cost(false, path_len);
                     for i in 0..path_len {
-                        println!("queuing movement");
                         queue_movement_ev.write(ActionEv {
                             unit_id,
                             ev_type: ActionEvType::PushMovement {

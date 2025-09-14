@@ -120,7 +120,6 @@ impl ScrollingListPlugin {
             for ev in ev.read() {
                 match ev {
                     ListItemEv::Add { k, ent, _marker } => {
-                        println!("added");
                         commands.entity(list_ent).add_child(*ent);
                         scrolling_list.inner.insert(*k, *ent);
                     }
@@ -143,7 +142,6 @@ impl ScrollingListPlugin {
         M: Component + Default,
         K: Eq + Hash + Copy + Clone + Default + Send + Sync + 'static,
     {
-        println!("spawned list root {:?}", type_name::<M>());
         app.add_event::<ListItemEv<K, R>>();
         app.add_systems(
             spawn_schedule,

@@ -35,16 +35,13 @@ impl Apply for (&mut HexSpace, &mut Groups<Unit>) {
         players_actions: &mut Vec<PlayerActions>,
         occupied: &mut Vec<IVec3>,
     ) {
-        println!("Applying movement step");
         let (hex_space, units) = self;
 
         for player_actions in players_actions.iter_mut() {
             let group_i = player_actions.group_id;
-            println!("Applying movement for player {group_i}");
+
             for (unit_i, unit_actions) in player_actions.actions.iter_mut() {
-                println!("Applying movement for unit {unit_i    }");
                 if let Some(movement) = unit_actions.movements.pop_front() {
-                    println!("{movement:?}");
                     let u = units.get_unit_mut(&[group_i, *unit_i]);
 
                     if let Some(h) = hex_space.map.get_hex(&u.pos) {

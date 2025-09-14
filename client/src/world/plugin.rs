@@ -1,18 +1,11 @@
 use bevy::{
     app::{First, Plugin},
     ecs::{event::EventReader, system::Commands},
-    math::{IVec3, Vec2, ivec3, vec2},
 };
 use common::world::{
-    attack::attacks::{AsAttack, grenade::Grenade, gunshot::Gunshot, melee::Melee},
-    hex_map::{
-        hex::{env::r#type::EnvType, hex::Hex, prop::r#type::PropType},
-        hex_map::HexMap,
-        hex_space::HexSpace,
-    },
+    hex_map::hex_space::HexSpace,
     unit::{group::Groups, unit::Unit},
 };
-use rand::random;
 
 use crate::world::{
     data::WorldDataPlugin,

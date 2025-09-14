@@ -2,7 +2,7 @@ use bevy::{
     color::{Color, Hsla},
     math::Vec3,
 };
-use common::world::hex_map::hex::{env::r#type::EnvType, prop::r#type::PropType};
+use common::ui::component::ButtonColors;
 
 // z ordering
 pub const HEX_Z: f32 = -2.0;
@@ -15,10 +15,10 @@ pub const LINE_Z: f32 = -0.2;
 
 //HUD
 pub const STAT_BAR_SCALE: Vec3 = Vec3::new(4.0, 0.5, 1.0);
-pub const BAR_BACKGROUND_COLOR: Color = Color::hsla(0.0, 0.0, 0.0, 1.0);
-pub const HP_FOREGROUND_COLOR: Color = Color::hsla(0.0, 0.65, 0.65, 1.0);
-pub const AP_FOREGROUND_COLOR: Color = Color::hsla(40.0, 0.65, 0.65, 1.0);
-pub const MV_FOREGROUND_COLOR: Color = Color::hsla(240.0, 0.65, 0.65, 1.0);
+pub const BAR_BACKGROUND_COLOR: Color = Color::hsla(0.0, 0.0, 0.0, 0.1);
+pub const HP_FOREGROUND_COLOR: Color = Color::hsla(0.0, 0.65, 0.65, 0.1);
+pub const AP_FOREGROUND_COLOR: Color = Color::hsla(40.0, 0.65, 0.65, 0.1);
+pub const MV_FOREGROUND_COLOR: Color = Color::hsla(240.0, 0.65, 0.65, 0.1);
 
 // Visuals
 pub const MOVE_LINE_THICKNESS: f32 = 0.1;
@@ -30,25 +30,26 @@ pub const HEX_ENV_SCALE: f32 = 0.95;
 pub const UNIT_SCALE: f32 = 0.75;
 
 // UI
-pub const ATTACK_BUTTON_NORMAL: Color = Color::hsla(40.0, 0.65, 0.65, 1.0);
-pub const ATTACK_BUTTON_HOVER: Color = Color::hsla(40.0, 0.65, 0.80, 1.0);
-pub const ATTACK_BUTTON_PRESS: Color = Color::hsla(40.0, 0.65, 0.65, 1.0);
-
-pub const DEQUEUE_MOVEMENT_BUTTON_NORMAL: Color = Color::hsla(240.0, 0.65, 0.65, 1.0);
-pub const DEQUEUE_MOVEMENT_BUTTON_HOVER: Color = Color::hsla(240.0, 0.65, 0.80, 1.0);
-pub const DEQUEUE_MOVEMENT_BUTTON_PRESS: Color = Color::hsla(240.0, 0.65, 0.65, 1.0);
-
-pub const DEQUEUE_ATTACK_BUTTON_NORMAL: Color = Color::hsla(40.0, 0.65, 0.65, 1.0);
-pub const DEQUEUE_ATTACK_BUTTON_HOVER: Color = Color::hsla(40.0, 0.65, 0.80, 1.0);
-pub const DEQUEUE_ATTACK_BUTTON_PRESS: Color = Color::hsla(40.0, 0.65, 0.65, 1.0);
-
-pub const END_TURN_BUTTON_NORMAL: Color = Color::hsla(0.0, 0.65, 0.65, 1.0);
-pub const END_TURN_BUTTON_HOVER: Color = Color::hsla(0.0, 0.65, 0.80, 1.0);
-pub const END_TURN_BUTTON_PRESS: Color = Color::hsla(0.0, 0.65, 0.65, 1.0);
-
-// Path finding
-pub const BLOCKING_ENV_TYPES: [EnvType; 1] = [EnvType::Water];
-pub const BLOCKING_PROP_TYPES: [PropType; 1] = [PropType::Wall];
+pub const ATTACK_BUTTON_COLORS: ButtonColors = ButtonColors::new(
+    Color::hsla(40.0, 0.65, 0.65, 1.0),
+    Color::hsla(40.0, 0.65, 0.80, 1.0),
+    Color::hsla(40.0, 0.65, 0.65, 1.0),
+);
+pub const DEQUEUE_MOVEMENT_BUTTON_COLORS: ButtonColors = ButtonColors::new(
+    Color::hsla(240.0, 0.65, 0.65, 1.0),
+    Color::hsla(240.0, 0.65, 0.80, 1.0),
+    Color::hsla(240.0, 0.65, 0.65, 1.0),
+);
+pub const DEQUEUE_ATTACK_BUTTON_COLORS: ButtonColors = ButtonColors::new(
+    Color::hsla(40.0, 0.65, 0.65, 1.0),
+    Color::hsla(40.0, 0.65, 0.80, 1.0),
+    Color::hsla(40.0, 0.65, 0.65, 1.0),
+);
+pub const END_TURN_BUTTON_COLORS: ButtonColors = ButtonColors::new(
+    Color::hsla(0.0, 0.65, 0.65, 1.0),
+    Color::hsla(0.0, 0.65, 0.80, 1.0),
+    Color::hsla(0.0, 0.65, 0.65, 1.0),
+);
 
 // Highlights
 pub const NUM_HIGHLIGHT_LAYERS: usize = 5;

@@ -1,14 +1,12 @@
 use bevy::{
-    app::{Plugin, Startup, Update},
-    ecs::{children, component::Component, event::Event, system::Commands},
+    app::{Plugin, Update},
+    ecs::{children, system::Commands},
     prelude::SpawnRelated,
     state::state::{OnEnter, OnExit},
-    text::{JustifyText, TextLayout},
-    ui::{AlignContent, AlignItems, FlexDirection, JustifyContent, UiRect, Val},
+    ui::FlexDirection,
 };
 use common::ui::{
     bundle::{ButtonContainer, ContainerBundle, TextContainer},
-    component::ButtonColors,
     plugin::CommonUIPlugin,
 };
 
@@ -36,19 +34,12 @@ impl Plugin for MainMenuPlugin {
 }
 impl MainMenuPlugin {
     fn spawn_ui(mut commands: Commands) {
-        let a = 0.2;
         let root_container = ContainerBundle::default()
             .with_width(100.0)
             .with_height(100.0)
-            .with_flex_dir(FlexDirection::Column)
-            .with_align_items(AlignItems::Center)
-            .with_justify_content(JustifyContent::Center);
+            .with_flex_dir(FlexDirection::Column);
 
-        let mut button_container = ButtonContainer::menu_button();
-        button_container.container = button_container
-            .container
-            .with_width(30.0)
-            .with_height(15.0);
+        let button_container = ButtonContainer::menu().with_width(30.0).with_height(15.0);
 
         commands.spawn((
             root_container,
@@ -57,29 +48,17 @@ impl MainMenuPlugin {
                 (
                     button_container.clone(),
                     MultiplayerButton,
-                    children![
-                        TextContainer::default()
-                            .with_text("Multiplayer")
-                            .with_layout(TextLayout::new_with_justify(JustifyText::Center))
-                    ]
+                    children![TextContainer::default().with_text("Multiplayer")]
                 ),
                 (
                     button_container.clone(),
                     SettingsButton,
-                    children![
-                        TextContainer::default()
-                            .with_text("Settings")
-                            .with_layout(TextLayout::new_with_justify(JustifyText::Center))
-                    ]
+                    children![TextContainer::default().with_text("Settings")]
                 ),
                 (
                     button_container,
                     QuitButton,
-                    children![
-                        TextContainer::default()
-                            .with_text("Quit")
-                            .with_layout(TextLayout::new_with_justify(JustifyText::Center))
-                    ]
+                    children![TextContainer::default().with_text("Quit")]
                 )
             ],
         ));

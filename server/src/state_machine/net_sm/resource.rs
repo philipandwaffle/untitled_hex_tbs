@@ -1,22 +1,24 @@
 use std::collections::HashMap;
 
 use bevy::ecs::resource::Resource;
+use common::actions::resource::PlayerActions;
 
 #[derive(Default, Resource)]
 pub struct ClientList {
     pub inner: HashMap<u64, usize>,
 }
 
-// #[derive(Resource)]
-// pub struct Client {
-//     pub client_id: u64,
-//     pub group_id: usize,
-// }
-// impl Client {
-//     pub fn new(client_id: u64, group_id: usize) -> Self {
-//         return Self {
-//             client_id,
-//             group_id,
-//         };
-//     }
-// }
+#[derive(Default, Resource)]
+pub struct PlayerList {
+    pub inner: Vec<Player>,
+}
+
+#[derive(Default, Resource, Clone)]
+pub struct Player {
+    pub actions: Option<PlayerActions>,
+}
+impl Player {
+    pub fn new() -> Self {
+        return Self { actions: None };
+    }
+}

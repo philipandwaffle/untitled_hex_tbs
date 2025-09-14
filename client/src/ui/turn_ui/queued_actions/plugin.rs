@@ -1,38 +1,46 @@
 use bevy::{
-    app::{First, Plugin, PostStartup, PreUpdate},
+    app::{First, Plugin, PreUpdate},
+    asset::uuid::Uuid,
     ecs::{
         children,
         entity::Entity,
         event::{EventReader, EventWriter},
         hierarchy::Children,
         query::{Changed, With},
-        relationship::OrderedRelationshipSourceCollection,
         schedule::IntoScheduleConfigs,
         system::{Commands, Query, Res},
     },
     prelude::SpawnRelated,
-    state::state::OnEnter,
-    ui::{FlexDirection, Interaction, Overflow},
+    state::{condition::in_state, state::OnEnter},
+    ui::{FlexDirection, Interaction, Overflow, UiRect},
 };
-use common::ui::bundle::{ContainerBundle, TextContainer};
+use common::{
+    actions::resource::PlayerActions,
+    consts::SCROLL_LINE_HEIGHT,
+    ui::{
+        bundle::{ButtonContainer, ContainerBundle, TextContainer},
+        scrolling_list::{
+            event::ListItemEv, plugin::ScrollingListPlugin, system_set::SpawnScrollingList,
+        },
+    },
+};
 
 use crate::{
-    actions::{
-        events::{DequeueAttackEv, DequeueMovementEv, QueueAttackEv, QueueMovementEv},
-        resource::QueuedActions,
-    },
+    actions::events::{ActionEv, ActionEvType},
+    consts::DEQUEUE_MOVEMENT_BUTTON_COLORS,
     highlight::event::UpdateTraversableEv,
     state_machine::{
         game_sm::state::GameState,
-        turn_sm::{event::SelectUnitEv, resource::TurnData},
+        turn_sm::{event::SelectUnitEv, resource::TurnData, state::TurnState},
     },
     ui::turn_ui::{
         plugin::TurnUIPlugin,
         queued_actions::{
-            bundle::{DequeueAttackButtonBundle, DequeueMovementButtonBundle},
+            bundle::DequeueAttackButtonBundle,
             component::{
-                DequeueAttackButton, DequeueMovementButton, QueuedActionsRoot, QueuedAttacksRoot,
-                QueuedMovementsRoot,
+                DequeueAttackButton, DequeueMovementButton, QueuedActionsRoot,
+                QueuedAttacksListMarker, QueuedAttacksListRoot, QueuedMovementsListMarker,
+                QueuedMovementsListRoot,
             },
         },
     },
@@ -41,21 +49,35 @@ use crate::{
 pub struct ActionQueuePlugin;
 impl Plugin for ActionQueuePlugin {
     fn build(&self, app: &mut bevy::app::App) {
+        ScrollingListPlugin::register::<QueuedMovementsListRoot, QueuedMovementsListMarker, usize>(
+            app,
+            OnEnter(GameState::Game),
+            "Queued Movement",
+        );
+        ScrollingListPlugin::register::<QueuedAttacksListRoot, QueuedAttacksListMarker, Uuid>(
+            app,
+            OnEnter(GameState::Game),
+            "Queued Attacks",
+        );
+
         app.add_systems(
             OnEnter(GameState::Game),
-            Self::spawn_ui.after(TurnUIPlugin::spawn_ui),
+            Self::spawn_ui
+                .before(SpawnScrollingList)
+                .after(TurnUIPlugin::spawn_ui),
         );
         app.add_systems(
             First,
-            (Self::dequeue_movement_pressed, Self::dequeue_attack_pressed),
+            (
+                Self::dequeue_movement_pressed.run_if(in_state(TurnState::QueueMovement)),
+                Self::dequeue_attack_pressed,
+            ),
         );
         app.add_systems(
             PreUpdate,
             (
-                Self::queue_movement,
-                Self::dequeue_movement,
-                Self::queue_attack,
-                Self::dequeue_attack,
+                Self::handle_movement_ev,
+                Self::handle_attack_ev,
                 Self::change_unit,
             ),
         );
@@ -70,17 +92,14 @@ impl ActionQueuePlugin {
                         .with_height(50.0)
                         .with_flex_dir(FlexDirection::Column),
                     children![
-                        TextContainer::default().with_text("Selected unit's movements"),
                         (
-                            DequeueMovementButtonBundle::default(),
+                            DequeueMovementButton,
+                            ButtonContainer::from_colors(DEQUEUE_MOVEMENT_BUTTON_COLORS)
+                                .with_height_px(SCROLL_LINE_HEIGHT)
+                                .with_border(UiRect::ZERO),
                             children![TextContainer::default().with_text("Dequeue last movement")]
                         ),
-                        (
-                            QueuedMovementsRoot::default(),
-                            ContainerBundle::default()
-                                .with_flex_dir(FlexDirection::Column)
-                                .with_overflow(Overflow::scroll_y())
-                        )
+                        (QueuedMovementsListRoot, ContainerBundle::default())
                     ],
                 ));
 
@@ -91,7 +110,7 @@ impl ActionQueuePlugin {
                     children![
                         TextContainer::default().with_text("Selected unit's attacks"),
                         (
-                            QueuedAttacksRoot::default(),
+                            QueuedAttacksListRoot::default(),
                             ContainerBundle::default()
                                 .with_flex_dir(FlexDirection::Column)
                                 .with_overflow(Overflow::scroll_y())
@@ -105,76 +124,116 @@ impl ActionQueuePlugin {
     fn change_unit(
         mut commands: Commands,
         mut select_unit_ev: EventReader<SelectUnitEv>,
-        mut movement_root: Query<(Entity, &mut QueuedMovementsRoot)>,
-        queued_actions: Res<QueuedActions>,
+        player_actions: Res<PlayerActions>,
+        mut list_item_ev: EventWriter<ListItemEv<usize, QueuedMovementsListRoot>>,
     ) {
         for ev in select_unit_ev.read() {
-            if let Ok((root_ent, mut queued_movements_root)) = movement_root.single_mut() {
-                commands.entity(root_ent).despawn_related::<Children>();
-                queued_movements_root.inner.clear();
+            list_item_ev.write(ListItemEv::Clear);
 
-                if let Some(unit_id) = ev.unit {
-                    if let Some(moves) = queued_actions.movements.get(&unit_id) {
-                        for m in moves.iter() {
-                            let ent = commands
-                                .spawn(
-                                    TextContainer::from_container(
-                                        ContainerBundle::default().with_width(100.0),
-                                    )
-                                    .with_text(&format!("to {:?}", m.to)),
-                                )
-                                .id();
-                            queued_movements_root.inner.push(ent);
-                            commands.entity(root_ent).add_child(ent);
-                        }
+            if let Some(unit_i) = ev.unit_i {
+                if let Some(unit_actions) = player_actions.get_unit_actions(unit_i) {
+                    for i in 0..unit_actions.movements.len() {
+                        let ent = commands
+                            .spawn(
+                                TextContainer::default()
+                                    .with_text(&format!("to {:?}", unit_actions.movements[i].to)),
+                            )
+                            .id();
+
+                        list_item_ev.write(ListItemEv::new_add(i, ent));
                     }
                 }
             }
         }
     }
 
-    fn queue_movement(
+    fn handle_movement_ev(
         mut commands: Commands,
-        mut movement_events: EventReader<QueueMovementEv>,
-        mut movement_root: Query<(Entity, &mut QueuedMovementsRoot)>,
+        mut movement_ev: EventReader<ActionEv>,
+        movement_list_marker: Query<Option<&Children>, With<QueuedMovementsListMarker>>,
+        mut list_item_ev: EventWriter<ListItemEv<usize, QueuedMovementsListRoot>>,
     ) {
-        if let Ok((root_ent, mut movements)) = movement_root.single_mut() {
-            for m in movement_events.read() {
-                let ent = commands
-                    .spawn(
-                        TextContainer::from_container(ContainerBundle::default().with_width(100.0))
-                            .with_text(&format!("to {:?}", m.queued_move.to)),
-                    )
-                    .id();
-                if let Ok(mut root_commands) = commands.get_entity(root_ent) {
-                    root_commands.add_child(ent);
-                    movements.inner.push(ent);
-                } else {
-                    commands.entity(ent).despawn();
+        if let Ok(children) = movement_list_marker.single() {
+            let mut num_queued_movements = if let Some(c) = children { c.len() } else { 0 };
+            for action in movement_ev.read() {
+                match &action.ev_type {
+                    ActionEvType::PushMovement { movement } => {
+                        let ent = commands
+                            .spawn(
+                                TextContainer::default()
+                                    .with_text(&format!("to {:?}", movement.to)),
+                            )
+                            .id();
+
+                        list_item_ev.write(ListItemEv::new_add(num_queued_movements, ent));
+                        num_queued_movements += 1;
+                    }
+                    ActionEvType::PopMovement => {
+                        num_queued_movements -= 1;
+
+                        list_item_ev.write(ListItemEv::new_remove(num_queued_movements));
+                    }
+                    _ => {}
                 }
             }
         }
     }
+
+    fn handle_attack_ev(
+        mut commands: Commands,
+        mut action_ev: EventReader<ActionEv>,
+        mut list_item_ev: EventWriter<ListItemEv<Uuid, QueuedAttacksListRoot>>,
+    ) {
+        if action_ev.is_empty() {
+            return;
+        }
+
+        // if let Ok(list) = attack_list_marker.single() {
+        for ev in action_ev.read() {
+            match &ev.ev_type {
+                ActionEvType::PushAttack { id, attack } => {
+                    let ent =
+                        commands
+                            .spawn((
+                                DequeueAttackButtonBundle::new(*id),
+                                children![
+                                    TextContainer::default().with_text(attack.attack.get_name()),
+                                ],
+                            ))
+                            .id();
+
+                    list_item_ev.write(ListItemEv::new_add(*id, ent));
+                }
+                ActionEvType::PopAttack { id } => {
+                    list_item_ev.write(ListItemEv::new_remove(*id));
+                }
+                _ => {}
+            }
+        }
+    }
+
     fn dequeue_movement_pressed(
         turn_data: Res<TurnData>,
-        queued_actions: Res<QueuedActions>,
+        player_actions: Res<PlayerActions>,
         interactions: Query<&Interaction, (Changed<Interaction>, With<DequeueMovementButton>)>,
-        mut dequeue_movement_ev: EventWriter<DequeueMovementEv>,
+        mut dequeue_movement_ev: EventWriter<ActionEv>,
         mut update_traversable_ev: EventWriter<UpdateTraversableEv>,
     ) {
         for interaction in interactions.iter() {
             match interaction {
                 Interaction::Pressed => {
-                    if let Some(unit_id) = turn_data.unit {
-                        if queued_actions
-                            .movements
-                            .get(&unit_id)
-                            .is_none_or(|moves| moves.len() == 0)
-                        {
-                            return;
+                    if let Some(unit_id) = turn_data.get_unit_id() {
+                        let unit_i = &unit_id[1];
+                        if let Some(unit_actions) = player_actions.actions.get(&unit_i) {
+                            if unit_actions.attacks.len() > 0 {
+                                return;
+                            }
                         }
 
-                        dequeue_movement_ev.write(DequeueMovementEv::new(unit_id));
+                        dequeue_movement_ev.write(ActionEv {
+                            unit_id,
+                            ev_type: ActionEvType::PopMovement,
+                        });
                         update_traversable_ev.write(UpdateTraversableEv);
                     }
                 }
@@ -182,88 +241,25 @@ impl ActionQueuePlugin {
             }
         }
     }
-    fn dequeue_movement(
-        mut commands: Commands,
-        mut queued_movement_root: Query<&mut QueuedMovementsRoot>,
-        mut dequeue_movement_ev: EventReader<DequeueMovementEv>,
-    ) {
-        if dequeue_movement_ev.is_empty() {
-            return;
-        }
-        if let Ok(mut root) = queued_movement_root.single_mut() {
-            for _ in dequeue_movement_ev.read() {
-                if let Some(ent) = root.inner.pop() {
-                    commands.entity(ent).despawn();
-                }
-            }
-        }
-    }
 
-    fn queue_attack(
-        mut commands: Commands,
-        mut queued_attack_root: Query<(Entity, &mut QueuedAttacksRoot)>,
-        mut queue_attack_ev: EventReader<QueueAttackEv>,
-    ) {
-        if queue_attack_ev.is_empty() {
-            return;
-        }
-
-        if let Ok((root_ent, mut root)) = queued_attack_root.single_mut() {
-            for ev in queue_attack_ev.read() {
-                let queued_attack_ent = commands
-                    .spawn((
-                        // ContainerBundle::default().with_flex_dir(FlexDirection::Row),
-                        DequeueAttackButtonBundle::new(root.inner.len()),
-                        children![
-                            TextContainer::from_container(
-                                ContainerBundle::default().with_width(60.0)
-                            )
-                            .with_text(ev.queued_attack.attack.get_name()),
-                        ],
-                    ))
-                    .id();
-
-                commands.entity(root_ent).add_child(queued_attack_ent);
-                root.inner.push(queued_attack_ent);
-            }
-        }
-    }
     fn dequeue_attack_pressed(
         turn_data: Res<TurnData>,
         interactions: Query<(&Interaction, &DequeueAttackButton), Changed<Interaction>>,
-        mut dequeue_attack_ev: EventWriter<DequeueAttackEv>,
+        mut dequeue_attack_ev: EventWriter<ActionEv>,
     ) {
         for (interaction, button) in interactions.iter() {
-            if let Some(unit_id) = turn_data.unit {
+            if let Some(unit_id) = turn_data.get_unit_id() {
                 match interaction {
                     Interaction::Pressed => {
-                        dequeue_attack_ev.write(DequeueAttackEv::new(unit_id, button.index));
+                        dequeue_attack_ev.write(ActionEv {
+                            unit_id,
+                            ev_type: ActionEvType::PopAttack {
+                                // i: button.index,
+                                id: button.id,
+                            },
+                        });
                     }
-                    Interaction::Hovered => {}
                     _ => {}
-                }
-            }
-        }
-    }
-    fn dequeue_attack(
-        mut commands: Commands,
-        mut queued_movement_root: Query<&mut QueuedAttacksRoot>,
-        mut buttons: Query<&mut DequeueAttackButton>,
-        mut dequeue_movement_ev: EventReader<DequeueAttackEv>,
-    ) {
-        if dequeue_movement_ev.is_empty() {
-            return;
-        }
-        if let Ok(mut root) = queued_movement_root.single_mut() {
-            for ev in dequeue_movement_ev.read() {
-                let index = ev.queued_index;
-                if let Some(ent) = root.inner.remove_at(index) {
-                    commands.entity(ent).despawn();
-                    for mut button in buttons.iter_mut() {
-                        if button.index > index {
-                            button.index -= 1;
-                        }
-                    }
                 }
             }
         }

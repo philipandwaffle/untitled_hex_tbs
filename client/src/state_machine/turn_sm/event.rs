@@ -1,13 +1,13 @@
 use bevy::ecs::event::Event;
-use common::net::game_state::GameState;
+use common::actions::resource::PlayerActions;
 
 #[derive(Event, Debug)]
 pub struct SelectUnitEv {
-    pub unit: Option<[usize; 2]>,
+    pub unit_i: Option<usize>,
 }
 impl SelectUnitEv {
-    pub fn new(unit: Option<[usize; 2]>) -> Self {
-        return Self { unit };
+    pub fn new(unit_i: Option<usize>) -> Self {
+        return Self { unit_i };
     }
 }
 
@@ -21,5 +21,15 @@ impl SelectAttackEv {
     }
 }
 
-#[derive(Event, Debug)]
+#[derive(Event, Debug, Default)]
 pub struct EndTurnEv;
+
+#[derive(Event, Debug)]
+pub struct ApplyPlayerActionsEv {
+    pub turns: Vec<PlayerActions>,
+}
+impl ApplyPlayerActionsEv {
+    pub fn new(turns: Vec<PlayerActions>) -> Self {
+        return Self { turns };
+    }
+}

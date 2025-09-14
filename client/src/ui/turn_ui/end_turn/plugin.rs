@@ -1,27 +1,25 @@
 use bevy::{
-    app::{App, First, Plugin, PostStartup},
+    app::{App, First, Plugin},
     ecs::{
         children,
         entity::Entity,
-        event::EventWriter,
-        query::{Changed, With},
+        query::With,
         schedule::IntoScheduleConfigs,
         system::{Commands, Query},
     },
     prelude::SpawnRelated,
     state::state::OnEnter,
-    text::{JustifyText, TextLayout},
-    ui::Interaction,
 };
-use common::ui::bundle::{ContainerBundle, TextContainer};
+use common::ui::{
+    bundle::{ButtonContainer, TextContainer},
+    plugin::CommonUIPlugin,
+};
 
 use crate::{
+    consts::END_TURN_BUTTON_COLORS,
     state_machine::{game_sm::state::GameState, turn_sm::event::EndTurnEv},
     ui::turn_ui::{
-        end_turn::{
-            bundle::EndTurnButtonBundle,
-            component::{EndTurnButton, EndTurnRoot},
-        },
+        end_turn::component::{EndTurnButton, EndTurnRoot},
         plugin::TurnUIPlugin,
     },
 };
@@ -33,38 +31,22 @@ impl Plugin for EndTurnPlugin {
             OnEnter(GameState::Game),
             Self::spawn_ui.after(TurnUIPlugin::spawn_ui),
         )
-        .add_systems(First, Self::end_turn_button_pressed);
+        .add_systems(
+            First,
+            CommonUIPlugin::handle_button_press::<EndTurnButton, EndTurnEv>,
+        );
     }
 }
 impl EndTurnPlugin {
     fn spawn_ui(mut commands: Commands, root: Query<Entity, With<EndTurnRoot>>) {
         if let Ok(root_ent) = root.single() {
             commands.entity(root_ent).with_child((
-                EndTurnButtonBundle::default(),
-                children![
-                    TextContainer::from_container(
-                        ContainerBundle::default()
-                            .with_width(100.0)
-                            .with_height(100.0)
-                    )
-                    .with_text("End Turn")
-                    .with_layout(TextLayout::default().with_justify(JustifyText::Center))
-                ],
+                (
+                    EndTurnButton,
+                    ButtonContainer::from_colors(END_TURN_BUTTON_COLORS),
+                ),
+                children![TextContainer::default().with_text("End Turn")],
             ));
-        }
-    }
-
-    fn end_turn_button_pressed(
-        mut ev: EventWriter<EndTurnEv>,
-        interactions: Query<&Interaction, (Changed<Interaction>, With<EndTurnButton>)>,
-    ) {
-        for i in interactions {
-            match i {
-                Interaction::Pressed => {
-                    ev.write(EndTurnEv);
-                }
-                _ => {}
-            }
         }
     }
 }

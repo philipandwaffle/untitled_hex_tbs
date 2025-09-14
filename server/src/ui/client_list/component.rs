@@ -1,7 +1,4 @@
-use bevy::{
-    ecs::{component::Component, entity::Entity},
-    platform::collections::HashMap,
-};
+use bevy::ecs::component::Component;
 
 #[derive(Component, Default)]
 pub struct ClientListMarker;

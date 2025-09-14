@@ -3,7 +3,7 @@ use std::fmt::Display;
 use bevy::math::IVec3;
 use serde::{Deserialize, Serialize};
 
-use crate::world::attack::attacks::Attack;
+use crate::world::{attack::attacks::Attack, effect::EffectType};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Unit {
@@ -15,6 +15,7 @@ pub struct Unit {
     pub cur_mp: u32,
     pub max_mp: u32,
     pub attacks: [Attack; 3],
+    pub effects: Vec<EffectType>,
 }
 impl Unit {
     pub fn new(pos: IVec3, max_hp: u32, max_ap: u32, max_mp: u32, attacks: [Attack; 3]) -> Self {
@@ -27,6 +28,7 @@ impl Unit {
             cur_mp: max_mp,
             max_mp,
             attacks,
+            effects: vec![],
         };
     }
 
@@ -67,6 +69,9 @@ impl Unit {
             .try_into()
             .unwrap();
     }
+
+    // eliminate and merge effects of similar types
+    pub fn squash_effects(&mut self) {}
 }
 impl Display for Unit {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {

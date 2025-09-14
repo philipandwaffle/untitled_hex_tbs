@@ -1,5 +1,5 @@
 use bevy::{
-    app::{Plugin, PreStartup, Startup},
+    app::{Plugin, PreStartup},
     color::Color,
     core_pipeline::core_2d::Camera2d,
     ecs::{children, system::Commands},

@@ -6,17 +6,16 @@ use bevy::{
     utils::default,
     window::{Window, WindowMode, WindowPlugin},
 };
+use common::config::plugin::ConfigPlugin;
 
 use crate::{
-    actions::plugin::TurnPlugin, assets::handles::HandlesPlugin, config::ConfigPlugin,
-    debug::plugin::DebugPlugin, highlight::plugin::HighlightPlugin, net::plugin::NetPlugin,
-    panning_cam::PanningCamPlugin, state_machine::plugin::SMPlugin, ui::plugin::UIPlugin,
-    world::plugin::WorldPlugin,
+    actions::plugin::ActionsPlugin, assets::handles::HandlesPlugin, debug::plugin::LoggerPlugin,
+    highlight::plugin::HighlightPlugin, net::plugin::NetPlugin, panning_cam::PanningCamPlugin,
+    state_machine::plugin::SMPlugin, ui::plugin::UIPlugin, world::plugin::WorldPlugin,
 };
 
 mod actions;
 mod assets;
-mod config;
 mod consts;
 mod debug;
 mod highlight;
@@ -61,11 +60,11 @@ fn main() {
     // Game
     app.add_plugins((
         HighlightPlugin,
-        DebugPlugin,
+        LoggerPlugin,
         HandlesPlugin,
         PanningCamPlugin,
         WorldPlugin,
-        TurnPlugin,
+        ActionsPlugin,
         SMPlugin,
         UIPlugin,
     ));

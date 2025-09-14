@@ -1,4 +1,7 @@
 use bevy::ecs::event::Event;
 
-#[derive(Event)]
-pub struct ConnectToServerEv;
+#[derive(Debug, Default, Event)]
+pub struct ConnectEv;
+
+#[derive(Debug, Default, Event)]
+pub struct DisconnectEv;

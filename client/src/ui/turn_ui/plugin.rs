@@ -1,5 +1,5 @@
 use bevy::{
-    app::{Plugin, Startup, Update},
+    app::{Plugin, Update},
     color::Color,
     ecs::{
         children,
@@ -90,7 +90,7 @@ impl TurnUIPlugin {
             ContainerBundle::default()
                 .with_width(20.0)
                 .with_height(70.0)
-                .with_left(80.0)
+                .with_left(40.0)
                 .with_flex_dir(FlexDirection::Column)
                 .with_color(Color::hsla(180.0, 0.65, 0.65, a)),
             // .with_overflow(Overflow::scroll_y()),
@@ -135,7 +135,7 @@ impl TurnUIPlugin {
         mut ui_root: Query<&mut Visibility, With<TurnUIRoot>>,
     ) {
         if let Ok(mut root_vis) = ui_root.single_mut() {
-            *root_vis = if turn_data.unit.is_some() {
+            *root_vis = if turn_data.unit_i.is_some() {
                 Visibility::Visible
             } else {
                 Visibility::Hidden

@@ -1,11 +1,13 @@
 use bevy::state::state::States;
+use strum_macros::EnumIter;
 
-#[derive(States, Default, Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(EnumIter, States, Default, Debug, Clone, PartialEq, Eq, Hash)]
 pub enum TurnState {
     #[default]
     Disabled,
     SelectUnit,
     QueueMovement,
     QueueAttack,
-    EndTurn,
+    AwaitPlayersTurns,
+    ApplyPlayersTurns,
 }

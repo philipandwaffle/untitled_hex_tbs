@@ -1,11 +1,13 @@
 use bevy::{
-    app::{Plugin, PostStartup, Update},
+    app::{Plugin, Update},
     ecs::{
+        children,
         entity::Entity,
         query::With,
         schedule::{Condition, IntoScheduleConfigs, common_conditions::resource_changed},
         system::{Commands, Query, Res},
     },
+    prelude::SpawnRelated,
     state::state::OnEnter,
     ui::widget::TextUiWriter,
 };
@@ -40,17 +42,13 @@ impl StatsPlugin {
     fn spawn_ui(mut commands: Commands, root: Query<Entity, With<StatsRoot>>) {
         if let Ok(r) = root.single() {
             if let Ok(mut c) = commands.get_entity(r) {
-                let stat_container = ContainerBundle::default()
-                    .with_width(50.0)
-                    .with_height(100.0);
-
                 c.with_child((
-                    TextContainer::from_container(stat_container.clone()).with_text("HP: 10"),
-                    HPText,
+                    ContainerBundle::default().with_width(50.0),
+                    children![(TextContainer::default().with_text("HP: 10"), HPText)],
                 ));
                 c.with_child((
-                    TextContainer::from_container(stat_container).with_text("AP: 10"),
-                    APText,
+                    ContainerBundle::default().with_width(50.0),
+                    children![(TextContainer::default().with_text("AP: 10"), APText)],
                 ));
             }
         }
@@ -63,8 +61,8 @@ impl StatsPlugin {
         ap_ents: Query<Entity, With<APText>>,
         mut writer: TextUiWriter,
     ) {
-        if let Some(unit_id) = turn_data.unit {
-            let unit = groups.get_unit(unit_id);
+        if let Some(unit_id) = turn_data.get_unit_id() {
+            let unit = groups.get_unit(&unit_id);
             let hp_text = format!("HP: {}/{}", unit.cur_hp, unit.max_hp);
             let ap_text = format!("AP: {}/{}", unit.cur_ap, unit.max_ap);
 

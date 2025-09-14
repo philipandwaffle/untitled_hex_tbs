@@ -1,15 +1,27 @@
 {
-    "debug": {
-        "events": {
-            "select_unit_ev": false,
-            "select_attack_ev": false,
-            "clear_layer_ev": false,
-            "update_hover_ev": false,
-            "update_traversable_ev": false,
-            "update_attackable_ev": false,
-            "update_attacking_ev": false,
-            "queue_movement_ev": false,
-            "queue_attack_ev": false
+    "logging": {
+        "client": {
+            "states": {
+                "turn": true,
+                "game": true,
+                "net": true,
+                "world": true
+            },
+            "events": {
+                "highlight": false,
+                "game_sm": false,
+                "net_sm": false,
+                "turn_sm": false,
+                "world_sm": true
+            }
+        },
+        "server": {
+            "states": {
+                "net": true
+            },
+            "events": {
+                "net_sm": true
+            }
         }
     }
 }

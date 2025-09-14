@@ -15,10 +15,10 @@ pub const LINE_Z: f32 = -0.2;
 
 //HUD
 pub const STAT_BAR_SCALE: Vec3 = Vec3::new(4.0, 0.5, 1.0);
-pub const BAR_BACKGROUND_COLOR: Color = Color::hsla(0.0, 0.0, 0.0, 1.0);
-pub const HP_FOREGROUND_COLOR: Color = Color::hsla(0.0, 0.65, 0.65, 1.0);
-pub const AP_FOREGROUND_COLOR: Color = Color::hsla(40.0, 0.65, 0.65, 1.0);
-pub const MV_FOREGROUND_COLOR: Color = Color::hsla(240.0, 0.65, 0.65, 1.0);
+pub const BAR_BACKGROUND_COLOR: Color = Color::hsla(0.0, 0.0, 0.0, 0.1);
+pub const HP_FOREGROUND_COLOR: Color = Color::hsla(0.0, 0.65, 0.65, 0.1);
+pub const AP_FOREGROUND_COLOR: Color = Color::hsla(40.0, 0.65, 0.65, 0.1);
+pub const MV_FOREGROUND_COLOR: Color = Color::hsla(240.0, 0.65, 0.65, 0.1);
 
 // Visuals
 pub const MOVE_LINE_THICKNESS: f32 = 0.1;

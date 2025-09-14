@@ -36,8 +36,8 @@ impl StatBundle {
             vis: Visibility::Inherited,
             mesh: Mesh2d(handles.get_mesh(MeshKey::Rectangle)),
             mat: MeshMaterial2d(mats.add(StatBarMat::new(
-                foreground_color.to_linear().to_vec3(),
-                background_color.to_linear().to_vec3(),
+                foreground_color.to_linear().to_vec4(),
+                background_color.to_linear().to_vec4(),
                 0.0,
             ))),
         };

@@ -1,8 +1,8 @@
 #import bevy_sprite::mesh2d_vertex_output::VertexOutput
 
 struct StatBarMat {
-    foreground_color: vec3<f32>,
-    background_color: vec3<f32>,
+    foreground_color: vec4<f32>,
+    background_color: vec4<f32>,
     percent: f32,
 };
 
@@ -21,9 +21,9 @@ fn fragment(vertex: VertexOutput) ->  @location(0) vec4<f32> {
     var color: vec4<f32>;
 
     if (vertex.uv.x < material.percent) {
-        color = vec4<f32>(material.foreground_color,1.0);
+        color = material.foreground_color;
     } else {
-        color = vec4<f32>(material.background_color,1.0);
+        color = material.background_color;
     }
 
 

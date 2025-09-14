@@ -227,6 +227,7 @@ fn queue_movement(
 }
 
 fn queue_attack(
+    player_actions: Res<PlayerActions>,
     turn_data: Res<TurnData>,
     mouse_input: Res<ButtonInput<MouseButton>>,
     mut groups: ResMut<Groups<Unit>>,
@@ -245,7 +246,12 @@ fn queue_attack(
         if let Some(attack_i) = turn_data.attack_i {
             if let Some(cur_hover_hex) = world_data.hover_hex {
                 let unit = groups.get_unit(&unit_id);
-                let source = unit.pos;
+                let source = if let Some(final_pos) = player_actions.get_final_unit_pos(&unit_id[1])
+                {
+                    final_pos
+                } else {
+                    unit.pos
+                };
                 let attack = unit.attacks[attack_i].clone();
                 let in_range = attack
                     .rangefinder
@@ -288,13 +294,10 @@ fn queue_attack(
                     }
                 }
             }
-        } else if actions
-            .actions
-            .get(&unit_id[1])
-            .is_none_or(|unit_actions| unit_actions.movements.is_empty())
-        {
-            next_state.set(TurnState::QueueMovement);
-            return;
+        } else if let Some(unit_actions) = actions.actions.get(&unit_id[1]) {
+            if unit_actions.movements.is_empty() {
+                next_state.set(TurnState::QueueMovement);
+            }
         }
     }
 }
@@ -347,3 +350,17 @@ fn update_turn_data(
         turn_data.attack_i = select_attack.index;
     }
 }
+
+// fn start_queueing_attack(
+//     turn_data: Res<TurnData>,
+//     groups: Res<Groups<Unit>>,
+//     mut select_attack_ev: EventReader<SelectAttackEv>,
+// ) {
+//     if select_attack_ev.is_empty() {
+//         if let Some(unit_id) = turn_data.get_unit_id() {
+//             groups.get_unit(&unit_id).cur_mp;
+//         }
+//         return;
+//     }
+//     select_attack_ev.clear();
+// }

@@ -13,9 +13,12 @@ use bevy::{
         system::{Commands, Query, Res, ResMut},
     },
 };
-use common::world::{
-    hex_map::hex_space::HexSpace,
-    unit::{group::Groups, unit::Unit},
+use common::{
+    actions::resource::PlayerActions,
+    world::{
+        hex_map::hex_space::HexSpace,
+        unit::{group::Groups, unit::Unit},
+    },
 };
 
 use crate::{
@@ -67,6 +70,7 @@ fn handle_visual_ev(
     mut commands: Commands,
     mut line_roots: Query<&mut LineRoot>,
     lines: Query<Entity, With<Line>>,
+    player_actions: Res<PlayerActions>,
     unit_lines: Res<UnitLines>,
     groups: Res<Groups<Unit>>,
     handles: Res<Handles>,
@@ -98,13 +102,21 @@ fn handle_visual_ev(
                         }
                     }
                     ActionEvType::PushAttack { id, attack } => {
+                        let from = if let Some(final_pos) =
+                            player_actions.get_final_unit_pos(&ev.unit_id[0])
+                        {
+                            final_pos
+                        } else {
+                            groups.get_unit(&ev.unit_id).pos
+                        };
+
                         let line_ent = commands
                             .spawn(LineBundle::new(
                                 &handles,
                                 &hex_space,
                                 MatKey::Red,
                                 ATTACK_LINE_THICKNESS,
-                                groups.get_unit(&ev.unit_id).pos,
+                                from,
                                 attack.target,
                             ))
                             .id();

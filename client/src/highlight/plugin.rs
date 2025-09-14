@@ -133,6 +133,7 @@ fn update_traversable(
 fn update_attackable(
     mut update_attackable_ev: EventReader<UpdateAttackableEv>,
     mut highlight_map: ResMut<HighlightMap>,
+    player_actions: Res<PlayerActions>,
     turn_data: Res<TurnData>,
     groups: Res<Groups<Unit>>,
     hex_space: Res<HexSpace>,
@@ -142,9 +143,15 @@ fn update_attackable(
         if let Some(unit_id) = turn_data.get_unit_id() {
             if let Some(attack_index) = turn_data.attack_i {
                 let u = groups.get_unit(&unit_id);
+                let from = if let Some(final_pos) = player_actions.get_final_unit_pos(&unit_id[1]) {
+                    final_pos
+                } else {
+                    u.pos
+                };
+
                 for hex in u.attacks[attack_index]
                     .rangefinder
-                    .get_attackable(u.pos, &hex_space)
+                    .get_attackable(from, &hex_space)
                 {
                     highlight_map.set_highlight(Layer::Attackable, true, hex);
                 }

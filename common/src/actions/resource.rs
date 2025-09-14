@@ -1,6 +1,6 @@
 use std::collections::{HashMap, VecDeque};
 
-use bevy::{asset::uuid::Uuid, ecs::resource::Resource};
+use bevy::{asset::uuid::Uuid, ecs::resource::Resource, math::IVec3};
 use serde::{Deserialize, Serialize};
 
 use crate::actions::queued_actions::{QueuedAttack, QueuedMovement};
@@ -24,6 +24,14 @@ impl PlayerActions {
 
     pub fn get_unit_actions(&self, unit_i: usize) -> Option<&UnitActions> {
         return self.actions.get(&unit_i);
+    }
+
+    pub fn get_final_unit_pos(&self, unit_i: &usize) -> Option<IVec3> {
+        if let Some(last_move) = self.actions[unit_i].movements.iter().last() {
+            return Some(last_move.to);
+        } else {
+            return None;
+        }
     }
 }
 

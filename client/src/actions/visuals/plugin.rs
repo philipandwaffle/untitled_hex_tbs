@@ -103,7 +103,7 @@ fn handle_visual_ev(
                     }
                     ActionEvType::PushAttack { id, attack } => {
                         let from = if let Some(final_pos) =
-                            player_actions.get_final_unit_pos(&ev.unit_id[0])
+                            player_actions.get_final_unit_pos(&ev.unit_id[1])
                         {
                             final_pos
                         } else {

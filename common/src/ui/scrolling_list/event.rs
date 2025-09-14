@@ -13,4 +13,5 @@ pub enum ListItemEv<K, T> {
         k: K,
         _marker: PhantomData<T>,
     },
+    Clear,
 }

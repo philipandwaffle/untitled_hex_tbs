@@ -16,7 +16,7 @@ use common::{
 
 use crate::actions::{
     events::{ActionEv, ActionEvType},
-    visuals::{event::VisualEv, plugin::VisualsPlugin},
+    visuals::plugin::VisualsPlugin,
 };
 
 pub struct ActionsPlugin;
@@ -36,7 +36,6 @@ impl Plugin for ActionsPlugin {
 
 fn handle_action_ev(
     mut action_ev: EventReader<ActionEv>,
-    mut visual_ev: EventWriter<VisualEv>,
     mut player_actions: ResMut<PlayerActions>,
     mut groups: ResMut<Groups<Unit>>,
 ) {
@@ -53,16 +52,15 @@ fn handle_action_ev(
                     unit_actions.movements.pop_back();
                     groups.get_unit_mut(&unit_id).apply_move_cost(true, 1);
                 }
-                ActionEvType::PushAttack { attack } => {
-                    unit_actions.attacks.push(attack.clone());
+                ActionEvType::PushAttack { id, attack } => {
+                    unit_actions.attacks.insert(*id, attack.clone());
                 }
-                ActionEvType::PopAttack { attack_i } => {
-                    let a = unit_actions.attacks[*attack_i].attack.clone();
+                ActionEvType::PopAttack { id } => {
                     groups
                         .get_unit_mut(&unit_id)
-                        .apply_attack_cost(true, a.get_ap_cost());
+                        .apply_attack_cost(true, unit_actions.attacks[id].attack.get_ap_cost());
 
-                    unit_actions.attacks.remove(*attack_i);
+                    unit_actions.attacks.remove(id);
                 }
             }
         } else {
@@ -73,14 +71,14 @@ fn handle_action_ev(
                         UnitActions::default().with_movement(movement.clone()),
                     );
                 }
-                ActionEvType::PushAttack { attack } => {
-                    player_actions
-                        .actions
-                        .insert(unit_i, UnitActions::default().with_attack(attack.clone()));
+                ActionEvType::PushAttack { id, attack } => {
+                    player_actions.actions.insert(
+                        unit_i,
+                        UnitActions::default().with_attack(*id, attack.clone()),
+                    );
                 }
                 _ => {}
             }
         }
-        visual_ev.write(ev.clone().into());
     }
 }

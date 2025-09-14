@@ -168,7 +168,7 @@ fn start_game(
     let groups = Groups::new(vec![
         vec![
             Unit::new(
-                ivec3(0, -1, 1),
+                ivec3(-6, 0, 6),
                 10,
                 10,
                 4,
@@ -182,22 +182,22 @@ fn start_game(
             //     [Gunshot.as_attack(), Grenade.as_attack(), Melee.as_attack()],
             // ),
         ],
-        // vec![
-        //     Unit::new(
-        //         ivec3(6, 0, -6),
-        //         10,
-        //         10,
-        //         4,
-        //         [Gunshot.as_attack(), Grenade.as_attack(), Melee.as_attack()],
-        //     ),
-        //     Unit::new(
-        //         ivec3(6, -6, 0),
-        //         10,
-        //         10,
-        //         4,
-        //         [Gunshot.as_attack(), Grenade.as_attack(), Melee.as_attack()],
-        //     ),
-        // ],
+        vec![
+            Unit::new(
+                ivec3(6, 0, -6),
+                10,
+                10,
+                4,
+                [Gunshot.as_attack(), Grenade.as_attack(), Melee.as_attack()],
+            ),
+            // Unit::new(
+            //     ivec3(6, -6, 0),
+            //     10,
+            //     10,
+            //     4,
+            //     [Gunshot.as_attack(), Grenade.as_attack(), Melee.as_attack()],
+            // ),
+        ],
     ]);
 
     for (client_id, group_id) in clients.inner.iter() {

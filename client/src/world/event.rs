@@ -11,11 +11,6 @@ pub struct SpawnWorldEv {
     pub hex_space: HexSpace,
     pub groups: Groups<Unit>,
 }
-impl SpawnWorldEv {
-    pub fn new(hex_space: HexSpace, groups: Groups<Unit>) -> Self {
-        return Self { hex_space, groups };
-    }
-}
 impl From<&StartGameEv> for SpawnWorldEv {
     fn from(start_game: &StartGameEv) -> Self {
         return Self {

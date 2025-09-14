@@ -1,7 +1,7 @@
 use bevy::{log::trace, math::IVec3};
 
 use crate::{
-    actions::resource::PlayerActions,
+    actions::{queued_actions::QueuedAttack, resource::PlayerActions},
     consts::{BLOCKING_ENV_TYPES, BLOCKING_PROP_TYPES},
     world::{
         hex_map::hex_space::HexSpace,
@@ -85,10 +85,14 @@ impl Apply for (&mut HexSpace, &mut Groups<Unit>) {
             players_actions
                 .iter()
                 .flat_map(|player_actions| {
-                    player_actions
-                        .actions
-                        .iter()
-                        .flat_map(|(_, unit_actions)| unit_actions.attacks.clone())
+                    player_actions.actions.iter().flat_map(|(_, unit_actions)| {
+                        unit_actions
+                            .attacks
+                            .values()
+                            .into_iter()
+                            .map(|a| a.clone())
+                            .collect::<Vec<QueuedAttack>>()
+                    })
                 })
                 .collect(),
         );

@@ -1,15 +1,14 @@
 use bevy::{
     app::{First, Plugin, PreUpdate, Update},
+    asset::uuid::Uuid,
     ecs::{
         event::{Event, EventReader, EventWriter},
         schedule::{Condition, IntoScheduleConfigs, common_conditions::resource_changed},
         system::{Commands, Res, ResMut},
-        world,
     },
     input::{ButtonInput, mouse::MouseButton},
     state::{
         app::AppExtStates,
-        commands,
         condition::in_state,
         state::{NextState, OnEnter, OnExit},
     },
@@ -23,7 +22,6 @@ use common::{
     consts::{BLOCKING_ENV_TYPES, BLOCKING_PROP_TYPES},
     net::event::{NetMessage, Payload, PlayerEv, Recipient},
     world::{
-        Apply,
         attack::rangefinder::Rangefinder,
         hex_map::hex_space::HexSpace,
         unit::{group::Groups, unit::Unit},
@@ -97,11 +95,6 @@ impl Plugin for TurnSMPlugin {
                 First,
                 insert_player_turns.run_if(in_state(TurnState::AwaitPlayersTurns)),
             )
-            // .add_systems(
-            //     First,
-            //     apply_player_turns
-            //         .run_if(in_state(TurnState::ApplyPlayersTurns).and(in_state(WorldState::Idle))),
-            // )
             .add_systems(PreUpdate, update_turn_data);
     }
 }
@@ -219,6 +212,7 @@ fn queue_movement(
                     // Apply cost and queue movement
                     u.apply_move_cost(false, path_len);
                     for i in 0..path_len {
+                        println!("queuing movement");
                         queue_movement_ev.write(ActionEv {
                             unit_id,
                             ev_type: ActionEvType::PushMovement {
@@ -243,6 +237,7 @@ fn queue_attack(
     mut groups: ResMut<Groups<Unit>>,
     hex_space: Res<HexSpace>,
     world_data: Res<WorldData>,
+    actions: Res<PlayerActions>,
     mut next_state: ResMut<NextState<TurnState>>,
     mut select_attack_ev_w: EventWriter<SelectAttackEv>,
     mut select_unit_ev: EventWriter<SelectUnitEv>,
@@ -250,9 +245,9 @@ fn queue_attack(
     mut update_attacking_ev: EventWriter<UpdateAttackingEv>,
     mut clear_layer_ev: EventWriter<ClearLayerEv>,
 ) {
-    // An attack is selected
-    if let Some(attack_i) = turn_data.attack_i {
-        if let Some(unit_id) = turn_data.get_unit_id() {
+    if let Some(unit_id) = turn_data.get_unit_id() {
+        // An attack is selected
+        if let Some(attack_i) = turn_data.attack_i {
             if let Some(cur_hover_hex) = world_data.hover_hex {
                 let unit = groups.get_unit(&unit_id);
                 let source = unit.pos;
@@ -291,16 +286,21 @@ fn queue_attack(
                         queue_attack_ev.write(ActionEv {
                             unit_id,
                             ev_type: ActionEvType::PushAttack {
+                                id: Uuid::new_v4(),
                                 attack: QueuedAttack::new(cur_hover_hex, attack),
                             },
                         });
                     }
                 }
             }
+        } else if actions
+            .actions
+            .get(&unit_id[1])
+            .is_none_or(|unit_actions| unit_actions.movements.is_empty())
+        {
+            next_state.set(TurnState::QueueMovement);
+            return;
         }
-    } else {
-        next_state.set(TurnState::QueueMovement);
-        return;
     }
 }
 

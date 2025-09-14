@@ -1,44 +1,10 @@
-use bevy::{ecs::bundle::Bundle, ui::FlexDirection};
-use common::{
-    consts::SCROLL_LINE_HEIGHT,
-    ui::{
-        bundle::{ButtonContainer, ContainerBundle},
-        component::ButtonColors,
-    },
-};
+use bevy::{asset::uuid::Uuid, ecs::bundle::Bundle, ui::FlexDirection};
+use common::{consts::SCROLL_LINE_HEIGHT, ui::bundle::ButtonContainer};
 
 use crate::{
-    consts::{
-        DEQUEUE_ATTACK_BUTTON_HOVER, DEQUEUE_ATTACK_BUTTON_NORMAL, DEQUEUE_ATTACK_BUTTON_PRESS,
-        DEQUEUE_MOVEMENT_BUTTON_HOVER, DEQUEUE_MOVEMENT_BUTTON_NORMAL,
-        DEQUEUE_MOVEMENT_BUTTON_PRESS,
-    },
-    ui::turn_ui::queued_actions::component::{DequeueAttackButton, DequeueMovementButton},
+    consts::DEQUEUE_ATTACK_BUTTON_COLORS,
+    ui::turn_ui::queued_actions::component::DequeueAttackButton,
 };
-
-#[derive(Bundle)]
-pub struct DequeueMovementButtonBundle {
-    dequeue_movement: DequeueMovementButton,
-    container: ButtonContainer,
-}
-impl Default for DequeueMovementButtonBundle {
-    fn default() -> Self {
-        Self {
-            dequeue_movement: DequeueMovementButton,
-            container: ButtonContainer::from_container(
-                ContainerBundle::default()
-                    .with_height_px(SCROLL_LINE_HEIGHT)
-                    .with_width(100.0),
-            )
-            .with_colors(
-                ButtonColors::default()
-                    .with_normal(DEQUEUE_MOVEMENT_BUTTON_NORMAL)
-                    .with_hover(DEQUEUE_MOVEMENT_BUTTON_HOVER)
-                    .with_press(DEQUEUE_MOVEMENT_BUTTON_PRESS),
-            ),
-        }
-    }
-}
 
 #[derive(Bundle)]
 pub struct DequeueAttackButtonBundle {
@@ -46,21 +12,13 @@ pub struct DequeueAttackButtonBundle {
     container: ButtonContainer,
 }
 impl DequeueAttackButtonBundle {
-    pub fn new(index: usize) -> Self {
+    pub fn new(id: Uuid) -> Self {
         return Self {
-            dequeue_attack: DequeueAttackButton::new(index),
-            container: ButtonContainer::from_container(
-                ContainerBundle::default()
-                    .with_height_px(SCROLL_LINE_HEIGHT)
-                    .with_width(100.0)
-                    .with_flex_dir(FlexDirection::Row),
-            )
-            .with_colors(
-                ButtonColors::default()
-                    .with_normal(DEQUEUE_ATTACK_BUTTON_NORMAL)
-                    .with_hover(DEQUEUE_ATTACK_BUTTON_HOVER)
-                    .with_press(DEQUEUE_ATTACK_BUTTON_PRESS),
-            ),
+            dequeue_attack: DequeueAttackButton::new(id),
+            container: ButtonContainer::from_colors(DEQUEUE_ATTACK_BUTTON_COLORS)
+                .with_height_px(SCROLL_LINE_HEIGHT)
+                .with_width(100.0)
+                .with_flex_dir(FlexDirection::Row),
         };
     }
 }

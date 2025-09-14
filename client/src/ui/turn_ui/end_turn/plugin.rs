@@ -12,11 +12,13 @@ use bevy::{
     text::{JustifyText, TextLayout},
 };
 use common::ui::{
-    bundle::{ContainerBundle, TextContainer},
+    bundle::{ButtonContainer, ContainerBundle, TextContainer},
+    component::ButtonColors,
     plugin::CommonUIPlugin,
 };
 
 use crate::{
+    consts::END_TURN_BUTTON_COLORS,
     state_machine::{game_sm::state::GameState, turn_sm::event::EndTurnEv},
     ui::turn_ui::{
         end_turn::{
@@ -44,16 +46,11 @@ impl EndTurnPlugin {
     fn spawn_ui(mut commands: Commands, root: Query<Entity, With<EndTurnRoot>>) {
         if let Ok(root_ent) = root.single() {
             commands.entity(root_ent).with_child((
-                EndTurnButtonBundle::default(),
-                children![
-                    TextContainer::from_container(
-                        ContainerBundle::default()
-                            .with_width(100.0)
-                            .with_height(100.0)
-                    )
-                    .with_text("End Turn")
-                    .with_layout(TextLayout::default().with_justify(JustifyText::Center))
-                ],
+                (
+                    EndTurnButton,
+                    ButtonContainer::from_colors(END_TURN_BUTTON_COLORS),
+                ),
+                children![TextContainer::default().with_text("End Turn")],
             ));
         }
     }

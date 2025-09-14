@@ -97,11 +97,7 @@ impl LobbyPlugin {
             .with_flex_dir(FlexDirection::Row)
             .with_color(Color::hsla(180.0, 0.65, 0.65, a));
 
-        let mut button_container = ButtonContainer::menu_button();
-        button_container.container = button_container
-            .container
-            .with_width(50.0)
-            .with_height(100.0);
+        let button_container = ButtonContainer::menu().with_width(50.0).with_height(100.0);
 
         commands.spawn((
             root_container,
@@ -117,22 +113,12 @@ impl LobbyPlugin {
                                 (
                                     ConnectButton,
                                     button_container.clone(),
-                                    children![
-                                        TextContainer::default().with_text("Connect").with_layout(
-                                            TextLayout::new_with_justify(JustifyText::Center)
-                                        )
-                                    ]
+                                    children![TextContainer::default().with_text("Connect")]
                                 ),
                                 (
                                     DisconnectButton,
                                     button_container,
-                                    children![
-                                        TextContainer::default()
-                                            .with_text("Disconnect")
-                                            .with_layout(TextLayout::new_with_justify(
-                                                JustifyText::Center
-                                            ))
-                                    ]
+                                    children![TextContainer::default().with_text("Disconnect")]
                                 )
                             ]
                         ),

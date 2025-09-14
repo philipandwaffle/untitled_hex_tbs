@@ -71,14 +71,7 @@ fn add_client(
         let list_item_ent = commands
             .spawn((
                 ClientBundle::new(id),
-                children![
-                    TextContainer::from_container(
-                        ContainerBundle::default()
-                            .with_width(100.0)
-                            .with_height(100.0)
-                    )
-                    .with_text(&format!("Client: {id}"))
-                ],
+                children![TextContainer::default().with_text(&format!("Client: {id}"))],
             ))
             .id();
         list_item_ev.write(ListItemEv::Add {

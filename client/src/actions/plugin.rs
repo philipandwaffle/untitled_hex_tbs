@@ -1,7 +1,7 @@
 use bevy::{
     app::{Plugin, Update},
     ecs::{
-        event::{EventReader, EventWriter},
+        event::EventReader,
         schedule::{Condition, IntoScheduleConfigs, common_conditions::resource_exists},
         system::ResMut,
     },

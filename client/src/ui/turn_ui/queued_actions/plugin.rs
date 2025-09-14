@@ -1,5 +1,3 @@
-use std::marker::PhantomData;
-
 use bevy::{
     app::{First, Plugin, PreUpdate},
     asset::uuid::Uuid,
@@ -9,7 +7,6 @@ use bevy::{
         event::{EventReader, EventWriter},
         hierarchy::Children,
         query::{Changed, With},
-        relationship::OrderedRelationshipSourceCollection,
         schedule::IntoScheduleConfigs,
         system::{Commands, Query, Res},
     },
@@ -23,8 +20,7 @@ use common::{
     ui::{
         bundle::{ButtonContainer, ContainerBundle, TextContainer},
         scrolling_list::{
-            component::ScrollingList, event::ListItemEv, plugin::ScrollingListPlugin,
-            system_set::SpawnScrollingList,
+            event::ListItemEv, plugin::ScrollingListPlugin, system_set::SpawnScrollingList,
         },
     },
 };
@@ -141,11 +137,7 @@ impl ActionQueuePlugin {
                             )
                             .id();
 
-                        list_item_ev.write(ListItemEv::Add {
-                            k: i,
-                            ent: ent,
-                            _marker: PhantomData,
-                        });
+                        list_item_ev.write(ListItemEv::new_add(i, ent));
                     }
                 }
             }
@@ -170,20 +162,13 @@ impl ActionQueuePlugin {
                             )
                             .id();
 
-                        list_item_ev.write(ListItemEv::Add {
-                            k: num_queued_movements,
-                            ent: ent,
-                            _marker: PhantomData,
-                        });
+                        list_item_ev.write(ListItemEv::new_add(num_queued_movements, ent));
                         num_queued_movements += 1;
                     }
                     ActionEvType::PopMovement => {
                         num_queued_movements -= 1;
 
-                        list_item_ev.write(ListItemEv::Remove {
-                            k: num_queued_movements,
-                            _marker: PhantomData,
-                        });
+                        list_item_ev.write(ListItemEv::new_remove(num_queued_movements));
                     }
                     _ => {}
                 }
@@ -214,17 +199,10 @@ impl ActionQueuePlugin {
                             ))
                             .id();
 
-                    list_item_ev.write(ListItemEv::Add {
-                        k: *id,
-                        ent: ent,
-                        _marker: PhantomData,
-                    });
+                    list_item_ev.write(ListItemEv::new_add(*id, ent));
                 }
                 ActionEvType::PopAttack { id } => {
-                    list_item_ev.write(ListItemEv::Remove {
-                        k: *id,
-                        _marker: PhantomData,
-                    });
+                    list_item_ev.write(ListItemEv::new_remove(*id));
                 }
                 _ => {}
             }

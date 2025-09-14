@@ -1,8 +1,5 @@
 use bevy::{ecs::bundle::Bundle, render::view::Visibility};
-use common::ui::{
-    bundle::{ButtonContainer, ContainerBundle},
-    component::ButtonColors,
-};
+use common::ui::bundle::ButtonContainer;
 
 use crate::{consts::END_TURN_BUTTON_COLORS, ui::turn_ui::end_turn::component::EndTurnButton};
 

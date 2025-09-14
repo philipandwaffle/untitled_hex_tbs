@@ -9,11 +9,9 @@ use bevy::{
     },
     prelude::SpawnRelated,
     state::state::OnEnter,
-    text::{JustifyText, TextLayout},
 };
 use common::ui::{
-    bundle::{ButtonContainer, ContainerBundle, TextContainer},
-    component::ButtonColors,
+    bundle::{ButtonContainer, TextContainer},
     plugin::CommonUIPlugin,
 };
 
@@ -21,10 +19,7 @@ use crate::{
     consts::END_TURN_BUTTON_COLORS,
     state_machine::{game_sm::state::GameState, turn_sm::event::EndTurnEv},
     ui::turn_ui::{
-        end_turn::{
-            bundle::EndTurnButtonBundle,
-            component::{EndTurnButton, EndTurnRoot},
-        },
+        end_turn::component::{EndTurnButton, EndTurnRoot},
         plugin::TurnUIPlugin,
     },
 };

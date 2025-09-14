@@ -1,5 +1,3 @@
-use std::marker::PhantomData;
-
 use bevy::{
     app::{Plugin, Update},
     color::Color,
@@ -11,7 +9,6 @@ use bevy::{
     },
     prelude::SpawnRelated,
     state::state::{OnEnter, OnExit},
-    text::{JustifyText, TextLayout},
     ui::FlexDirection,
 };
 use common::{
@@ -141,17 +138,10 @@ impl LobbyPlugin {
                         .spawn(TextContainer::default().with_text(&format!("Client: {client_id}")))
                         .id();
 
-                    list_item_ev.write(ListItemEv::Add {
-                        k: *client_id,
-                        ent: list_item_ent,
-                        _marker: PhantomData,
-                    });
+                    list_item_ev.write(ListItemEv::new_add(*client_id, list_item_ent));
                 }
                 ClientEv::Disconnect(client_id) => {
-                    list_item_ev.write(ListItemEv::Remove {
-                        k: *client_id,
-                        _marker: PhantomData,
-                    });
+                    list_item_ev.write(ListItemEv::new_remove(*client_id));
                 }
             }
         }

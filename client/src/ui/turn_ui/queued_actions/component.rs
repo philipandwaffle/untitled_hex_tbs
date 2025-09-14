@@ -1,7 +1,4 @@
-use bevy::{
-    asset::uuid::{self, Uuid},
-    ecs::component::Component,
-};
+use bevy::{asset::uuid::Uuid, ecs::component::Component};
 
 #[derive(Component)]
 pub struct QueuedActionsRoot;

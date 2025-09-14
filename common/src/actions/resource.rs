@@ -1,9 +1,6 @@
 use std::collections::{HashMap, VecDeque};
 
-use bevy::{
-    asset::uuid::{self, Uuid},
-    ecs::resource::Resource,
-};
+use bevy::{asset::uuid::Uuid, ecs::resource::Resource};
 use serde::{Deserialize, Serialize};
 
 use crate::actions::queued_actions::{QueuedAttack, QueuedMovement};

@@ -1,4 +1,4 @@
-use bevy::{log::trace, math::IVec3};
+use bevy::math::IVec3;
 
 use crate::{
     actions::{queued_actions::QueuedAttack, resource::PlayerActions},

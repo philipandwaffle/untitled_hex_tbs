@@ -10,7 +10,7 @@ use bevy::{
     prelude::SpawnRelated,
 };
 use common::ui::{
-    bundle::{ContainerBundle, TextContainer},
+    bundle::TextContainer,
     scrolling_list::{event::ListItemEv, plugin::ScrollingListPlugin},
 };
 
@@ -64,9 +64,6 @@ fn remove_client(
     mut list_item_ev: EventWriter<ListItemEv<u64, ClientListRoot>>,
 ) {
     for client in remove_client_ev.read() {
-        list_item_ev.write(ListItemEv::Remove {
-            k: client.id,
-            _marker: PhantomData,
-        });
+        list_item_ev.write(ListItemEv::new_remove(client.id));
     }
 }

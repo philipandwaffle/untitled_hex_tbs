@@ -29,7 +29,6 @@ use common::{
 };
 
 use crate::{
-    // actions::events::{QueueAttackEv, QueueMovementEv},
     actions::events::{ActionEv, ActionEvType},
     highlight::{
         event::{ClearLayerEv, UpdateAttackableEv, UpdateAttackingEv, UpdateTraversableEv},
@@ -43,10 +42,7 @@ use crate::{
             resource::TurnData,
             state::TurnState,
         },
-        world_sm::{
-            event::{ApplyPlayersActionsEv, MoveUnitsEv},
-            state::WorldState,
-        },
+        world_sm::event::ApplyPlayersActionsEv,
     },
     world::{data::WorldData, event::SpawnWorldEv},
 };

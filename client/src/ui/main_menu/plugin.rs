@@ -3,8 +3,7 @@ use bevy::{
     ecs::{children, system::Commands},
     prelude::SpawnRelated,
     state::state::{OnEnter, OnExit},
-    text::{JustifyText, TextLayout},
-    ui::{AlignContent, AlignItems, FlexDirection, JustifyContent},
+    ui::FlexDirection,
 };
 use common::ui::{
     bundle::{ButtonContainer, ContainerBundle, TextContainer},
@@ -49,23 +48,17 @@ impl MainMenuPlugin {
                 (
                     button_container.clone(),
                     MultiplayerButton,
-                    children![
-                        TextContainer::default().with_text("Multiplayer")
-                    ]
+                    children![TextContainer::default().with_text("Multiplayer")]
                 ),
                 (
                     button_container.clone(),
                     SettingsButton,
-                    children![
-                        TextContainer::default().with_text("Settings")
-                    ]
+                    children![TextContainer::default().with_text("Settings")]
                 ),
                 (
                     button_container,
                     QuitButton,
-                    children![
-                        TextContainer::default().with_text("Quit")
-                    ]
+                    children![TextContainer::default().with_text("Quit")]
                 )
             ],
         ));

@@ -130,8 +130,6 @@ impl ActionQueuePlugin {
     ) {
         for ev in select_unit_ev.read() {
             list_item_ev.write(ListItemEv::Clear);
-            // commands.entity(root_ent).despawn_related::<Children>();
-            // queued_movements_root.inner.clear();
 
             if let Some(unit_i) = ev.unit_i {
                 if let Some(unit_actions) = player_actions.get_unit_actions(unit_i) {
@@ -142,8 +140,6 @@ impl ActionQueuePlugin {
                                     .with_text(&format!("to {:?}", unit_actions.movements[i].to)),
                             )
                             .id();
-                        // queued_movements_root.inner.push(ent);
-                        // commands.entity(root_ent).add_child(ent);
 
                         list_item_ev.write(ListItemEv::Add {
                             k: i,

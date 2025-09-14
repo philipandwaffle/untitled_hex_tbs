@@ -38,28 +38,6 @@ impl Plugin for ClientListUIPlugin {
     }
 }
 
-// fn setup_client_list(mut commands: Commands, root: Query<Entity, With<ClientListRoot>>) {
-//     if let Ok(r) = root.single() {
-//         if let Ok(mut c) = commands.get_entity(r) {
-//             c.with_child((
-//                 ContainerBundle::default()
-//                     .with_height(100.0)
-//                     .with_width(100.0)
-//                     .with_flex_dir(FlexDirection::Column),
-//                 children![
-//                     TextContainer::default().with_text("Client List"),
-//                     (
-//                         ClientList::default(),
-//                         ContainerBundle::default()
-//                             .with_flex_dir(FlexDirection::Column)
-//                             .with_overflow(Overflow::scroll_y())
-//                     )
-//                 ],
-//             ));
-//         }
-//     }
-// }
-
 fn add_client(
     mut commands: Commands,
     mut ev: EventReader<AddClientEv>,

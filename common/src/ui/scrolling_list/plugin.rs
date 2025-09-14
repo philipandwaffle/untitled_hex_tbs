@@ -5,6 +5,7 @@ use bevy::{
         component::Component,
         entity::Entity,
         event::EventReader,
+        hierarchy::Children,
         query::With,
         schedule::{IntoScheduleConfigs, ScheduleLabel},
         system::{Commands, Query, Res},
@@ -17,9 +18,9 @@ use bevy::{
     log::error,
     picking::hover::HoverMap,
     prelude::SpawnRelated,
-    ui::{FlexDirection, Overflow, ScrollPosition},
+    ui::{AlignItems, FlexDirection, JustifyContent, Overflow, ScrollPosition},
 };
-use std::hash::Hash;
+use std::{any::type_name, hash::Hash};
 
 use crate::{
     consts::SCROLL_LINE_HEIGHT,
@@ -70,10 +71,10 @@ impl ScrollingListPlugin {
         }
     }
 
-    fn spawn_list_root<R, C, K>(mut commands: Commands, root: Query<Entity, With<R>>, title: &str)
+    fn spawn_list_root<R, M, K>(mut commands: Commands, root: Query<Entity, With<R>>, title: &str)
     where
         R: Component,
-        C: Component + Default,
+        M: Component + Default,
         K: Eq + Hash + Copy + Clone + Default + Send + Sync + 'static,
     {
         match root.single() {
@@ -87,9 +88,10 @@ impl ScrollingListPlugin {
                         TextContainer::default().with_text(title),
                         (
                             ScrollingList::<K>::default(),
-                            C::default(),
+                            M::default(),
                             ContainerBundle::default()
                                 .with_flex_dir(FlexDirection::Column)
+                                .with_justify_content(JustifyContent::Start)
                                 .with_overflow(Overflow::scroll_y())
                         )
                     ],
@@ -101,13 +103,13 @@ impl ScrollingListPlugin {
         }
     }
 
-    fn add_remove_item<R, C, K>(
+    fn add_remove_item<R, M, K>(
         mut commands: Commands,
-        mut scrolling_list: Query<(Entity, &mut ScrollingList<K>), With<C>>,
+        mut scrolling_list: Query<(Entity, &mut ScrollingList<K>), With<M>>,
         mut ev: EventReader<ListItemEv<K, R>>,
     ) where
         R: Component,
-        C: Component + Default,
+        M: Component + Default,
         K: Eq + Hash + Copy + Clone + Default + Send + Sync + 'static,
     {
         if ev.is_empty() {
@@ -126,25 +128,28 @@ impl ScrollingListPlugin {
                             commands.entity(ent).despawn();
                         }
                     }
+                    ListItemEv::Clear => {
+                        commands.entity(list_ent).despawn_related::<Children>();
+                    }
                 }
             }
         }
     }
 
-    pub fn register<R, C, K>(app: &mut App, spawn_schedule: impl ScheduleLabel, title: &'static str)
+    pub fn register<R, M, K>(app: &mut App, spawn_schedule: impl ScheduleLabel, title: &'static str)
     where
         R: Component,
-        C: Component + Default,
+        M: Component + Default,
         K: Eq + Hash + Copy + Clone + Default + Send + Sync + 'static,
     {
         app.add_event::<ListItemEv<K, R>>();
         app.add_systems(
             spawn_schedule,
             (|commands: Commands, root: Query<Entity, With<R>>| {
-                Self::spawn_list_root::<R, C, K>(commands, root, title);
+                Self::spawn_list_root::<R, M, K>(commands, root, title);
             },)
                 .in_set(SpawnScrollingList),
         );
-        app.add_systems(Update, Self::add_remove_item::<R, C, K>);
+        app.add_systems(Update, Self::add_remove_item::<R, M, K>);
     }
 }

@@ -112,7 +112,6 @@ impl WorldSMPlugin {
                         trans.translation.truncate(),
                         hex_space.ihex_to_pixel(unit.pos),
                     );
-                    println!("{:?}", moving);
                     commands.entity(*ent).insert(moving);
                 }
             }

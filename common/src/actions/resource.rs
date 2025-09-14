@@ -1,6 +1,6 @@
 use std::collections::{HashMap, VecDeque};
 
-use bevy::ecs::resource::Resource;
+use bevy::{asset::uuid::Uuid, ecs::resource::Resource, math::IVec3};
 use serde::{Deserialize, Serialize};
 
 use crate::actions::queued_actions::{QueuedAttack, QueuedMovement};
@@ -25,12 +25,20 @@ impl PlayerActions {
     pub fn get_unit_actions(&self, unit_i: usize) -> Option<&UnitActions> {
         return self.actions.get(&unit_i);
     }
+
+    pub fn get_final_unit_pos(&self, unit_i: &usize) -> Option<IVec3> {
+        if let Some(last_move) = self.actions[unit_i].movements.iter().last() {
+            return Some(last_move.to);
+        } else {
+            return None;
+        }
+    }
 }
 
 #[derive(Debug, Default, Deserialize, Serialize, Clone)]
 pub struct UnitActions {
     pub movements: VecDeque<QueuedMovement>,
-    pub attacks: Vec<QueuedAttack>,
+    pub attacks: HashMap<Uuid, QueuedAttack>,
 }
 impl UnitActions {
     pub fn with_movement(mut self, movement: QueuedMovement) -> Self {
@@ -38,8 +46,8 @@ impl UnitActions {
         return self;
     }
 
-    pub fn with_attack(mut self, attack: QueuedAttack) -> Self {
-        self.attacks.push(attack);
+    pub fn with_attack(mut self, uuid: Uuid, attack: QueuedAttack) -> Self {
+        self.attacks.insert(uuid, attack);
         return self;
     }
 }

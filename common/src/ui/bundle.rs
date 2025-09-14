@@ -2,7 +2,7 @@ use bevy::{
     color::Color,
     ecs::bundle::Bundle,
     render::view::Visibility,
-    text::{TextColor, TextLayout},
+    text::{JustifyText, TextColor, TextLayout},
     ui::{
         AlignContent, AlignItems, AlignSelf, BackgroundColor, FlexDirection, JustifyContent,
         JustifyItems, JustifySelf, Node, Overflow, UiRect, Val,
@@ -16,7 +16,7 @@ use crate::{
     ui::component::ButtonColors,
 };
 
-#[derive(Bundle, Default, Clone)]
+#[derive(Bundle, Clone)]
 pub struct ContainerBundle {
     node: Node,
     color: BackgroundColor,
@@ -98,22 +98,29 @@ impl ContainerBundle {
         return self;
     }
 }
+impl Default for ContainerBundle {
+    fn default() -> Self {
+        Self {
+            node: Node {
+                width: Val::Percent(100.0),
+                height: Val::Percent(100.0),
+                justify_content: JustifyContent::Center,
+                align_items: AlignItems::Center,
+                ..default()
+            },
+            color: Default::default(),
+            vis: Default::default(),
+        }
+    }
+}
 
-#[derive(Bundle, Default)]
+#[derive(Bundle)]
 pub struct TextContainer {
-    pub container: ContainerBundle,
     text: Text,
     color: TextColor,
     layout: TextLayout,
 }
 impl TextContainer {
-    pub fn from_container(container: ContainerBundle) -> Self {
-        return Self {
-            container,
-            ..default()
-        };
-    }
-
     pub fn with_text(mut self, text: &str) -> Self {
         self.text = Text::new(text);
         return self;
@@ -129,10 +136,19 @@ impl TextContainer {
         return self;
     }
 }
+impl Default for TextContainer {
+    fn default() -> Self {
+        Self {
+            text: Default::default(),
+            color: Default::default(),
+            layout: TextLayout::default().with_justify(JustifyText::Center),
+        }
+    }
+}
 
-#[derive(Bundle, Default, Clone)]
+#[derive(Bundle, Clone)]
 pub struct ButtonContainer {
-    pub container: ContainerBundle,
+    container: ContainerBundle,
     colors: ButtonColors,
     button: Button,
 }
@@ -144,25 +160,63 @@ impl ButtonContainer {
         };
     }
 
+    pub fn with_container(mut self, container: ContainerBundle) -> Self {
+        self.container = container;
+        return self;
+    }
+    pub fn with_border(mut self, border: UiRect) -> Self {
+        self.container = self.container.with_border(border);
+        return self;
+    }
+
+    pub fn with_width(mut self, width: f32) -> Self {
+        self.container = self.container.with_width(width);
+        return self;
+    }
+    pub fn with_height(mut self, height: f32) -> Self {
+        self.container = self.container.with_height(height);
+        return self;
+    }
+    pub fn with_height_px(mut self, height: f32) -> Self {
+        self.container = self.container.with_height_px(height);
+        return self;
+    }
+
+    pub fn with_flex_dir(mut self, flex_dir: FlexDirection) -> Self {
+        self.container = self.container.with_flex_dir(flex_dir);
+        return self;
+    }
+
     pub fn with_colors(mut self, colors: ButtonColors) -> Self {
         self.colors = colors;
         self.container.color = BackgroundColor(colors.normal);
         return self;
     }
 
-    pub fn menu_button() -> Self {
-        return Self {
-            container: ContainerBundle::default()
-                .with_width(100.0)
-                .with_height(100.0)
-                .with_border(UiRect::all(Val::Px(10.0)))
-                .with_flex_dir(FlexDirection::Column)
-                .with_justify_content(JustifyContent::Center),
-            colors: ButtonColors::default()
+    pub fn with_vis(mut self, vis: Visibility) -> Self {
+        self.container = self.container.with_vis(vis);
+        return self;
+    }
+
+    pub fn menu() -> Self {
+        return Self::from_colors(
+            ButtonColors::default()
                 .with_normal(MENU_BUTTON_NORMAL)
                 .with_hover(MENU_BUTTON_HOVER)
                 .with_press(MENU_BUTTON_PRESS),
+        );
+    }
+
+    pub fn from_colors(button_colors: ButtonColors) -> Self {
+        return Self::default().with_colors(button_colors);
+    }
+}
+impl Default for ButtonContainer {
+    fn default() -> Self {
+        Self {
+            container: ContainerBundle::default().with_border(UiRect::all(Val::Px(10.0))),
+            colors: ButtonColors::default(),
             button: Button,
-        };
+        }
     }
 }

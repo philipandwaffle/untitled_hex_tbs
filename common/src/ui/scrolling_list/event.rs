@@ -13,4 +13,21 @@ pub enum ListItemEv<K, T> {
         k: K,
         _marker: PhantomData<T>,
     },
+    Clear,
+}
+impl<K, T> ListItemEv<K, T> {
+    pub fn new_add(k: K, ent: Entity) -> Self {
+        return Self::Add {
+            k,
+            ent,
+            _marker: PhantomData,
+        };
+    }
+
+    pub fn new_remove(k: K) -> Self {
+        return Self::Remove {
+            k: k,
+            _marker: PhantomData,
+        };
+    }
 }

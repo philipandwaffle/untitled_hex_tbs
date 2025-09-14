@@ -10,6 +10,14 @@ pub struct ButtonColors {
     pub press: Color,
 }
 impl ButtonColors {
+    pub const fn new(normal: Color, hover: Color, press: Color) -> Self {
+        return Self {
+            normal,
+            hover,
+            press,
+        };
+    }
+
     pub fn with_normal(mut self, normal: Color) -> Self {
         self.normal = normal;
         return self;

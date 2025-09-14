@@ -1,7 +1,7 @@
-use bevy::{log::trace, math::IVec3};
+use bevy::math::IVec3;
 
 use crate::{
-    actions::resource::PlayerActions,
+    actions::{queued_actions::QueuedAttack, resource::PlayerActions},
     consts::{BLOCKING_ENV_TYPES, BLOCKING_PROP_TYPES},
     world::{
         hex_map::hex_space::HexSpace,
@@ -35,16 +35,13 @@ impl Apply for (&mut HexSpace, &mut Groups<Unit>) {
         players_actions: &mut Vec<PlayerActions>,
         occupied: &mut Vec<IVec3>,
     ) {
-        println!("Applying movement step");
         let (hex_space, units) = self;
 
         for player_actions in players_actions.iter_mut() {
             let group_i = player_actions.group_id;
-            println!("Applying movement for player {group_i}");
+
             for (unit_i, unit_actions) in player_actions.actions.iter_mut() {
-                println!("Applying movement for unit {unit_i    }");
                 if let Some(movement) = unit_actions.movements.pop_front() {
-                    println!("{movement:?}");
                     let u = units.get_unit_mut(&[group_i, *unit_i]);
 
                     if let Some(h) = hex_space.map.get_hex(&u.pos) {
@@ -85,10 +82,14 @@ impl Apply for (&mut HexSpace, &mut Groups<Unit>) {
             players_actions
                 .iter()
                 .flat_map(|player_actions| {
-                    player_actions
-                        .actions
-                        .iter()
-                        .flat_map(|(_, unit_actions)| unit_actions.attacks.clone())
+                    player_actions.actions.iter().flat_map(|(_, unit_actions)| {
+                        unit_actions
+                            .attacks
+                            .values()
+                            .into_iter()
+                            .map(|a| a.clone())
+                            .collect::<Vec<QueuedAttack>>()
+                    })
                 })
                 .collect(),
         );

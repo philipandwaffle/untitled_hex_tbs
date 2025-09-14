@@ -10,7 +10,7 @@ use bevy::{
     prelude::SpawnRelated,
 };
 use common::ui::{
-    bundle::{ContainerBundle, TextContainer},
+    bundle::TextContainer,
     scrolling_list::{event::ListItemEv, plugin::ScrollingListPlugin},
 };
 
@@ -38,28 +38,6 @@ impl Plugin for ClientListUIPlugin {
     }
 }
 
-// fn setup_client_list(mut commands: Commands, root: Query<Entity, With<ClientListRoot>>) {
-//     if let Ok(r) = root.single() {
-//         if let Ok(mut c) = commands.get_entity(r) {
-//             c.with_child((
-//                 ContainerBundle::default()
-//                     .with_height(100.0)
-//                     .with_width(100.0)
-//                     .with_flex_dir(FlexDirection::Column),
-//                 children![
-//                     TextContainer::default().with_text("Client List"),
-//                     (
-//                         ClientList::default(),
-//                         ContainerBundle::default()
-//                             .with_flex_dir(FlexDirection::Column)
-//                             .with_overflow(Overflow::scroll_y())
-//                     )
-//                 ],
-//             ));
-//         }
-//     }
-// }
-
 fn add_client(
     mut commands: Commands,
     mut ev: EventReader<AddClientEv>,
@@ -71,14 +49,7 @@ fn add_client(
         let list_item_ent = commands
             .spawn((
                 ClientBundle::new(id),
-                children![
-                    TextContainer::from_container(
-                        ContainerBundle::default()
-                            .with_width(100.0)
-                            .with_height(100.0)
-                    )
-                    .with_text(&format!("Client: {id}"))
-                ],
+                children![TextContainer::default().with_text(&format!("Client: {id}"))],
             ))
             .id();
         list_item_ev.write(ListItemEv::Add {
@@ -93,9 +64,6 @@ fn remove_client(
     mut list_item_ev: EventWriter<ListItemEv<u64, ClientListRoot>>,
 ) {
     for client in remove_client_ev.read() {
-        list_item_ev.write(ListItemEv::Remove {
-            k: client.id,
-            _marker: PhantomData,
-        });
+        list_item_ev.write(ListItemEv::new_remove(client.id));
     }
 }

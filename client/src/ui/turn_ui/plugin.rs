@@ -90,7 +90,7 @@ impl TurnUIPlugin {
             ContainerBundle::default()
                 .with_width(20.0)
                 .with_height(70.0)
-                .with_left(80.0)
+                .with_left(40.0)
                 .with_flex_dir(FlexDirection::Column)
                 .with_color(Color::hsla(180.0, 0.65, 0.65, a)),
             // .with_overflow(Overflow::scroll_y()),

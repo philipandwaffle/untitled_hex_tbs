@@ -1,5 +1,3 @@
-use std::marker::PhantomData;
-
 use bevy::{
     app::{Plugin, Update},
     color::Color,
@@ -11,7 +9,6 @@ use bevy::{
     },
     prelude::SpawnRelated,
     state::state::{OnEnter, OnExit},
-    text::{JustifyText, TextLayout},
     ui::FlexDirection,
 };
 use common::{
@@ -97,11 +94,7 @@ impl LobbyPlugin {
             .with_flex_dir(FlexDirection::Row)
             .with_color(Color::hsla(180.0, 0.65, 0.65, a));
 
-        let mut button_container = ButtonContainer::menu_button();
-        button_container.container = button_container
-            .container
-            .with_width(50.0)
-            .with_height(100.0);
+        let button_container = ButtonContainer::menu().with_width(50.0).with_height(100.0);
 
         commands.spawn((
             root_container,
@@ -117,22 +110,12 @@ impl LobbyPlugin {
                                 (
                                     ConnectButton,
                                     button_container.clone(),
-                                    children![
-                                        TextContainer::default().with_text("Connect").with_layout(
-                                            TextLayout::new_with_justify(JustifyText::Center)
-                                        )
-                                    ]
+                                    children![TextContainer::default().with_text("Connect")]
                                 ),
                                 (
                                     DisconnectButton,
                                     button_container,
-                                    children![
-                                        TextContainer::default()
-                                            .with_text("Disconnect")
-                                            .with_layout(TextLayout::new_with_justify(
-                                                JustifyText::Center
-                                            ))
-                                    ]
+                                    children![TextContainer::default().with_text("Disconnect")]
                                 )
                             ]
                         ),
@@ -155,17 +138,10 @@ impl LobbyPlugin {
                         .spawn(TextContainer::default().with_text(&format!("Client: {client_id}")))
                         .id();
 
-                    list_item_ev.write(ListItemEv::Add {
-                        k: *client_id,
-                        ent: list_item_ent,
-                        _marker: PhantomData,
-                    });
+                    list_item_ev.write(ListItemEv::new_add(*client_id, list_item_ent));
                 }
                 ClientEv::Disconnect(client_id) => {
-                    list_item_ev.write(ListItemEv::Remove {
-                        k: *client_id,
-                        _marker: PhantomData,
-                    });
+                    list_item_ev.write(ListItemEv::new_remove(*client_id));
                 }
             }
         }

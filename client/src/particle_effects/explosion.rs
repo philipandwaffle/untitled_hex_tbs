@@ -36,7 +36,7 @@ pub fn explosion(effects: &mut Assets<EffectAsset>) -> Handle<EffectAsset> {
     // the time for which it's simulated and rendered. This modifier
     // is almost always required, otherwise the particles will stay
     // alive forever, and new particles can't be spawned instead.
-    let lifetime = module.lit(10.); // literal value "10.0"
+    let lifetime = module.lit(1.0); // literal value "10.0"
     let init_lifetime = SetAttributeModifier::new(Attribute::LIFETIME, lifetime);
 
     // Every frame, add a gravity-like acceleration downward
@@ -48,7 +48,7 @@ pub fn explosion(effects: &mut Assets<EffectAsset>) -> Handle<EffectAsset> {
         // Maximum number of particles alive at a time
         32768,
         // Spawn at a rate of 5 particles per second
-        SpawnerSettings::rate(5.0.into()),
+        SpawnerSettings::rate(100.0.into()),
         // Move the expression module into the asset
         module,
     )
@@ -56,8 +56,8 @@ pub fn explosion(effects: &mut Assets<EffectAsset>) -> Handle<EffectAsset> {
     .init(init_pos)
     .init(init_vel)
     .init(init_lifetime)
-    .update(update_accel)
-    // Render the particles with a color gradient over their
+    // Render the particle
+    // .update(update_accel)s with a color gradient over their
     // lifetime. This maps the gradient key 0 to the particle spawn
     // time, and the gradient key 1 to the particle death (10s).
     .render(ColorOverLifetimeModifier {

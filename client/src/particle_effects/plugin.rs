@@ -1,11 +1,16 @@
 use bevy::{
-    app::{Plugin, Startup},
+    app::{Plugin, Startup, Update},
     asset::Assets,
-    ecs::system::{Commands, ResMut},
+    ecs::{
+        entity::Entity,
+        system::{Commands, Query, Res, ResMut},
+    },
+    time::Time,
 };
 use bevy_hanabi::EffectAsset;
 
 use crate::particle_effects::{
+    component::Lifetime,
     explosion::explosion,
     resource::{ParticleEffectHandles, ParticleEffectType},
 };
@@ -13,7 +18,8 @@ use crate::particle_effects::{
 pub struct ParticleEffectsPlugin;
 impl Plugin for ParticleEffectsPlugin {
     fn build(&self, app: &mut bevy::app::App) {
-        app.add_systems(Startup, Self::setup);
+        app.add_systems(Startup, Self::setup)
+            .add_systems(Update, Self::tick_life);
     }
 }
 impl ParticleEffectsPlugin {
@@ -22,5 +28,20 @@ impl ParticleEffectsPlugin {
         particle_effect_handles.insert(ParticleEffectType::Explosion, explosion(&mut effects));
 
         commands.insert_resource(particle_effect_handles);
+    }
+
+    fn tick_life(
+        mut commands: Commands,
+        time: Res<Time>,
+        mut lifetimes: Query<(Entity, &mut Lifetime)>,
+    ) {
+        let dt = time.delta_secs();
+        for (ent, mut lifetime) in lifetimes.iter_mut() {
+            lifetime.tick(dt);
+
+            if lifetime.is_dead() {
+                commands.entity(ent).despawn();
+            }
+        }
     }
 }

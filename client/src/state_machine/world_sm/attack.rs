@@ -1,4 +1,10 @@
-use crate::{consts::ATTACK_Z, spawnable::Spawnable, state_machine::world_sm::component::Moving};
+use std::f32::consts::PI;
+
+use crate::{
+    consts::ATTACK_Z,
+    spawnable::Spawnable,
+    state_machine::world_sm::component::{Moving, Rotating},
+};
 use bevy::{
     asset::Assets,
     ecs::{bundle::Bundle, entity::Entity, system::Commands},
@@ -24,39 +30,41 @@ impl Spawnable<(Vec2, Vec2, &mut Assets<Mesh>, &mut Assets<ColorMaterial>)> for 
     {
         let dir = to - from;
         let z_rot = dir.y.atan2(dir.x);
+
         match self {
             VisualType::Melee { color } => {
+                let arc = PI * 0.1;
+                let z_rot_from = z_rot - arc;
+                let z_rot_to = z_rot + arc;
+
                 let mesh = mesh
                     .add(Triangle2d::new(
                         vec2(0.0, 0.0),
-                        vec2(1.0, -0.2),
-                        vec2(1.0, 0.2),
+                        vec2(2.0, -0.2),
+                        vec2(2.0, 0.2),
                     ))
                     .into();
                 let mat = mat.add(color);
                 return commands
-                    .spawn(CommonAttackBundle::new(
-                        from,
-                        z_rot,
-                        mesh,
-                        MeshMaterial2d(mat),
+                    .spawn((
+                        CommonAttackBundle::new(from, z_rot_from, mesh, MeshMaterial2d(mat)),
+                        Rotating::new(PI * 2.0, z_rot_from, z_rot_to),
                     ))
                     .id();
             }
-            VisualType::Circle { color, r } => {
+            VisualType::Circle { color, speed, r } => {
                 let mesh = mesh.add(Circle::new(r)).into();
                 let mat = mat.add(color);
                 return commands
-                    .spawn(CommonAttackBundle::new(
-                        from,
-                        z_rot,
-                        mesh,
-                        MeshMaterial2d(mat),
+                    .spawn((
+                        CommonAttackBundle::new(from, z_rot, mesh, MeshMaterial2d(mat)),
+                        Moving::new(speed, from, to),
                     ))
                     .id();
             }
             VisualType::Line {
                 color,
+                speed,
                 thickness,
                 length,
             } => {
@@ -73,7 +81,7 @@ impl Spawnable<(Vec2, Vec2, &mut Assets<Mesh>, &mut Assets<ColorMaterial>)> for 
                             mesh,
                             MeshMaterial2d(mat),
                         ),
-                        Moving::new(20.0, from, to),
+                        Moving::new(speed, from, to),
                     ))
                     .id();
             }

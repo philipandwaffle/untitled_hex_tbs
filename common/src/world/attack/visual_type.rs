@@ -8,10 +8,12 @@ pub enum VisualType {
     },
     Circle {
         color: Color,
+        speed: f32,
         r: f32,
     },
     Line {
         color: Color,
+        speed: f32,
         thickness: f32,
         length: f32,
     },

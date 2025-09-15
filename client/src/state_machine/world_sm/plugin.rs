@@ -8,6 +8,7 @@ use bevy::{
         schedule::IntoScheduleConfigs,
         system::{Commands, Query, Res, ResMut},
     },
+    math::{FloatExt, Quat},
     render::mesh::Mesh,
     sprite::ColorMaterial,
     state::{
@@ -32,7 +33,7 @@ use crate::{
     state_machine::{
         plugin::SMPlugin,
         world_sm::{
-            component::Moving,
+            component::{Moving, Rotating},
             event::{ApplyPlayersActionsEv, FinishedMoveUnitsEv, MoveUnitsEv},
             state::WorldState,
         },
@@ -47,7 +48,7 @@ impl Plugin for WorldSMPlugin {
             .add_event::<ApplyPlayersActionsEv>()
             .add_event::<MoveUnitsEv>()
             .add_event::<FinishedMoveUnitsEv>()
-            .add_systems(Update, Self::update_moving)
+            .add_systems(Update, (Self::update_moving, Self::update_rotating))
             .add_systems(
                 Update,
                 (|ev: EventReader<ApplyPlayersActionsEv>,
@@ -81,6 +82,23 @@ impl WorldSMPlugin {
 
             if progress == 1.0 {
                 commands.entity(ent).remove::<Moving>();
+            }
+        }
+    }
+    fn update_rotating(
+        mut commands: Commands,
+        mut rotating: Query<(Entity, &mut Transform, &mut Rotating)>,
+        time: Res<Time>,
+    ) {
+        let dt = time.delta_secs();
+        for (ent, mut trans, mut r) in rotating.iter_mut() {
+            r.elapsed += dt;
+            let progress =
+                ((r.elapsed * r.speed) / (r.z_rot_to - r.z_rot_from).abs()).clamp(0.0, 1.0);
+            trans.rotation = Quat::from_rotation_z(r.z_rot_from.lerp(r.z_rot_to, progress));
+
+            if progress == 1.0 {
+                commands.entity(ent).remove::<Rotating>();
             }
         }
     }

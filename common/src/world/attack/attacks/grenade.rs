@@ -24,6 +24,7 @@ impl AsAttack for Grenade {
             RangeFinderType::LineOfSight(LineOfSight::new(5, 0.1, vec![], vec![PropType::Wall])),
             VisualType::Circle {
                 color: Color::hsla(0.0, 0.6, 0.6, 1.0),
+                speed: 10.0,
                 r: 0.25,
             },
         );

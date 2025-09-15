@@ -1,10 +1,8 @@
-use std::f32::consts::PI;
-
 use bevy::{
     app::{Plugin, Update},
-    asset::{Asset, Assets},
+    asset::Assets,
     ecs::{
-        entity::{Entity, UniqueEntitySlice},
+        entity::Entity,
         event::EventReader,
         query::With,
         schedule::IntoScheduleConfigs,
@@ -78,7 +76,7 @@ impl WorldSMPlugin {
         let dt = time.delta_secs();
         for (ent, mut trans, mut m) in moving.iter_mut() {
             m.elapsed += dt;
-            let progress = (m.elapsed * m.speed).clamp(0.0, 1.0);
+            let progress = ((m.elapsed * m.speed) / m.from.distance(m.to)).clamp(0.0, 1.0);
             trans.translation = m.from.lerp(m.to, progress).extend(trans.translation.z);
 
             if progress == 1.0 {
@@ -115,7 +113,7 @@ impl WorldSMPlugin {
 
                 if let Ok(trans) = units_q.get(*ent) {
                     let moving = Moving::new(
-                        1.0,
+                        5.0,
                         trans.translation.truncate(),
                         hex_space.ihex_to_pixel(unit.pos),
                     );
@@ -162,14 +160,10 @@ impl WorldSMPlugin {
                     let from = hex_space.ihex_to_pixel(u.pos);
                     let to = hex_space.ihex_to_pixel(q_attack.target);
 
-                    let dir = to - from;
-                    let z_rot = dir.y.atan2(dir.x);
-                    // let z_rot = from.angle_to(to);
-
-                    q_attack
+                    let ent = q_attack
                         .attack
                         .visual_type
-                        .spawn(&mut commands, (from, z_rot, &mut mesh, &mut mat));
+                        .spawn(&mut commands, (from, to, &mut mesh, &mut mat));
                 }
             }
         }

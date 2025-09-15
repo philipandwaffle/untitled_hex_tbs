@@ -1,4 +1,4 @@
-use crate::{consts::ATTACK_Z, spawnable::Spawnable};
+use crate::{consts::ATTACK_Z, spawnable::Spawnable, state_machine::world_sm::component::Moving};
 use bevy::{
     asset::Assets,
     ecs::{bundle::Bundle, entity::Entity, system::Commands},
@@ -13,15 +13,17 @@ use bevy::{
 };
 use common::world::attack::visual_type::VisualType;
 
-impl Spawnable<(Vec2, f32, &mut Assets<Mesh>, &mut Assets<ColorMaterial>)> for VisualType {
+impl Spawnable<(Vec2, Vec2, &mut Assets<Mesh>, &mut Assets<ColorMaterial>)> for VisualType {
     fn spawn(
         self,
         commands: &mut Commands,
-        (pos, z_rot, mesh, mat): (Vec2, f32, &mut Assets<Mesh>, &mut Assets<ColorMaterial>),
+        (from, to, mesh, mat): (Vec2, Vec2, &mut Assets<Mesh>, &mut Assets<ColorMaterial>),
     ) -> Entity
     where
         Self: Sized,
     {
+        let dir = to - from;
+        let z_rot = dir.y.atan2(dir.x);
         match self {
             VisualType::Melee { color } => {
                 let mesh = mesh
@@ -34,7 +36,7 @@ impl Spawnable<(Vec2, f32, &mut Assets<Mesh>, &mut Assets<ColorMaterial>)> for V
                 let mat = mat.add(color);
                 return commands
                     .spawn(CommonAttackBundle::new(
-                        pos,
+                        from,
                         z_rot,
                         mesh,
                         MeshMaterial2d(mat),
@@ -46,7 +48,7 @@ impl Spawnable<(Vec2, f32, &mut Assets<Mesh>, &mut Assets<ColorMaterial>)> for V
                 let mat = mat.add(color);
                 return commands
                     .spawn(CommonAttackBundle::new(
-                        pos,
+                        from,
                         z_rot,
                         mesh,
                         MeshMaterial2d(mat),
@@ -60,14 +62,18 @@ impl Spawnable<(Vec2, f32, &mut Assets<Mesh>, &mut Assets<ColorMaterial>)> for V
             } => {
                 let mesh = mesh.add(Rectangle::new(length, thickness)).into();
                 let mat = mat.add(color);
+
                 return commands
-                    .spawn(CommonAttackBundle::new(
-                        pos + (Quat::from_rotation_z(z_rot)
-                            .mul_vec3(vec3(length * 0.5, 0.0, 0.0))
-                            .truncate()),
-                        z_rot,
-                        mesh,
-                        MeshMaterial2d(mat),
+                    .spawn((
+                        CommonAttackBundle::new(
+                            from + (Quat::from_rotation_z(z_rot)
+                                .mul_vec3(vec3(length * 0.5, 0.0, 0.0))
+                                .truncate()),
+                            z_rot,
+                            mesh,
+                            MeshMaterial2d(mat),
+                        ),
+                        Moving::new(20.0, from, to),
                     ))
                     .id();
             }

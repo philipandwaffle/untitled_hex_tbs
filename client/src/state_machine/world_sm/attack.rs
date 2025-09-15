@@ -7,7 +7,7 @@ use crate::{
 };
 use bevy::{
     asset::Assets,
-    ecs::{bundle::Bundle, entity::Entity, system::Commands},
+    ecs::{bundle::Bundle, component::Component, entity::Entity, system::Commands},
     math::{
         Quat, Vec2,
         primitives::{Circle, Rectangle, Triangle2d},
@@ -89,8 +89,12 @@ impl Spawnable<(Vec2, Vec2, &mut Assets<Mesh>, &mut Assets<ColorMaterial>)> for 
     }
 }
 
+#[derive(Component)]
+pub struct AttackMarker;
+
 #[derive(Bundle)]
 pub struct CommonAttackBundle {
+    marker: AttackMarker,
     trans: Transform,
     mesh: Mesh2d,
     mat: MeshMaterial2d<ColorMaterial>,
@@ -98,6 +102,7 @@ pub struct CommonAttackBundle {
 impl CommonAttackBundle {
     pub fn new(pos: Vec2, z_rot: f32, mesh: Mesh2d, mat: MeshMaterial2d<ColorMaterial>) -> Self {
         return Self {
+            marker: AttackMarker,
             trans: Transform::from_translation(pos.extend(ATTACK_Z))
                 .with_rotation(Quat::from_rotation_z(z_rot)),
             mesh,

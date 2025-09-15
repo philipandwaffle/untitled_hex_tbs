@@ -33,6 +33,7 @@ use crate::{
     state_machine::{
         plugin::SMPlugin,
         world_sm::{
+            attack::AttackMarker,
             component::{Moving, Rotating},
             event::{ApplyPlayersActionsEv, FinishedMoveUnitsEv, MoveUnitsEv},
             state::WorldState,
@@ -65,7 +66,11 @@ impl Plugin for WorldSMPlugin {
                 Update,
                 Self::units_moved.run_if(in_state(WorldState::MovingUnits)),
             )
-            .add_systems(OnEnter(WorldState::Attack), Self::spawn_attacks);
+            .add_systems(OnEnter(WorldState::Attack), Self::spawn_attacks)
+            .add_systems(
+                Update,
+                Self::despawn_attacks.run_if(in_state(WorldState::Attacking)),
+            );
     }
 }
 impl WorldSMPlugin {
@@ -178,7 +183,7 @@ impl WorldSMPlugin {
                     let from = hex_space.ihex_to_pixel(u.pos);
                     let to = hex_space.ihex_to_pixel(q_attack.target);
 
-                    let ent = q_attack
+                    q_attack
                         .attack
                         .visual_type
                         .spawn(&mut commands, (from, to, &mut mesh, &mut mat));
@@ -186,5 +191,21 @@ impl WorldSMPlugin {
             }
         }
         next_state.set(WorldState::Attacking);
+    }
+
+    fn despawn_attacks(
+        mut commands: Commands,
+        attacks: Query<(Entity, Option<&Moving>, Option<&Rotating>), With<AttackMarker>>,
+        mut next_state: ResMut<NextState<WorldState>>,
+    ) {
+        for (ent, m, r) in attacks.iter() {
+            if m.is_none() && r.is_none() {
+                commands.entity(ent).despawn();
+            }
+        }
+
+        if attacks.is_empty() {
+            next_state.set(WorldState::Idle);
+        }
     }
 }

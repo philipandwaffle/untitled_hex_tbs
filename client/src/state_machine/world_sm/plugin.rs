@@ -1,7 +1,7 @@
 use bevy::{
     app::{Plugin, Update},
     ecs::{
-        entity::Entity,
+        entity::{Entity, UniqueEntitySlice},
         event::EventReader,
         query::With,
         schedule::IntoScheduleConfigs,
@@ -80,6 +80,7 @@ impl WorldSMPlugin {
             }
         }
     }
+
     fn apply_movement_step(
         hex_space: ResMut<HexSpace>,
         units: ResMut<Groups<Unit>>,
@@ -119,12 +120,38 @@ impl WorldSMPlugin {
 
         next_state.set(WorldState::MovingUnits);
     }
+
     fn units_moved(
         moving: Query<(), (With<Moving>, With<UnitRoot>)>,
+        players_actions: Res<PlayersActions>,
         mut next_state: ResMut<NextState<WorldState>>,
     ) {
         if moving.iter().len() == 0 {
+            if players_actions.0.iter().all(|player_action| {
+                player_action
+                    .actions
+                    .values()
+                    .all(|unit_actions| unit_actions.movements.is_empty())
+            }) {
+                next_state.set(WorldState::Attack);
+            }
             next_state.set(WorldState::MoveUnits);
+        }
+    }
+
+    fn spawn_attacks(
+        mut commands: Commands,
+        players_actions: Res<PlayersActions>,
+        units: Groups<Unit>,
+        mut next_state: ResMut<NextState<WorldState>>,
+    ) {
+        for group_i in 0..players_actions.0.len() {
+            for (unit_i, unit_actions) in players_actions.0[group_i].actions.iter() {
+                let u = units.get_unit(&[group_i, *unit_i]);
+                for attack in unit_actions.attacks.iter(){
+                    
+                }
+            }
         }
     }
 }

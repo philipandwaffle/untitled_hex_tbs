@@ -24,7 +24,7 @@ use common::{
     },
     world::{
         Apply,
-        attack::attacks::{AsAttack, grenade::Grenade, gunshot::Gunshot, melee::Melee},
+        attack::attacks::{attack::AsAttack, grenade::Grenade, gunshot::Gunshot, melee::Melee},
         hex_map::{
             hex::{env::r#type::EnvType, hex::Hex, prop::r#type::PropType},
             hex_map::HexMap,

@@ -3,7 +3,7 @@ use std::fmt::Display;
 use bevy::math::IVec3;
 use serde::{Deserialize, Serialize};
 
-use crate::world::{attack::attacks::Attack, effect::EffectType};
+use crate::world::{attack::attacks::attack::Attack, effect::EffectType};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Unit {

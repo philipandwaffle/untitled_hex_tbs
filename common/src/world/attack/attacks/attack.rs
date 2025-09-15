@@ -21,11 +21,11 @@ impl Clone for Attack {
         Self {
             name: self.name.clone(),
             desc: self.desc.clone(),
-            ap_cost: self.ap_cost.clone(),
+            ap_cost: self.ap_cost,
             effects: self.effects.iter().map(|e| e.clone()).collect(),
             applicator: self.applicator.clone(),
             rangefinder: self.rangefinder.clone(),
-            visual_type: self.visual_type.clone(),
+            visual_type: self.visual_type,
         }
     }
 }

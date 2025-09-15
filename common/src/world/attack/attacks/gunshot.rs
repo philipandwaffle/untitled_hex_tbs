@@ -24,8 +24,8 @@ impl AsAttack for Gunshot {
             RangeFinderType::LineOfSight(LineOfSight::new(7, 0.1, vec![], vec![PropType::Wall])),
             VisualType::Line {
                 color: Color::hsla(60.0, 0.6, 0.6, 1.0),
-                width: 0.1,
-                height: 1.0,
+                thickness: 0.1,
+                length: 1.0,
             },
         );
     }

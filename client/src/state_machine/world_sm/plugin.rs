@@ -1,5 +1,8 @@
+use std::f32::consts::PI;
+
 use bevy::{
     app::{Plugin, Update},
+    asset::{Asset, Assets},
     ecs::{
         entity::{Entity, UniqueEntitySlice},
         event::EventReader,
@@ -7,6 +10,8 @@ use bevy::{
         schedule::IntoScheduleConfigs,
         system::{Commands, Query, Res, ResMut},
     },
+    render::mesh::Mesh,
+    sprite::ColorMaterial,
     state::{
         app::AppExtStates,
         condition::in_state,
@@ -25,7 +30,7 @@ use common::{
 };
 
 use crate::{
-    consts::UNIT_Z,
+    spawnable::Spawnable,
     state_machine::{
         plugin::SMPlugin,
         world_sm::{
@@ -60,7 +65,8 @@ impl Plugin for WorldSMPlugin {
             .add_systems(
                 Update,
                 Self::units_moved.run_if(in_state(WorldState::MovingUnits)),
-            );
+            )
+            .add_systems(OnEnter(WorldState::Attack), Self::spawn_attacks);
     }
 }
 impl WorldSMPlugin {
@@ -73,7 +79,7 @@ impl WorldSMPlugin {
         for (ent, mut trans, mut m) in moving.iter_mut() {
             m.elapsed += dt;
             let progress = (m.elapsed * m.speed).clamp(0.0, 1.0);
-            trans.translation = m.from.lerp(m.to, progress).extend(UNIT_Z);
+            trans.translation = m.from.lerp(m.to, progress).extend(trans.translation.z);
 
             if progress == 1.0 {
                 commands.entity(ent).remove::<Moving>();
@@ -134,24 +140,39 @@ impl WorldSMPlugin {
                     .all(|unit_actions| unit_actions.movements.is_empty())
             }) {
                 next_state.set(WorldState::Attack);
+            } else {
+                next_state.set(WorldState::MoveUnits);
             }
-            next_state.set(WorldState::MoveUnits);
         }
     }
 
     fn spawn_attacks(
         mut commands: Commands,
         players_actions: Res<PlayersActions>,
-        units: Groups<Unit>,
+        units: Res<Groups<Unit>>,
+        hex_space: Res<HexSpace>,
+        mut mesh: ResMut<Assets<Mesh>>,
+        mut mat: ResMut<Assets<ColorMaterial>>,
         mut next_state: ResMut<NextState<WorldState>>,
     ) {
         for group_i in 0..players_actions.0.len() {
             for (unit_i, unit_actions) in players_actions.0[group_i].actions.iter() {
                 let u = units.get_unit(&[group_i, *unit_i]);
-                for attack in unit_actions.attacks.iter(){
-                    
+                for (_, q_attack) in unit_actions.attacks.iter() {
+                    let from = hex_space.ihex_to_pixel(u.pos);
+                    let to = hex_space.ihex_to_pixel(q_attack.target);
+
+                    let dir = to - from;
+                    let z_rot = dir.y.atan2(dir.x);
+                    // let z_rot = from.angle_to(to);
+
+                    q_attack
+                        .attack
+                        .visual_type
+                        .spawn(&mut commands, (from, z_rot, &mut mesh, &mut mat));
                 }
             }
         }
+        next_state.set(WorldState::Attacking);
     }
 }

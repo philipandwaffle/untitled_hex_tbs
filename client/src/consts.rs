@@ -8,6 +8,7 @@ use common::ui::component::ButtonColors;
 pub const HEX_Z: f32 = -2.0;
 pub const PROP_Z: f32 = -0.1;
 pub const ENV_Z: f32 = -0.2;
+pub const ATTACK_Z: f32 = 0.1;
 
 pub const UNIT_Z: f32 = 0.0;
 pub const STAT_Z: f32 = -0.1;

@@ -1,7 +1,7 @@
 use bevy::color::Color;
 use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 pub enum VisualType {
     Melee {
         color: Color,
@@ -12,7 +12,7 @@ pub enum VisualType {
     },
     Line {
         color: Color,
-        width: f32,
-        height: f32,
+        thickness: f32,
+        length: f32,
     },
 }

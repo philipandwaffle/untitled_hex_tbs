@@ -6,12 +6,12 @@ pub enum VisualType {
     Melee {
         color: Color,
     },
-    Circle {
+    Explosive {
         color: Color,
         speed: f32,
         r: f32,
     },
-    Line {
+    Gunshot {
         color: Color,
         speed: f32,
         thickness: f32,

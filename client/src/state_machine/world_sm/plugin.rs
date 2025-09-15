@@ -29,11 +29,12 @@ use common::{
 };
 
 use crate::{
+    particle_effects::resource::ParticleEffectHandles,
     spawnable::Spawnable,
     state_machine::{
         plugin::SMPlugin,
         world_sm::{
-            attack::AttackMarker,
+            attack::{AsParticleEffect, AttackMarker},
             component::{Moving, Rotating},
             event::{ApplyPlayersActionsEv, FinishedMoveUnitsEv, MoveUnitsEv},
             state::WorldState,
@@ -195,12 +196,23 @@ impl WorldSMPlugin {
 
     fn despawn_attacks(
         mut commands: Commands,
-        attacks: Query<(Entity, Option<&Moving>, Option<&Rotating>), With<AttackMarker>>,
+        attacks: Query<(
+            Entity,
+            Option<&Moving>,
+            Option<&Rotating>,
+            &AttackMarker,
+            &Transform,
+        )>,
+        particle_handles: Res<ParticleEffectHandles>,
         mut next_state: ResMut<NextState<WorldState>>,
     ) {
-        for (ent, m, r) in attacks.iter() {
+        for (ent, m, r, marker, trans) in attacks.iter() {
             if m.is_none() && r.is_none() {
                 commands.entity(ent).despawn();
+
+                if let Some(effect) = marker.as_particle_effect() {
+                    commands.spawn((trans.clone(), particle_handles.get_component(&effect)));
+                }
             }
         }
 

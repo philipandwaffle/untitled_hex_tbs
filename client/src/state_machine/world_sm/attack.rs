@@ -2,6 +2,7 @@ use std::f32::consts::PI;
 
 use crate::{
     consts::ATTACK_Z,
+    particle_effects::resource::ParticleEffectType,
     spawnable::Spawnable,
     state_machine::world_sm::component::{Moving, Rotating},
 };
@@ -47,22 +48,22 @@ impl Spawnable<(Vec2, Vec2, &mut Assets<Mesh>, &mut Assets<ColorMaterial>)> for 
                 let mat = mat.add(color);
                 return commands
                     .spawn((
-                        CommonAttackBundle::new(from, z_rot_from, mesh, MeshMaterial2d(mat)),
+                        CommonAttackBundle::new(self, from, z_rot_from, mesh, MeshMaterial2d(mat)),
                         Rotating::new(PI * 2.0, z_rot_from, z_rot_to),
                     ))
                     .id();
             }
-            VisualType::Circle { color, speed, r } => {
+            VisualType::Explosive { color, speed, r } => {
                 let mesh = mesh.add(Circle::new(r)).into();
                 let mat = mat.add(color);
                 return commands
                     .spawn((
-                        CommonAttackBundle::new(from, z_rot, mesh, MeshMaterial2d(mat)),
+                        CommonAttackBundle::new(self, from, z_rot, mesh, MeshMaterial2d(mat)),
                         Moving::new(speed, from, to),
                     ))
                     .id();
             }
-            VisualType::Line {
+            VisualType::Gunshot {
                 color,
                 speed,
                 thickness,
@@ -74,6 +75,7 @@ impl Spawnable<(Vec2, Vec2, &mut Assets<Mesh>, &mut Assets<ColorMaterial>)> for 
                 return commands
                     .spawn((
                         CommonAttackBundle::new(
+                            self,
                             from + (Quat::from_rotation_z(z_rot)
                                 .mul_vec3(vec3(length * 0.5, 0.0, 0.0))
                                 .truncate()),
@@ -88,9 +90,42 @@ impl Spawnable<(Vec2, Vec2, &mut Assets<Mesh>, &mut Assets<ColorMaterial>)> for 
         }
     }
 }
+pub trait AsParticleEffect {
+    fn as_particle_effect(&self) -> Option<ParticleEffectType>;
+}
+impl AsParticleEffect for VisualType {
+    fn as_particle_effect(&self) -> Option<ParticleEffectType> {
+        return match self {
+            VisualType::Melee { color: _ } => None,
+            VisualType::Explosive {
+                color: _,
+                speed: _,
+                r: _,
+            } => None,
+            VisualType::Gunshot {
+                color: _,
+                speed: _,
+                thickness: _,
+                length: _,
+            } => Some(ParticleEffectType::Explosion),
+        };
+    }
+}
 
 #[derive(Component)]
-pub struct AttackMarker;
+pub struct AttackMarker {
+    visual_type: VisualType,
+}
+impl AttackMarker {
+    pub fn new(visual_type: VisualType) -> Self {
+        return Self { visual_type };
+    }
+}
+impl AsParticleEffect for AttackMarker {
+    fn as_particle_effect(&self) -> Option<ParticleEffectType> {
+        return self.visual_type.as_particle_effect();
+    }
+}
 
 #[derive(Bundle)]
 pub struct CommonAttackBundle {
@@ -100,9 +135,15 @@ pub struct CommonAttackBundle {
     mat: MeshMaterial2d<ColorMaterial>,
 }
 impl CommonAttackBundle {
-    pub fn new(pos: Vec2, z_rot: f32, mesh: Mesh2d, mat: MeshMaterial2d<ColorMaterial>) -> Self {
+    pub fn new(
+        visual_type: VisualType,
+        pos: Vec2,
+        z_rot: f32,
+        mesh: Mesh2d,
+        mat: MeshMaterial2d<ColorMaterial>,
+    ) -> Self {
         return Self {
-            marker: AttackMarker,
+            marker: AttackMarker::new(visual_type),
             trans: Transform::from_translation(pos.extend(ATTACK_Z))
                 .with_rotation(Quat::from_rotation_z(z_rot)),
             mesh,

@@ -6,12 +6,14 @@ use bevy::{
     utils::default,
     window::{Window, WindowMode, WindowPlugin},
 };
+use bevy_hanabi::HanabiPlugin;
 use common::config::plugin::ConfigPlugin;
 
 use crate::{
     actions::plugin::ActionsPlugin, assets::handles::HandlesPlugin, debug::plugin::LoggerPlugin,
     highlight::plugin::HighlightPlugin, net::plugin::NetPlugin, panning_cam::PanningCamPlugin,
-    state_machine::plugin::SMPlugin, ui::plugin::UIPlugin, world::plugin::WorldPlugin,
+    particle_effects::plugin::ParticleEffectsPlugin, state_machine::plugin::SMPlugin,
+    ui::plugin::UIPlugin, world::plugin::WorldPlugin,
 };
 
 mod actions;
@@ -21,6 +23,7 @@ mod debug;
 mod highlight;
 mod net;
 mod panning_cam;
+mod particle_effects;
 mod spawnable;
 pub mod state_machine;
 mod ui;
@@ -59,6 +62,8 @@ fn main() {
 
     // Game
     app.add_plugins((
+        HanabiPlugin,
+        ParticleEffectsPlugin,
         HighlightPlugin,
         LoggerPlugin,
         HandlesPlugin,

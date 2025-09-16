@@ -5,7 +5,7 @@ use crate::world::{
         applicator::{ApplicatorType, aoe::LOSAOE},
         attacks::attack::{AsAttack, Attack},
         rangefinder::{RangeFinderType, los::LineOfSight},
-        visual_type::VisualType,
+        post_effect::PostEffect,
     },
     effect::{Damage, EffectType},
     hex_map::hex::prop::r#type::PropType,
@@ -22,7 +22,7 @@ impl AsAttack for Grenade {
             vec![EffectType::Damage(Damage::new(3))],
             ApplicatorType::LOSAOE(LOSAOE::new(3, 0.1, vec![], vec![PropType::Wall])),
             RangeFinderType::LineOfSight(LineOfSight::new(5, 0.1, vec![], vec![PropType::Wall])),
-            VisualType::Explosive {
+            PostEffect::Explosive {
                 color: Color::hsla(0.0, 0.6, 0.6, 1.0),
                 speed: 10.0,
                 r: 0.25,

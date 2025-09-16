@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::world::{
-    attack::{applicator::ApplicatorType, rangefinder::RangeFinderType, visual_type::VisualType},
+    attack::{applicator::ApplicatorType, rangefinder::RangeFinderType, post_effect::PostEffect},
     effect::EffectType,
     unit::unit::Unit,
 };
@@ -14,7 +14,7 @@ pub struct Attack {
     pub effects: Vec<EffectType>,
     pub applicator: ApplicatorType,
     pub rangefinder: RangeFinderType,
-    pub visual_type: VisualType,
+    pub post_effect: PostEffect,
 }
 impl Clone for Attack {
     fn clone(&self) -> Self {
@@ -25,7 +25,7 @@ impl Clone for Attack {
             effects: self.effects.iter().map(|e| e.clone()).collect(),
             applicator: self.applicator.clone(),
             rangefinder: self.rangefinder.clone(),
-            visual_type: self.visual_type,
+            post_effect: self.post_effect,
         }
     }
 }
@@ -37,7 +37,7 @@ impl Attack {
         effects: Vec<EffectType>,
         applicator: ApplicatorType,
         rangefinder: RangeFinderType,
-        visual_type: VisualType,
+        post_effect: PostEffect,
     ) -> Self {
         return Self {
             name: name.to_string(),
@@ -46,7 +46,7 @@ impl Attack {
             effects,
             applicator,
             rangefinder,
-            visual_type,
+            post_effect,
         };
     }
 

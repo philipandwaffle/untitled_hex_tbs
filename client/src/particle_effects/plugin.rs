@@ -5,6 +5,7 @@ use bevy::{
         entity::Entity,
         system::{Commands, Query, Res, ResMut},
     },
+    render::mesh::Mesh,
     time::Time,
 };
 use bevy_hanabi::EffectAsset;
@@ -23,9 +24,16 @@ impl Plugin for ParticleEffectsPlugin {
     }
 }
 impl ParticleEffectsPlugin {
-    fn setup(mut commands: Commands, mut effects: ResMut<Assets<EffectAsset>>) {
+    fn setup(
+        mut commands: Commands,
+        mut effects: ResMut<Assets<EffectAsset>>,
+        mut meshes: ResMut<Assets<Mesh>>,
+    ) {
         let mut particle_effect_handles = ParticleEffectHandles::default();
-        particle_effect_handles.insert(ParticleEffectType::Explosion, explosion(&mut effects));
+        particle_effect_handles.insert(
+            ParticleEffectType::Explosion,
+            explosion(&mut effects, &mut meshes),
+        );
 
         commands.insert_resource(particle_effect_handles);
     }

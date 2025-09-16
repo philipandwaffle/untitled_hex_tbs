@@ -5,7 +5,7 @@ use crate::world::{
         applicator::{ApplicatorType, single_target::SingleTarget},
         attacks::attack::{AsAttack, Attack},
         rangefinder::{RangeFinderType, melee::Melee as M},
-        visual_type::VisualType,
+        post_effect::PostEffect,
     },
     effect::{Damage, EffectType},
     hex_map::hex::prop::r#type::PropType,
@@ -22,7 +22,7 @@ impl AsAttack for Melee {
             vec![EffectType::Damage(Damage::new(6))],
             ApplicatorType::SingleTarget(SingleTarget::new(vec![], vec![PropType::Wall])),
             RangeFinderType::Melee(M),
-            VisualType::Melee {
+            PostEffect::Melee {
                 color: Color::hsla(0.0, 0.6, 0.8, 1.0),
             },
         );

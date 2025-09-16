@@ -1,3 +1,5 @@
+use std::f32::consts::PI;
+
 use bevy::{
     app::{Plugin, Update},
     asset::Assets,
@@ -8,9 +10,13 @@ use bevy::{
         schedule::IntoScheduleConfigs,
         system::{Commands, Query, Res, ResMut},
     },
-    math::{FloatExt, Quat},
+    math::{
+        FloatExt, Quat, Vec2,
+        primitives::{Circle, Rectangle, Triangle2d},
+        vec2, vec3,
+    },
     render::mesh::Mesh,
-    sprite::ColorMaterial,
+    sprite::{ColorMaterial, MeshMaterial2d},
     state::{
         app::AppExtStates,
         condition::in_state,
@@ -23,6 +29,7 @@ use common::{
     actions::resource::PlayersActions,
     world::{
         Apply,
+        attack::post_effect::PostEffect,
         hex_map::hex_space::HexSpace,
         unit::{group::Groups, unit::Unit},
     },
@@ -34,13 +41,15 @@ use crate::{
     state_machine::{
         plugin::SMPlugin,
         world_sm::{
-            attack::{AsParticleEffect, AttackMarker},
             component::{Moving, Rotating},
             event::{ApplyPlayersActionsEv, FinishedMoveUnitsEv, MoveUnitsEv},
             state::WorldState,
         },
     },
-    world::unit::component::UnitRoot,
+    world::{
+        attack::{bundle::CommonAttackBundle, particle_effect::AsParticleEffect},
+        unit::component::UnitRoot,
+    },
 };
 
 pub struct WorldSMPlugin;
@@ -186,7 +195,7 @@ impl WorldSMPlugin {
 
                     q_attack
                         .attack
-                        .visual_type
+                        .post_effect
                         .spawn(&mut commands, (from, to, &mut mesh, &mut mat));
                 }
             }
@@ -200,7 +209,7 @@ impl WorldSMPlugin {
             Entity,
             Option<&Moving>,
             Option<&Rotating>,
-            &AttackMarker,
+            &PostEffect,
             &Transform,
         )>,
         particle_handles: Res<ParticleEffectHandles>,
@@ -210,14 +219,88 @@ impl WorldSMPlugin {
             if m.is_none() && r.is_none() {
                 commands.entity(ent).despawn();
 
-                if let Some(effect) = marker.as_particle_effect() {
-                    commands.spawn((trans.clone(), particle_handles.get_component(&effect)));
+                if let Some(bundle) = marker
+                    .as_particle_effect_bundle(trans.translation.truncate(), &particle_handles)
+                {
+                    commands.spawn(bundle);
                 }
             }
         }
 
         if attacks.is_empty() {
             next_state.set(WorldState::Idle);
+        }
+    }
+}
+
+impl Spawnable<(Vec2, Vec2, &mut Assets<Mesh>, &mut Assets<ColorMaterial>)> for PostEffect {
+    fn spawn(
+        self,
+        commands: &mut Commands,
+        (from, to, mesh, mat): (Vec2, Vec2, &mut Assets<Mesh>, &mut Assets<ColorMaterial>),
+    ) -> Entity
+    where
+        Self: Sized,
+    {
+        let dir = to - from;
+        let z_rot = dir.y.atan2(dir.x);
+
+        match self {
+            PostEffect::None => todo!(),
+            PostEffect::Melee { color } => {
+                let arc = PI * 0.1;
+                let z_rot_from = z_rot - arc;
+                let z_rot_to = z_rot + arc;
+
+                let mesh = mesh
+                    .add(Triangle2d::new(
+                        vec2(0.0, 0.0),
+                        vec2(2.0, -0.2),
+                        vec2(2.0, 0.2),
+                    ))
+                    .into();
+                let mat = mat.add(color);
+                return commands
+                    .spawn((
+                        CommonAttackBundle::new(self, from, z_rot_from, mesh, MeshMaterial2d(mat)),
+                        Rotating::new(PI * 2.0, z_rot_from, z_rot_to),
+                    ))
+                    .id();
+            }
+            PostEffect::Explosive { color, speed, r } => {
+                let mesh = mesh.add(Circle::new(r)).into();
+                let mat = mat.add(color);
+                return commands
+                    .spawn((
+                        CommonAttackBundle::new(self, from, z_rot, mesh, MeshMaterial2d(mat)),
+                        Moving::new(speed, from, to),
+                    ))
+                    .id();
+            }
+            PostEffect::Gunshot {
+                color,
+                speed,
+                thickness,
+                length,
+            } => {
+                let mesh = mesh.add(Rectangle::new(length, thickness)).into();
+                let mat = mat.add(color);
+
+                return commands
+                    .spawn((
+                        CommonAttackBundle::new(
+                            self,
+                            from + (Quat::from_rotation_z(z_rot)
+                                .mul_vec3(vec3(length * 0.5, 0.0, 0.0))
+                                .truncate()),
+                            z_rot,
+                            mesh,
+                            MeshMaterial2d(mat),
+                        ),
+                        Moving::new(speed, from, to),
+                    ))
+                    .id();
+            }
         }
     }
 }

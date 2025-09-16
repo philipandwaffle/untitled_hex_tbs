@@ -1,8 +1,9 @@
-use bevy::color::Color;
+use bevy::{color::Color, ecs::component::Component};
 use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
-pub enum VisualType {
+#[derive(Debug, Clone, Copy, Component, Serialize, Deserialize)]
+pub enum PostEffect {
+    None,
     Melee {
         color: Color,
     },

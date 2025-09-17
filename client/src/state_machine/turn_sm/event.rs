@@ -33,3 +33,6 @@ impl ApplyPlayerActionsEv {
         return Self { turns };
     }
 }
+
+#[derive(Event, Debug)]
+pub struct NextTurnEv;

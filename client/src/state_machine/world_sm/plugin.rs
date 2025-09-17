@@ -5,7 +5,7 @@ use bevy::{
     asset::Assets,
     ecs::{
         entity::Entity,
-        event::EventReader,
+        event::{EventReader, EventWriter},
         query::With,
         schedule::IntoScheduleConfigs,
         system::{Commands, Query, Res, ResMut},
@@ -20,7 +20,7 @@ use bevy::{
     state::{
         app::AppExtStates,
         condition::in_state,
-        state::{NextState, OnEnter},
+        state::{NextState, OnEnter, OnExit},
     },
     time::Time,
     transform::components::Transform,
@@ -40,6 +40,7 @@ use crate::{
     spawnable::Spawnable,
     state_machine::{
         plugin::SMPlugin,
+        turn_sm::event::NextTurnEv,
         world_sm::{
             component::{Moving, Rotating},
             event::{ApplyPlayersActionsEv, FinishedMoveUnitsEv, MoveUnitsEv},
@@ -80,7 +81,8 @@ impl Plugin for WorldSMPlugin {
             .add_systems(
                 Update,
                 Self::despawn_attacks.run_if(in_state(WorldState::Attacking)),
-            );
+            )
+            .add_systems(OnExit(WorldState::Attacking), Self::apply_attacks);
     }
 }
 impl WorldSMPlugin {
@@ -230,6 +232,18 @@ impl WorldSMPlugin {
         if attacks.is_empty() {
             next_state.set(WorldState::Idle);
         }
+    }
+
+    fn apply_attacks(
+        hex_space: ResMut<HexSpace>,
+        units: ResMut<Groups<Unit>>,
+        mut players_actions: ResMut<PlayersActions>,
+        mut next_turn: EventWriter<NextTurnEv>,
+    ) {
+        let mut world = (hex_space.into_inner(), units.into_inner());
+        world.apply_attacks(&mut players_actions.0);
+        world.apply_hex_effects();
+        next_turn.write(NextTurnEv);
     }
 }
 

@@ -38,7 +38,7 @@ use crate::{
         game_sm::event::StartGameEv,
         plugin::SMPlugin,
         turn_sm::{
-            event::{ApplyPlayerActionsEv, EndTurnEv, SelectAttackEv, SelectUnitEv},
+            event::{ApplyPlayerActionsEv, EndTurnEv, NextTurnEv, SelectAttackEv, SelectUnitEv},
             resource::TurnData,
             state::TurnState,
         },
@@ -54,6 +54,7 @@ impl Plugin for TurnSMPlugin {
             .add_event::<SelectAttackEv>()
             .add_event::<EndTurnEv>()
             .add_event::<ApplyPlayerActionsEv>()
+            .add_event::<NextTurnEv>()
             .insert_resource(TurnData::default())
             .init_state::<TurnState>()
             .add_systems(Update, load_game.run_if(in_state(TurnState::Disabled)))
@@ -90,6 +91,13 @@ impl Plugin for TurnSMPlugin {
             .add_systems(
                 First,
                 insert_player_turns.run_if(in_state(TurnState::AwaitPlayersTurns)),
+            )
+            .add_systems(
+                First,
+                (|ev: EventReader<NextTurnEv>, states: ResMut<NextState<TurnState>>| {
+                    SMPlugin::change_state_event(ev, states, TurnState::SelectUnit);
+                })
+                .run_if(in_state(TurnState::ApplyPlayersTurns)),
             )
             .add_systems(PreUpdate, update_turn_data);
     }

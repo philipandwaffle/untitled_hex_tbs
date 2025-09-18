@@ -99,6 +99,7 @@ impl Plugin for TurnSMPlugin {
                 })
                 .run_if(in_state(TurnState::ApplyPlayersTurns)),
             )
+            .add_systems(OnExit(TurnState::ApplyPlayersTurns), reset_turn)
             .add_systems(PreUpdate, update_turn_data);
     }
 }
@@ -344,6 +345,22 @@ fn insert_player_turns(
     commands.insert_resource(PlayersActions(players_turns));
     next_state.set(TurnState::ApplyPlayersTurns);
     apply_players_actions_ev.write(ApplyPlayersActionsEv);
+}
+
+fn reset_turn(
+    mut players_actions: ResMut<PlayersActions>,
+    mut select_unit_ev: EventWriter<SelectUnitEv>,
+    mut select_attack_ev: EventWriter<SelectAttackEv>,
+) {
+    *players_actions = PlayersActions(
+        players_actions
+            .0
+            .iter()
+            .map(|p| p.clone().clear_actions())
+            .collect(),
+    );
+    select_unit_ev.write(SelectUnitEv::new(None));
+    select_attack_ev.write(SelectAttackEv::new(None));
 }
 
 fn update_turn_data(

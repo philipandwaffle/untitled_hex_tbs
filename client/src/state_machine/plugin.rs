@@ -36,4 +36,10 @@ impl SMPlugin {
             None => false,
         }
     }
+    pub fn not_in_states<S: States>(states: Vec<S>) -> impl FnMut(Option<Res<State<S>>>) -> bool {
+        move |current_state: Option<Res<State<S>>>| match current_state {
+            Some(current_state) => states.iter().all(|s| *current_state != *s),
+            None => false,
+        }
+    }
 }

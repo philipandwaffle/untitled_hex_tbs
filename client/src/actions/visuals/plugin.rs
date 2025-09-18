@@ -26,59 +26,63 @@ use crate::{
         events::{ActionEv, ActionEvType},
         visuals::{
             bundle::LineBundle,
-            component::{Line, LineRoot},
-            resource::UnitLines,
+            component::Line,
+            resource::{UnitLines, UnitsLines},
         },
     },
     assets::handles::{Handles, MatKey},
     consts::{ATTACK_LINE_THICKNESS, MOVE_LINE_THICKNESS},
+    state_machine::turn_sm::event::NextTurnEv,
 };
 
 pub struct VisualsPlugin;
 impl Plugin for VisualsPlugin {
     fn build(&self, app: &mut bevy::app::App) {
-        app.insert_resource(UnitLines::default())
+        app.insert_resource(UnitsLines::default())
             .add_systems(
                 PreUpdate,
-                setup_lines.run_if(resource_added::<Groups<Unit>>),
+                Self::setup_lines.run_if(resource_added::<Groups<Unit>>),
             )
             .add_systems(
                 Update,
-                (handle_visual_ev)
+                (Self::handle_visual_ev)
                     .run_if(resource_exists::<HexSpace>.and(resource_exists::<Groups<Unit>>))
                     .chain(),
-            );
+            )
+            .add_systems(Update, Self::handle_reset_turn);
     }
 }
+impl VisualsPlugin {
+    fn setup_lines(
+        mut commands: Commands,
+        groups: Res<Groups<Unit>>,
+        mut lines: ResMut<UnitsLines>,
+    ) {
+        lines.roots.clear();
 
-fn setup_lines(mut commands: Commands, groups: Res<Groups<Unit>>, mut lines: ResMut<UnitLines>) {
-    lines.roots.clear();
+        let mut roots = HashMap::new();
+        for group_i in 0..groups.inner.len() {
+            for unit_i in 0..groups.inner[group_i].len() {
+                let unit_id = [group_i, unit_i];
 
-    let mut roots = HashMap::new();
-    for group_i in 0..groups.inner.len() {
-        for unit_i in 0..groups.inner[group_i].len() {
-            let unit_id = [group_i, unit_i];
-
-            roots.insert(unit_id, commands.spawn(LineRoot::new()).id());
+                roots.insert(unit_id, UnitLines::new());
+            }
         }
+        lines.roots = roots;
     }
-    lines.roots = roots;
-}
 
-fn handle_visual_ev(
-    mut ev: EventReader<ActionEv>,
-    mut commands: Commands,
-    mut line_roots: Query<&mut LineRoot>,
-    lines: Query<Entity, With<Line>>,
-    player_actions: Res<PlayerActions>,
-    unit_lines: Res<UnitLines>,
-    groups: Res<Groups<Unit>>,
-    handles: Res<Handles>,
-    hex_space: Res<HexSpace>,
-) {
-    for ev in ev.read() {
-        if let Some(line_root_ent) = unit_lines.roots.get(&ev.unit_id) {
-            if let Ok(mut line_root) = line_roots.get_mut(*line_root_ent) {
+    fn handle_visual_ev(
+        mut ev: EventReader<ActionEv>,
+        mut commands: Commands,
+        lines: Query<Entity, With<Line>>,
+        player_actions: Res<PlayerActions>,
+        mut units_lines: ResMut<UnitsLines>,
+        groups: Res<Groups<Unit>>,
+        handles: Res<Handles>,
+        hex_space: Res<HexSpace>,
+    ) {
+        for ev in ev.read() {
+            if let Some(unit_lines) = units_lines.roots.get_mut(&ev.unit_id) {
                 match &ev.ev_type {
                     ActionEvType::PushMovement { movement } => {
                         let line_ent = commands
@@ -92,10 +96,10 @@ fn handle_visual_ev(
                             ))
                             .id();
 
-                        line_root.movement_lines.push(line_ent);
+                        unit_lines.movement_lines.push(line_ent);
                     }
                     ActionEvType::PopMovement => {
-                        if let Some(line_ent) = line_root.movement_lines.pop() {
+                        if let Some(line_ent) = unit_lines.movement_lines.pop() {
                             if let Ok(line) = lines.get(line_ent) {
                                 commands.entity(line).despawn();
                             }
@@ -120,10 +124,10 @@ fn handle_visual_ev(
                                 attack.target,
                             ))
                             .id();
-                        line_root.attack_lines.insert(*id, line_ent);
+                        unit_lines.attack_lines.insert(*id, line_ent);
                     }
                     &ActionEvType::PopAttack { id } => {
-                        if let Some(line_ent) = line_root.attack_lines.remove(&id) {
+                        if let Some(line_ent) = unit_lines.attack_lines.remove(&id) {
                             if let Ok(line) = lines.get(line_ent) {
                                 commands.entity(line).despawn();
                             }
@@ -131,6 +135,29 @@ fn handle_visual_ev(
                     }
                 }
             }
+        }
+    }
+
+    fn handle_reset_turn(
+        mut commands: Commands,
+        mut units_lines: ResMut<UnitsLines>,
+        mut ev: EventReader<NextTurnEv>,
+    ) {
+        if ev.is_empty() {
+            return;
+        }
+        ev.clear();
+
+        for (_, unit_lines) in units_lines.roots.iter_mut() {
+            while !unit_lines.movement_lines.is_empty() {
+                commands
+                    .entity(unit_lines.movement_lines.pop().unwrap())
+                    .despawn();
+            }
+            for (_, ent) in unit_lines.attack_lines.iter() {
+                commands.entity(*ent).despawn();
+            }
+            unit_lines.attack_lines.clear();
         }
     }
 }

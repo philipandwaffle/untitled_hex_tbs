@@ -72,6 +72,11 @@ impl Unit {
 
     // eliminate and merge effects of similar types
     pub fn squash_effects(&mut self) {}
+
+    pub fn reset(&mut self){
+        self.cur_ap=self.max_ap;
+        self.cur_mp =self.max_mp
+    }
 }
 impl Display for Unit {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {

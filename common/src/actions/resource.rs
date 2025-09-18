@@ -34,6 +34,11 @@ impl PlayerActions {
         }
         return None;
     }
+
+    pub fn clear_actions(mut self) -> Self {
+        self.actions.clear();
+        return self;
+    }
 }
 
 #[derive(Debug, Default, Deserialize, Serialize, Clone)]

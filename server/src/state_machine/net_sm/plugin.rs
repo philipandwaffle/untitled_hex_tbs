@@ -24,7 +24,7 @@ use common::{
     },
     world::{
         Apply,
-        attack::attacks::{AsAttack, grenade::Grenade, gunshot::Gunshot, melee::Melee},
+        attack::attacks::{attack::AsAttack, grenade::Grenade, gunshot::Gunshot, melee::Melee},
         hex_map::{
             hex::{env::r#type::EnvType, hex::Hex, prop::r#type::PropType},
             hex_map::HexMap,
@@ -253,9 +253,13 @@ fn apply_actions(
     world.apply_actions(players_actions);
 }
 
-fn send_players_actions(player_list: ResMut<PlayerList>, mut message: EventWriter<NetMessage>) {
+fn send_players_actions(
+    player_list: ResMut<PlayerList>,
+    mut message: EventWriter<NetMessage>,
+    mut next_state: ResMut<NextState<NetState>>,
+) {
     // Easy 'fix' to wait for client to get into correct state
-    sleep(Duration::from_secs(1));
+    sleep(Duration::from_millis(250));
 
     message.write(NetMessage::new(
         Recipient::AllClients,
@@ -267,4 +271,5 @@ fn send_players_actions(player_list: ResMut<PlayerList>, mut message: EventWrite
                 .collect(),
         ))),
     ));
+    next_state.set(NetState::AwaitClientActions);
 }

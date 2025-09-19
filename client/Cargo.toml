@@ -16,6 +16,7 @@ rand.workspace = true
 rand_distr.workspace = true
 common = { path = "../common" }
 bevy-inspector-egui = "0.31.0"
+bevy_hanabi = "0.16.0"
 linfa = "0.7.1"
 nalgebra = "0.33.2"
  

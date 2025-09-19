@@ -3,7 +3,7 @@ use std::fmt::Display;
 use bevy::math::IVec3;
 use serde::{Deserialize, Serialize};
 
-use crate::world::{attack::attacks::Attack, effect::EffectType};
+use crate::world::{attack::attacks::attack::Attack, effect::EffectType};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Unit {
@@ -72,6 +72,11 @@ impl Unit {
 
     // eliminate and merge effects of similar types
     pub fn squash_effects(&mut self) {}
+
+    pub fn reset(&mut self){
+        self.cur_ap=self.max_ap;
+        self.cur_mp =self.max_mp
+    }
 }
 impl Display for Unit {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {

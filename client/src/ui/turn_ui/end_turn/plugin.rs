@@ -4,7 +4,7 @@ use bevy::{
         children,
         entity::Entity,
         query::With,
-        schedule::IntoScheduleConfigs,
+        schedule::{Condition, IntoScheduleConfigs},
         system::{Commands, Query},
     },
     prelude::SpawnRelated,
@@ -17,7 +17,11 @@ use common::ui::{
 
 use crate::{
     consts::END_TURN_BUTTON_COLORS,
-    state_machine::{game_sm::state::GameState, turn_sm::event::EndTurnEv},
+    state_machine::{
+        game_sm::state::GameState,
+        plugin::SMPlugin,
+        turn_sm::{event::EndTurnEv, state::TurnState},
+    },
     ui::turn_ui::{
         end_turn::component::{EndTurnButton, EndTurnRoot},
         plugin::TurnUIPlugin,
@@ -33,7 +37,13 @@ impl Plugin for EndTurnPlugin {
         )
         .add_systems(
             First,
-            CommonUIPlugin::handle_button_press::<EndTurnButton, EndTurnEv>,
+            CommonUIPlugin::handle_button_press::<EndTurnButton, EndTurnEv>.run_if(
+                SMPlugin::not_in_states(vec![
+                    TurnState::ApplyPlayersTurns,
+                    TurnState::Disabled,
+                    TurnState::AwaitPlayersTurns,
+                ]),
+            ),
         );
     }
 }

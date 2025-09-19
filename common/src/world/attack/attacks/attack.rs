@@ -1,34 +1,31 @@
+use serde::{Deserialize, Serialize};
+
 use crate::world::{
-    attack::{applicator::Applicator, rangefinder::Rangefinder},
-    effect::Effect,
+    attack::{applicator::ApplicatorType, rangefinder::RangeFinderType, post_effect::PostEffect},
+    effect::EffectType,
     unit::unit::Unit,
 };
 
-pub mod grenade;
-pub mod gunshot;
-pub mod melee;
-
+#[derive(Debug, Serialize, Deserialize)]
 pub struct Attack {
     pub name: String,
     pub desc: String,
     pub ap_cost: u32,
-    pub effects: Vec<Box<dyn Effect + Send + Sync>>,
-    pub applicator: Box<dyn Applicator + Send + Sync>,
-    pub rangefinder: Box<dyn Rangefinder + Send + Sync>,
+    pub effects: Vec<EffectType>,
+    pub applicator: ApplicatorType,
+    pub rangefinder: RangeFinderType,
+    pub post_effect: PostEffect,
 }
 impl Clone for Attack {
     fn clone(&self) -> Self {
         Self {
             name: self.name.clone(),
             desc: self.desc.clone(),
-            ap_cost: self.ap_cost.clone(),
-            effects: self
-                .effects
-                .iter()
-                .map(|e| e.clone_effect())
-                .collect::<Vec<Box<dyn Effect + Send + Sync>>>(),
-            applicator: self.applicator.clone_applicator(),
-            rangefinder: self.rangefinder.clone_rangefinder(),
+            ap_cost: self.ap_cost,
+            effects: self.effects.iter().map(|e| e.clone()).collect(),
+            applicator: self.applicator.clone(),
+            rangefinder: self.rangefinder.clone(),
+            post_effect: self.post_effect,
         }
     }
 }
@@ -37,9 +34,10 @@ impl Attack {
         name: &str,
         desc: &str,
         ap_cost: u32,
-        effects: Vec<Box<dyn Effect + Send + Sync>>,
-        applicator: Box<dyn Applicator + Send + Sync>,
-        rangefinder: Box<dyn Rangefinder + Send + Sync>,
+        effects: Vec<EffectType>,
+        applicator: ApplicatorType,
+        rangefinder: RangeFinderType,
+        post_effect: PostEffect,
     ) -> Self {
         return Self {
             name: name.to_string(),
@@ -48,6 +46,7 @@ impl Attack {
             effects,
             applicator,
             rangefinder,
+            post_effect,
         };
     }
 

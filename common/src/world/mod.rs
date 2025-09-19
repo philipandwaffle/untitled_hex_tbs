@@ -107,6 +107,7 @@ impl Apply for (&mut HexSpace, &mut Groups<Unit>) {
         for group_id in 0..units.inner.len() {
             for unit_i in 0..units.inner[group_id].len() {
                 let u = units.get_unit_mut(&[group_id, unit_i]);
+                u.reset();
 
                 if let Some(h) = hex_space.map.get_hex(&u.pos) {
                     u.effects.extend_from_slice(&h.effects);

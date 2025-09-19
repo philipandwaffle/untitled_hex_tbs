@@ -9,9 +9,9 @@
             },
             "events": {
                 "highlight": false,
-                "game_sm": false,
-                "net_sm": false,
-                "turn_sm": false,
+                "game_sm": true,
+                "net_sm": true,
+                "turn_sm": true,
                 "world_sm": true
             }
         },

@@ -27,11 +27,17 @@ impl PlayerActions {
     }
 
     pub fn get_final_unit_pos(&self, unit_i: &usize) -> Option<IVec3> {
-        if let Some(last_move) = self.actions[unit_i].movements.iter().last() {
-            return Some(last_move.to);
-        } else {
-            return None;
+        if let Some(unit_actions) = self.actions.get(unit_i) {
+            if let Some(last_move) = unit_actions.movements.iter().last() {
+                return Some(last_move.to);
+            }
         }
+        return None;
+    }
+
+    pub fn clear_actions(mut self) -> Self {
+        self.actions.clear();
+        return self;
     }
 }
 

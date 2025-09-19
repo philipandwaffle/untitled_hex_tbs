@@ -2,7 +2,7 @@ use std::fmt::Debug;
 
 use bevy::math::IVec3;
 
-use crate::world::attack::attacks::Attack;
+use crate::world::attack::attacks::attack::Attack;
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, Deserialize, Serialize)]

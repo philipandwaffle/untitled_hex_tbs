@@ -8,7 +8,7 @@ pub trait Spawnable<A> {
         todo!()
     }
 
-    fn ref_spawn(&self, commands: &mut Commands, args: A) -> Entity {
-        todo!()
-    }
+    // fn ref_spawn(&self, commands: &mut Commands, args: A) -> Entity {
+    //     todo!()
+    // }
 }

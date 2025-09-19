@@ -312,10 +312,12 @@ fn queue_attack(
 }
 
 fn end_turn(
-    mut end_turn: EventReader<EndTurnEv>,
-    mut message: EventWriter<NetMessage>,
     turn_data: Res<TurnData>,
     player_actions: Res<PlayerActions>,
+    mut end_turn: EventReader<EndTurnEv>,
+    mut message: EventWriter<NetMessage>,
+    mut select_unit_ev: EventWriter<SelectUnitEv>,
+    mut select_attack_ev: EventWriter<SelectAttackEv>,
 ) {
     if end_turn.is_empty() {
         return;
@@ -329,6 +331,8 @@ fn end_turn(
             actions: player_actions.actions.clone(),
         })),
     ));
+    select_unit_ev.write(SelectUnitEv::new(None));
+    select_attack_ev.write(SelectAttackEv::new(None));
 }
 
 fn insert_player_turns(
@@ -347,11 +351,7 @@ fn insert_player_turns(
     apply_players_actions_ev.write(ApplyPlayersActionsEv);
 }
 
-fn reset_turn(
-    mut players_actions: ResMut<PlayersActions>,
-    mut select_unit_ev: EventWriter<SelectUnitEv>,
-    mut select_attack_ev: EventWriter<SelectAttackEv>,
-) {
+fn reset_turn(mut players_actions: ResMut<PlayersActions>) {
     *players_actions = PlayersActions(
         players_actions
             .0
@@ -359,8 +359,6 @@ fn reset_turn(
             .map(|p| p.clone().clear_actions())
             .collect(),
     );
-    select_unit_ev.write(SelectUnitEv::new(None));
-    select_attack_ev.write(SelectAttackEv::new(None));
 }
 
 fn update_turn_data(

@@ -22,7 +22,7 @@ use common::{
     consts::{BLOCKING_ENV_TYPES, BLOCKING_PROP_TYPES},
     net::event::{NetMessage, Payload, PlayerEv, Recipient},
     world::{
-        attack::rangefinder::Rangefinder,
+        attack::range_finder::range_finder_type::Rangefinder,
         hex_map::hex_space::HexSpace,
         unit::{group::Groups, unit::Unit},
     },
@@ -297,7 +297,7 @@ fn queue_attack(
                             unit_id,
                             ev_type: ActionEvType::PushAttack {
                                 id: Uuid::new_v4(),
-                                attack: QueuedAttack::new(cur_hover_hex, attack),
+                                attack: QueuedAttack::new(source, cur_hover_hex, attack),
                             },
                         });
                     }

@@ -1,7 +1,10 @@
 use serde::{Deserialize, Serialize};
 
 use crate::world::{
-    attack::{applicator::ApplicatorType, rangefinder::RangeFinderType, post_effect::PostEffect},
+    attack::{
+        applicator::applicator_type::ApplicatorType, post_effect::PostEffect,
+        range_finder::range_finder_type::RangeFinderType,
+    },
     effect::EffectType,
     unit::unit::Unit,
 };
@@ -63,8 +66,4 @@ impl Attack {
     pub fn get_name(&self) -> &str {
         return &self.name;
     }
-}
-
-pub trait AsAttack {
-    fn as_attack(self) -> Attack;
 }

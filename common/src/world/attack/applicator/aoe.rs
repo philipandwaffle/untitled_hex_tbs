@@ -4,7 +4,7 @@ use bevy::math::IVec3;
 use serde::{Deserialize, Serialize};
 
 use crate::world::{
-    attack::applicator::Applicator,
+    attack::applicator::applicator_type::Applicator,
     effect::{Effect, EffectType},
     hex_map::{
         hex::{env::r#type::EnvType, hex_extension::ICubeHex, prop::r#type::PropType},
@@ -20,7 +20,12 @@ pub struct LOSAOE {
     prop_filter: Vec<PropType>,
 }
 impl Applicator for LOSAOE {
-    fn get_effected_hexes(&self, target_hex: IVec3, hex_space: &HexSpace) -> HashMap<IVec3, u32> {
+    fn get_effected_hexes(
+        &self,
+        _: IVec3,
+        target_hex: IVec3,
+        hex_space: &HexSpace,
+    ) -> HashMap<IVec3, u32> {
         return hex_space
             .map
             .los_fill(
@@ -35,8 +40,14 @@ impl Applicator for LOSAOE {
             .collect();
     }
 
-    fn apply_effects(&self, effects: Vec<EffectType>, target_hex: IVec3, hex_space: &mut HexSpace) {
-        for (hex, dist) in self.get_effected_hexes(target_hex, hex_space) {
+    fn apply_effects(
+        &self,
+        effects: Vec<EffectType>,
+        source_hex: IVec3,
+        target_hex: IVec3,
+        hex_space: &mut HexSpace,
+    ) {
+        for (hex, dist) in self.get_effected_hexes(source_hex, target_hex, hex_space) {
             let scale = dist as f32 / self.r as f32;
             if let Some(hex) = hex_space.map.get_mut_hex(&hex) {
                 hex.apply_effects(effects.iter().map(|e| e.scale(scale)).collect());

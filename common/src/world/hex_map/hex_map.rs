@@ -25,7 +25,7 @@ pub const NEIGHBOURS: [IVec3; 6] = [
     IVec3::new(0, -1, 1),
 ];
 
-const DIAGONALS: [IVec3; 6] = [
+pub const DIAGONALS: [IVec3; 6] = [
     IVec3::new(2, -1, -1),
     IVec3::new(1, 1, -2),
     IVec3::new(-1, 2, -1),

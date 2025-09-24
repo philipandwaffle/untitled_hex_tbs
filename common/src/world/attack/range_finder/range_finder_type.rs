@@ -2,12 +2,9 @@ use bevy::math::IVec3;
 use serde::{Deserialize, Serialize};
 
 use crate::world::{
-    attack::rangefinder::{los::LineOfSight, melee::Melee},
+    attack::range_finder::{los::LineOfSight, melee::Melee},
     hex_map::hex_space::HexSpace,
 };
-
-pub mod los;
-pub mod melee;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum RangeFinderType {

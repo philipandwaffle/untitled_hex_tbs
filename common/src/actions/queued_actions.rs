@@ -21,12 +21,17 @@ impl QueuedMovement {
 
 #[derive(Clone, Deserialize, Serialize)]
 pub struct QueuedAttack {
+    pub source: IVec3,
     pub target: IVec3,
     pub attack: Attack,
 }
 impl QueuedAttack {
-    pub fn new(target: IVec3, attack: Attack) -> Self {
-        return Self { target, attack };
+    pub fn new(source: IVec3, target: IVec3, attack: Attack) -> Self {
+        return Self {
+            source,
+            target,
+            attack,
+        };
     }
 }
 impl Debug for QueuedAttack {

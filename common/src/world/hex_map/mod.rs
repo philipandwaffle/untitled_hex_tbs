@@ -8,9 +8,19 @@ mod test_hex_space {
 
     use crate::world::hex_map::{
         hex::{env::r#type::EnvType, hex::Hex, hex_extension::ICubeHex},
-        hex_map::{HexMap, NEIGHBOURS},
+        hex_map::{DIAGONALS, HexMap, NEIGHBOURS},
         hex_space::HexSpace,
     };
+
+    #[test]
+    fn sandbox() {
+        let hex_space = HexSpace::new(vec2(1.0, 1.0), Vec2::ZERO);
+
+        let one_hex_away = hex_space.ihex_to_pixel(NEIGHBOURS[0]);
+        let two_hex_away = hex_space.ihex_to_pixel(DIAGONALS[0]);
+        println!("{}", one_hex_away.length());
+        println!("{}", two_hex_away.length());
+    }
 
     #[test]
     fn ihex_to_pixel() {

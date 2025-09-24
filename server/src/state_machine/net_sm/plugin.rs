@@ -168,12 +168,12 @@ fn start_game(
     let groups = Groups::new(vec![
         vec![
             Unit::new(
-                ivec3(-6, 0, 6),
                 10,
                 10,
                 4,
                 [Gunshot.as_attack(), Grenade.as_attack(), Melee.as_attack()],
-            ),
+            )
+            .with_pos(ivec3(-6, 0, 6)),
             // Unit::new(
             //     ivec3(-6, 6, 0),
             //     10,
@@ -184,12 +184,12 @@ fn start_game(
         ],
         vec![
             Unit::new(
-                ivec3(6, 0, -6),
                 10,
                 10,
                 4,
                 [Gunshot.as_attack(), Grenade.as_attack(), Melee.as_attack()],
-            ),
+            )
+            .with_pos(ivec3(6, 0, -6)),
             // Unit::new(
             //     ivec3(6, -6, 0),
             //     10,

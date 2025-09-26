@@ -6,16 +6,16 @@ use serde::{Deserialize, Serialize};
 use crate::world::{
     attack::applicator::applicator_type::Applicator,
     effect::EffectType,
+    hex_filter::HexFilter,
     hex_map::{
-        hex::{env::r#type::EnvType, prop::r#type::PropType},
+        hex::{env::r#type::EnvType, hex::Hex, prop::r#type::PropType},
         hex_space::HexSpace,
     },
 };
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SingleTarget {
-    env_filter: Vec<EnvType>,
-    prop_filter: Vec<PropType>,
+    hex_filter: HexFilter,
 }
 impl Applicator for SingleTarget {
     fn get_effected_hexes(
@@ -26,7 +26,7 @@ impl Applicator for SingleTarget {
     ) -> HashMap<IVec3, u32> {
         let mut hexes = HashMap::new();
         if let Some(hex) = hex_space.map.get_hex(&target_hex) {
-            if !hex.matches_filter(&self.env_filter, &self.prop_filter) {
+            if !self.hex_filter.matches(hex) {
                 hexes.insert(target_hex, 0);
             }
         }
@@ -55,8 +55,7 @@ impl Applicator for SingleTarget {
 impl SingleTarget {
     pub fn new(env_filter: Vec<EnvType>, prop_filter: Vec<PropType>) -> Self {
         return Self {
-            env_filter,
-            prop_filter,
+            hex_filter: HexFilter::new(env_filter, prop_filter),
         };
     }
 }

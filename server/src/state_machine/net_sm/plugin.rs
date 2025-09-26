@@ -24,13 +24,12 @@ use common::{
     },
     world::{
         Apply,
-        attack::attacks::{attack::AsAttack, grenade::Grenade, gunshot::Gunshot, melee::Melee},
         hex_map::{
             hex::{env::r#type::EnvType, hex::Hex, prop::r#type::PropType},
             hex_map::HexMap,
             hex_space::HexSpace,
         },
-        unit::{group::Groups, unit::Unit},
+        unit::{class::UnitClass, group::Groups, unit::Unit},
     },
 };
 use rand::random;
@@ -167,13 +166,7 @@ fn start_game(
 
     let groups = Groups::new(vec![
         vec![
-            Unit::new(
-                10,
-                10,
-                4,
-                [Gunshot.as_attack(), Grenade.as_attack(), Melee.as_attack()],
-            )
-            .with_pos(ivec3(-6, 0, 6)),
+            Into::<Unit>::into(UnitClass::Warrior).with_pos(ivec3(-6, 0, 6)),
             // Unit::new(
             //     ivec3(-6, 6, 0),
             //     10,
@@ -183,13 +176,7 @@ fn start_game(
             // ),
         ],
         vec![
-            Unit::new(
-                10,
-                10,
-                4,
-                [Gunshot.as_attack(), Grenade.as_attack(), Melee.as_attack()],
-            )
-            .with_pos(ivec3(6, 0, -6)),
+            Into::<Unit>::into(UnitClass::Warrior).with_pos(ivec3(6, 0, -6)),
             // Unit::new(
             //     ivec3(6, -6, 0),
             //     10,

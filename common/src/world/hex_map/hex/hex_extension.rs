@@ -2,11 +2,25 @@ use bevy::math::{IVec3, Vec3, ivec3};
 
 pub trait ICubeHex {
     fn hex_distance(&self, rhs: Self) -> u32;
+    fn hex_rotate(&mut self, num_rots: u32);
+    fn hex_rotate_left(&mut self);
+    fn hex_rotate_right(&mut self);
 }
 impl ICubeHex for IVec3 {
     fn hex_distance(&self, rhs: Self) -> u32 {
         let dir = rhs - self;
         return (dir.x.abs() + dir.y.abs() + dir.z.abs()) as u32 / 2;
+    }
+    fn hex_rotate(&mut self, num_rots: u32) {
+        for _ in 0..num_rots {
+            self.hex_rotate_right();
+        }
+    }
+    fn hex_rotate_left(&mut self) {
+        *self = ivec3(-self.y, -self.z, -self.x);
+    }
+    fn hex_rotate_right(&mut self) {
+        *self = ivec3(-self.z, -self.x, -self.y);
     }
 }
 

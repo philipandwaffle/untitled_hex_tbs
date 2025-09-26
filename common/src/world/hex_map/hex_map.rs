@@ -9,11 +9,14 @@ use bevy::{
 };
 use serde::{Deserialize, Serialize};
 
-use crate::world::hex_map::hex::{
-    env::r#type::EnvType,
-    hex::Hex,
-    hex_extension::{CubeHex, ICubeHex},
-    prop::r#type::PropType,
+use crate::world::{
+    hex_filter::{self, HexFilter},
+    hex_map::hex::{
+        env::r#type::EnvType,
+        hex::Hex,
+        hex_extension::{CubeHex, ICubeHex},
+        prop::r#type::PropType,
+    },
 };
 
 pub const NEIGHBOURS: [IVec3; 6] = [
@@ -171,8 +174,7 @@ impl HexMap<Hex> {
         centre: IVec3,
         r: u32,
         los_thickness: f32,
-        env_type_filter: &Vec<EnvType>,
-        prop_filter: &Vec<PropType>,
+        hex_filter: &HexFilter,
     ) -> Vec<IVec3> {
         let mut hexes = vec![];
 
@@ -184,7 +186,7 @@ impl HexMap<Hex> {
                         return true;
                     }
                     if let Some(hex) = self.get_hex(hex_pos) {
-                        return !hex.matches_filter(env_type_filter, prop_filter);
+                        return !hex_filter.matches(hex);
                     }
                     return true;
                 })

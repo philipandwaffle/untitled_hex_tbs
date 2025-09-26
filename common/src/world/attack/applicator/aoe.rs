@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 use crate::world::{
     attack::applicator::applicator_type::Applicator,
     effect::{Effect, EffectType},
+    hex_filter::HexFilter,
     hex_map::{
         hex::{env::r#type::EnvType, hex_extension::ICubeHex, prop::r#type::PropType},
         hex_space::HexSpace,
@@ -16,8 +17,7 @@ use crate::world::{
 pub struct LOSAOE {
     r: u32,
     los_thickness: f32,
-    env_filter: Vec<EnvType>,
-    prop_filter: Vec<PropType>,
+    hex_filter: HexFilter,
 }
 impl Applicator for LOSAOE {
     fn get_effected_hexes(
@@ -28,13 +28,7 @@ impl Applicator for LOSAOE {
     ) -> HashMap<IVec3, u32> {
         return hex_space
             .map
-            .los_fill(
-                target_hex,
-                self.r,
-                self.los_thickness,
-                &self.env_filter,
-                &self.prop_filter,
-            )
+            .los_fill(target_hex, self.r, self.los_thickness, &self.hex_filter)
             .iter()
             .map(|h| (*h, target_hex.hex_distance(*h)))
             .collect();
@@ -69,8 +63,7 @@ impl LOSAOE {
         return Self {
             r,
             los_thickness,
-            env_filter,
-            prop_filter,
+            hex_filter: HexFilter::new(env_filter, prop_filter),
         };
     }
 }

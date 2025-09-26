@@ -4,7 +4,7 @@ use bevy::math::IVec3;
 use serde::{Deserialize, Serialize};
 
 use crate::world::{
-    attack::applicator::{aoe::LOSAOE, single_target::SingleTarget},
+    attack::applicator::{aoe::LOSAOE, pattern::Pattern, single_target::SingleTarget},
     effect::EffectType,
     hex_map::hex_space::HexSpace,
 };
@@ -13,6 +13,7 @@ use crate::world::{
 pub enum ApplicatorType {
     LOSAOE(LOSAOE),
     SingleTarget(SingleTarget),
+    Pattern(Pattern),
 }
 impl Applicator for ApplicatorType {
     fn get_effected_hexes(
@@ -41,6 +42,7 @@ impl Applicator for ApplicatorType {
         match self {
             ApplicatorType::LOSAOE(losaoe) => losaoe.as_applicator(),
             ApplicatorType::SingleTarget(single_target) => single_target.as_applicator(),
+            ApplicatorType::Pattern(pattern) => pattern.as_applicator(),
         }
     }
 }

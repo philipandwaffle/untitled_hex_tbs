@@ -14,7 +14,9 @@ use bevy::{
 use common::{
     actions::resource::PlayerActions,
     world::{
-        attack::{applicator::Applicator, rangefinder::Rangefinder},
+        attack::{
+            applicator::applicator_type::Applicator, range_finder::range_finder_type::Rangefinder,
+        },
         hex_map::{
             hex::{env::r#type::EnvType, prop::r#type::PropType},
             hex_space::HexSpace,
@@ -163,6 +165,7 @@ fn update_attackable(
 fn update_attacking(
     mut update_attacking_ev: EventReader<UpdateAttackingEv>,
     mut highlight_map: ResMut<HighlightMap>,
+    player_actions: Res<PlayerActions>,
     turn_data: Res<TurnData>,
     world_data: Res<WorldData>,
     groups: Res<Groups<Unit>>,
@@ -174,9 +177,12 @@ fn update_attacking(
             if let Some(attack_index) = turn_data.attack_i {
                 if let Some(hover_pos) = world_data.hover_hex {
                     let u = groups.get_unit(&unit_id);
+                    let source = player_actions
+                        .get_final_unit_pos(&unit_id[1])
+                        .unwrap_or(u.pos);
                     for hex in u.attacks[attack_index]
                         .applicator
-                        .get_effected_hexes(hover_pos, &hex_space)
+                        .get_effected_hexes(source, hover_pos, &hex_space)
                         .keys()
                         .into_iter()
                     {

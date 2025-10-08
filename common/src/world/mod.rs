@@ -11,6 +11,7 @@ use crate::{
 
 pub mod attack;
 pub mod effect;
+mod hex_filter;
 pub mod hex_map;
 pub mod unit;
 

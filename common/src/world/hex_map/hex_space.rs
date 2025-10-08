@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 use crate::{
     actions::queued_actions::QueuedAttack,
     world::{
-        attack::applicator::Applicator,
+        attack::applicator::applicator_type::Applicator,
         hex_map::{
             hex::{hex::Hex, hex_extension::CubeHex},
             hex_map::HexMap,
@@ -69,7 +69,7 @@ impl HexSpace {
         for a in attacks {
             a.attack
                 .applicator
-                .apply_effects(a.attack.effects, a.target, self);
+                .apply_effects(a.attack.effects, a.source, a.target, self);
         }
     }
 }

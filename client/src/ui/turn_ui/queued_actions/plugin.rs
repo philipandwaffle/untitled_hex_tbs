@@ -1,5 +1,5 @@
 use bevy::{
-    app::{First, Plugin, PreUpdate},
+    app::{First, Plugin, PreUpdate, Update},
     asset::uuid::Uuid,
     ecs::{
         children,
@@ -31,7 +31,11 @@ use crate::{
     highlight::event::UpdateTraversableEv,
     state_machine::{
         game_sm::state::GameState,
-        turn_sm::{event::SelectUnitEv, resource::TurnData, state::TurnState},
+        turn_sm::{
+            event::{NextTurnEv, SelectUnitEv},
+            resource::TurnData,
+            state::TurnState,
+        },
     },
     ui::turn_ui::{
         plugin::TurnUIPlugin,
@@ -80,7 +84,8 @@ impl Plugin for ActionQueuePlugin {
                 Self::handle_attack_ev,
                 Self::change_unit,
             ),
-        );
+        )
+        .add_systems(Update, Self::handle_reset_turn);
     }
 }
 impl ActionQueuePlugin {
@@ -125,10 +130,12 @@ impl ActionQueuePlugin {
         mut commands: Commands,
         mut select_unit_ev: EventReader<SelectUnitEv>,
         player_actions: Res<PlayerActions>,
-        mut list_item_ev: EventWriter<ListItemEv<usize, QueuedMovementsListRoot>>,
+        mut queued_movement_list_ev: EventWriter<ListItemEv<usize, QueuedMovementsListRoot>>,
+        mut queued_attacks_list_ev: EventWriter<ListItemEv<Uuid, QueuedAttacksListRoot>>,
     ) {
         for ev in select_unit_ev.read() {
-            list_item_ev.write(ListItemEv::Clear);
+            queued_movement_list_ev.write(ListItemEv::Clear);
+            queued_attacks_list_ev.write(ListItemEv::Clear);
 
             if let Some(unit_i) = ev.unit_i {
                 if let Some(unit_actions) = player_actions.get_unit_actions(unit_i) {
@@ -140,7 +147,19 @@ impl ActionQueuePlugin {
                             )
                             .id();
 
-                        list_item_ev.write(ListItemEv::new_add(i, ent));
+                        queued_movement_list_ev.write(ListItemEv::new_add(i, ent));
+                    }
+                    for (id, queued_a) in unit_actions.attacks.iter() {
+                        let ent = commands
+                            .spawn((
+                                DequeueAttackButtonBundle::new(*id),
+                                children![
+                                    TextContainer::default().with_text(queued_a.attack.get_name()),
+                                ],
+                            ))
+                            .id();
+
+                        queued_attacks_list_ev.write(ListItemEv::new_add(*id, ent));
                     }
                 }
             }
@@ -263,5 +282,19 @@ impl ActionQueuePlugin {
                 }
             }
         }
+    }
+
+    fn handle_reset_turn(
+        mut ev: EventReader<NextTurnEv>,
+        mut clear_movement_ev: EventWriter<ListItemEv<usize, QueuedMovementsListRoot>>,
+        mut clear_attacks_ev: EventWriter<ListItemEv<Uuid, QueuedAttacksListRoot>>,
+    ) {
+        if ev.is_empty() {
+            return;
+        }
+        ev.clear();
+
+        clear_movement_ev.write(ListItemEv::Clear);
+        clear_attacks_ev.write(ListItemEv::Clear);
     }
 }

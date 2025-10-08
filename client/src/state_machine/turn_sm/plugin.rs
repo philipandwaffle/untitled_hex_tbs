@@ -22,11 +22,12 @@ use common::{
     consts::{BLOCKING_ENV_TYPES, BLOCKING_PROP_TYPES},
     net::event::{NetMessage, Payload, PlayerEv, Recipient},
     world::{
-        attack::rangefinder::Rangefinder,
+        attack::range_finder::range_finder_type::Rangefinder,
         hex_map::hex_space::HexSpace,
         unit::{group::Groups, unit::Unit},
     },
 };
+use linfa::PlattError;
 
 use crate::{
     actions::events::{ActionEv, ActionEvType},
@@ -297,7 +298,7 @@ fn queue_attack(
                             unit_id,
                             ev_type: ActionEvType::PushAttack {
                                 id: Uuid::new_v4(),
-                                attack: QueuedAttack::new(cur_hover_hex, attack),
+                                attack: QueuedAttack::new(source, cur_hover_hex, attack),
                             },
                         });
                     }
@@ -351,14 +352,14 @@ fn insert_player_turns(
     apply_players_actions_ev.write(ApplyPlayersActionsEv);
 }
 
-fn reset_turn(mut players_actions: ResMut<PlayersActions>) {
-    *players_actions = PlayersActions(
-        players_actions
-            .0
-            .iter()
-            .map(|p| p.clone().clear_actions())
-            .collect(),
-    );
+fn reset_turn(
+    mut players_actions: ResMut<PlayersActions>,
+    mut player_actions: ResMut<PlayerActions>,
+) {
+    for player_actions in players_actions.0.iter_mut() {
+        player_actions.clear_actions();
+    }
+    player_actions.clear_actions();
 }
 
 fn update_turn_data(

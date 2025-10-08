@@ -18,9 +18,9 @@ pub struct Unit {
     pub effects: Vec<EffectType>,
 }
 impl Unit {
-    pub fn new(pos: IVec3, max_hp: u32, max_ap: u32, max_mp: u32, attacks: [Attack; 3]) -> Self {
+    pub fn new(max_hp: u32, max_ap: u32, max_mp: u32, attacks: [Attack; 3]) -> Self {
         return Self {
-            pos,
+            pos: IVec3::ZERO,
             cur_hp: max_hp,
             max_hp,
             cur_ap: max_ap,
@@ -30,6 +30,11 @@ impl Unit {
             attacks,
             effects: vec![],
         };
+    }
+
+    pub fn with_pos(mut self, pos: IVec3) -> Self {
+        self.pos = pos;
+        return self;
     }
 
     pub fn get_move_range(&self) -> u32 {
@@ -73,9 +78,9 @@ impl Unit {
     // eliminate and merge effects of similar types
     pub fn squash_effects(&mut self) {}
 
-    pub fn reset(&mut self){
-        self.cur_ap=self.max_ap;
-        self.cur_mp =self.max_mp
+    pub fn reset(&mut self) {
+        self.cur_ap = self.max_ap;
+        self.cur_mp = self.max_mp
     }
 }
 impl Display for Unit {

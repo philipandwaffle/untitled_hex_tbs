@@ -53,11 +53,7 @@ impl Plugin for VisualsPlugin {
     }
 }
 impl VisualsPlugin {
-    fn setup_lines(
-        mut commands: Commands,
-        groups: Res<Groups<Unit>>,
-        mut lines: ResMut<UnitsLines>,
-    ) {
+    fn setup_lines(groups: Res<Groups<Unit>>, mut lines: ResMut<UnitsLines>) {
         lines.roots.clear();
 
         let mut roots = HashMap::new();

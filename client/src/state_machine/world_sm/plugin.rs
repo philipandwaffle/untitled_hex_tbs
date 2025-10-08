@@ -147,12 +147,15 @@ impl WorldSMPlugin {
                 let ent = unit_ents.get_unit(&unit_id);
 
                 if let Ok(trans) = units_q.get(*ent) {
-                    let moving = Moving::new(
-                        5.0,
-                        trans.translation.truncate(),
-                        hex_space.ihex_to_pixel(unit.pos),
-                    );
-                    commands.entity(*ent).insert(moving);
+                    let from_pixel = trans.translation.truncate();
+                    if hex_space.pixel_to_ihex(from_pixel) != unit.pos {
+                        let moving = Moving::new(
+                            5.0,
+                            from_pixel,
+                            hex_space.ihex_to_pixel(unit.pos),
+                        );
+                        commands.entity(*ent).insert(moving);
+                    }
                 }
             }
         }

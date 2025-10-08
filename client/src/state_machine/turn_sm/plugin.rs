@@ -27,6 +27,7 @@ use common::{
         unit::{group::Groups, unit::Unit},
     },
 };
+use linfa::PlattError;
 
 use crate::{
     actions::events::{ActionEv, ActionEvType},
@@ -351,14 +352,14 @@ fn insert_player_turns(
     apply_players_actions_ev.write(ApplyPlayersActionsEv);
 }
 
-fn reset_turn(mut players_actions: ResMut<PlayersActions>) {
-    *players_actions = PlayersActions(
-        players_actions
-            .0
-            .iter()
-            .map(|p| p.clone().clear_actions())
-            .collect(),
-    );
+fn reset_turn(
+    mut players_actions: ResMut<PlayersActions>,
+    mut player_actions: ResMut<PlayerActions>,
+) {
+    for player_actions in players_actions.0.iter_mut() {
+        player_actions.clear_actions();
+    }
+    player_actions.clear_actions();
 }
 
 fn update_turn_data(

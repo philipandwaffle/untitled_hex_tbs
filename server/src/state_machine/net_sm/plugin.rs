@@ -167,24 +167,9 @@ fn start_game(
     let groups = Groups::new(vec![
         vec![
             Into::<Unit>::into(UnitClass::Warrior).with_pos(ivec3(-6, 0, 6)),
-            // Unit::new(
-            //     ivec3(-6, 6, 0),
-            //     10,
-            //     10,
-            //     4,
-            //     [Gunshot.as_attack(), Grenade.as_attack(), Melee.as_attack()],
-            // ),
+            Into::<Unit>::into(UnitClass::Warrior).with_pos(ivec3(-6, 6, 0)),
         ],
-        vec![
-            Into::<Unit>::into(UnitClass::Warrior).with_pos(ivec3(6, 0, -6)),
-            // Unit::new(
-            //     ivec3(6, -6, 0),
-            //     10,
-            //     10,
-            //     4,
-            //     [Gunshot.as_attack(), Grenade.as_attack(), Melee.as_attack()],
-            // ),
-        ],
+        vec![Into::<Unit>::into(UnitClass::Warrior).with_pos(ivec3(6, 0, -6))],
     ]);
 
     for (client_id, group_id) in clients.inner.iter() {
@@ -225,15 +210,13 @@ fn players_finished(player_list: Res<PlayerList>, mut next_state: ResMut<NextSta
 fn apply_actions(
     hex_space: ResMut<HexSpace>,
     groups: ResMut<Groups<Unit>>,
-    player_list: Res<PlayerList>,
+    mut player_list: ResMut<PlayerList>,
 ) {
-    // Collect players actions
-    let players_actions = player_list
-        .inner
-        .iter()
-        .filter(|p| p.actions.is_some())
-        .map(|p| p.actions.clone().unwrap())
-        .collect::<Vec<PlayerActions>>();
+    let mut players_actions = vec![];
+    for player_actions in player_list.inner.iter_mut() {
+        players_actions.push(player_actions.actions.clone().unwrap());
+        player_actions.actions = None;
+    }
 
     let mut world = (hex_space.into_inner(), groups.into_inner());
 

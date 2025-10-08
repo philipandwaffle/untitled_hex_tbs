@@ -53,7 +53,6 @@ impl Applicator for Pattern {
         } else {
             0
         };
-        println!("{}, {}", angle, num_rots);
 
         return self
             .pattern

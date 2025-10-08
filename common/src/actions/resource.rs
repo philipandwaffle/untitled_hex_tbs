@@ -35,9 +35,8 @@ impl PlayerActions {
         return None;
     }
 
-    pub fn clear_actions(mut self) -> Self {
+    pub fn clear_actions(&mut self) {
         self.actions.clear();
-        return self;
     }
 }
 

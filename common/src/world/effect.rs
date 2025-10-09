@@ -13,7 +13,11 @@ impl Damage {
 }
 impl Effect for Damage {
     fn apply(&self, unit: &mut Unit) {
-        unit.cur_hp -= self.damage;
+        if let Some(new_hp) = unit.cur_hp.checked_sub(self.damage) {
+            unit.cur_hp = new_hp;
+        } else {
+            unit.cur_hp = 0;
+        };
     }
 
     fn scale(mut self, scale: f32) -> Self {

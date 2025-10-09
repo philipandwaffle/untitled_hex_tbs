@@ -79,7 +79,9 @@ impl Unit {
     }
 
     // eliminate and merge effects of similar types
-    pub fn squash_effects(&mut self) {}
+    pub fn squash_effects(&mut self) {
+        self.effects.sort();
+    }
 
     pub fn apply_effects(&mut self) {
         for i in 0..self.effects.len() {

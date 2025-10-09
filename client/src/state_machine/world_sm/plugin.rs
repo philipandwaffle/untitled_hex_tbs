@@ -82,7 +82,10 @@ impl Plugin for WorldSMPlugin {
                 Update,
                 Self::despawn_attacks.run_if(in_state(WorldState::Attacking)),
             )
-            .add_systems(OnExit(WorldState::Attacking), Self::apply_attacks);
+            .add_systems(
+                OnExit(WorldState::Attacking),
+                (Self::apply_attacks, Self::apply_effects).chain(),
+            );
     }
 }
 impl WorldSMPlugin {
@@ -149,11 +152,8 @@ impl WorldSMPlugin {
                 if let Ok(trans) = units_q.get(*ent) {
                     let from_pixel = trans.translation.truncate();
                     if hex_space.pixel_to_ihex(from_pixel) != unit.pos {
-                        let moving = Moving::new(
-                            5.0,
-                            from_pixel,
-                            hex_space.ihex_to_pixel(unit.pos),
-                        );
+                        let moving =
+                            Moving::new(5.0, from_pixel, hex_space.ihex_to_pixel(unit.pos));
                         commands.entity(*ent).insert(moving);
                     }
                 }
@@ -243,10 +243,15 @@ impl WorldSMPlugin {
         mut players_actions: ResMut<PlayersActions>,
         mut next_turn: EventWriter<NextTurnEv>,
     ) {
-        let mut world = (hex_space.into_inner(), units.into_inner());
-        world.apply_attacks(&mut players_actions.0);
-        world.apply_hex_effects();
+        {
+            let mut world = (hex_space.into_inner(), units.into_inner());
+            world.apply_attacks(&mut players_actions.0);
+            world.apply_hex_effects();
+        }
         next_turn.write(NextTurnEv);
+    }
+    fn apply_effects(mut units: ResMut<Groups<Unit>>) {
+        units.apply_effects();
     }
 }
 

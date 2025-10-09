@@ -16,6 +16,7 @@ impl Groups<Unit> {
             for unit_i in 0..self.inner[team_i].len() {
                 if self.inner[team_i][unit_i].pos == hex {
                     res = Some([team_i, unit_i]);
+                    break;
                 }
             }
         }
@@ -26,6 +27,14 @@ impl Groups<Unit> {
             return Some(unit_id[1]);
         } else {
             return None;
+        }
+    }
+
+    pub fn apply_effects(&mut self) {
+        for team_i in 0..self.inner.len() {
+            for unit_i in 0..self.inner[team_i].len() {
+                self.inner[team_i][unit_i].apply_effects();
+            }
         }
     }
 }

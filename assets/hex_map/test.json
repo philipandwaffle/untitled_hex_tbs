@@ -1,0 +1,1357 @@
+{
+    "7,-9,2": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "8,1,-9": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-8,8,0": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "1,-1,0": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "7,2,-9": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-6,4,2": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "2,-6,4": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-4,8,-4": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "9,-6,-3": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "5,-5,0": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "2,-1,-1": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "1,4,-5": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-2,-4,6": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-1,-4,5": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-3,-3,6": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "0,3,-3": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-1,9,-8": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "3,-3,0": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-3,1,2": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-2,6,-4": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-4,2,2": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-4,3,1": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-4,5,-1": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "5,-6,1": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-5,3,2": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "0,6,-6": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-1,-5,6": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-5,1,4": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-1,-6,7": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "6,-8,2": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-3,5,-2": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "5,1,-6": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "8,-8,0": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "3,-7,4": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-2,-7,9": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "9,-8,-1": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "9,0,-9": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-6,-1,7": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-7,5,2": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-9,8,1": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-3,-4,7": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "1,6,-7": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "4,-3,-1": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-1,4,-3": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "5,4,-9": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-9,1,8": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "4,1,-5": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "6,-2,-4": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-5,-4,9": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "6,-9,3": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "6,-3,-3": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-1,6,-5": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-5,-2,7": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-6,-2,8": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-1,1,0": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "4,-7,3": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "1,-8,7": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "5,-3,-2": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "4,4,-8": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "3,5,-8": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "9,-1,-8": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "2,-8,6": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "2,2,-4": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-8,1,7": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-4,9,-5": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-4,-2,6": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "9,-7,-2": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "2,-3,1": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-3,3,0": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-5,6,-1": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-8,-1,9": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "7,-7,0": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "5,-8,3": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-6,9,-3": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "0,-9,9": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "1,-3,2": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-1,2,-1": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "1,8,-9": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-1,0,1": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "1,-6,5": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "7,-2,-5": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-7,2,5": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-9,3,6": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-8,0,8": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-2,-6,8": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "2,7,-9": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-5,8,-3": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "0,-7,7": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-2,5,-3": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "3,-4,1": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "2,-7,5": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-7,-2,9": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "9,-3,-6": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "0,8,-8": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-7,7,0": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "7,-5,-2": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-5,2,3": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-3,9,-6": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "0,0,0": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "9,-4,-5": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-7,1,6": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-2,0,2": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "0,9,-9": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "3,0,-3": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-2,3,-1": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-6,0,6": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "7,1,-8": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "1,-4,3": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "3,2,-5": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "0,-4,4": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-3,-6,9": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-8,3,5": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-6,8,-2": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-1,-2,3": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-5,7,-2": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-2,1,1": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-7,8,-1": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "5,-9,4": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-4,1,3": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "9,-2,-7": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "6,0,-6": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "0,2,-2": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "2,-2,0": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "7,-3,-4": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "4,-2,-2": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "3,-5,2": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "4,3,-7": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-4,4,0": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "0,7,-7": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "6,2,-8": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "0,5,-5": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-4,-5,9": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-4,-4,8": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "7,-4,-3": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "0,-8,8": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "4,-8,4": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "6,-5,-1": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "1,3,-4": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-1,7,-6": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-6,1,5": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-9,5,4": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-2,-5,7": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-7,9,-2": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-8,4,4": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "5,2,-7": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "8,-5,-3": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "2,-9,7": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "5,0,-5": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "4,2,-6": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-3,4,-1": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "5,3,-8": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-9,7,2": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-3,0,3": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "0,-2,2": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "1,1,-2": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-3,-1,4": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "5,-1,-4": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "7,0,-7": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-1,-7,8": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "6,-4,-2": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "0,-5,5": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-8,9,-1": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "3,-2,-1": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "3,3,-6": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-4,-1,5": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-5,4,1": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-9,6,3": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "2,-5,3": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-2,-3,5": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-3,7,-4": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "6,-1,-5": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "3,1,-4": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "4,-4,0": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-7,0,7": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-9,2,7": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-3,2,1": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "2,3,-5": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "0,-1,1": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "1,-9,8": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "1,2,-3": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-4,7,-3": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "3,-6,3": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "1,-7,6": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "8,-3,-5": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "4,-6,2": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-5,5,0": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-8,7,1": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "1,0,-1": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "7,-1,-6": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-7,-1,8": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-6,2,4": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-1,8,-7": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-9,4,5": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "2,0,-2": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-9,0,9": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "0,-3,3": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "3,4,-7": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "8,-1,-7": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "4,-1,-3": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "2,4,-6": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-3,8,-5": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-6,-3,9": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "7,-6,-1": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "6,-7,1": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-5,-1,6": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "4,-9,5": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-5,-3,8": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-4,0,4": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "2,6,-8": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-7,3,4": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "6,3,-9": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "4,5,-9": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "3,6,-9": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-3,-2,5": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "5,-4,-1": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-4,6,-2": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "8,-9,1": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "6,1,-7": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "0,4,-4": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "2,-4,2": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-8,5,3": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-3,-5,8": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-7,4,3": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "2,1,-3": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "6,-6,0": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-8,2,6": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "8,-7,-1": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-1,-1,2": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "3,-9,6": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-6,5,1": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "1,-2,1": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "1,-5,4": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-5,9,-4": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-2,2,0": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "1,7,-8": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-2,9,-7": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-7,6,1": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "0,-6,6": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "5,-2,-3": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-1,-3,4": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-8,6,2": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "2,5,-7": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "7,-8,1": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-6,3,3": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "9,-5,-4": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-6,7,-1": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "4,0,-4": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "3,-8,5": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-1,5,-4": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "5,-7,2": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "8,0,-8": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-6,6,0": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-2,-2,4": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-2,4,-2": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-2,7,-5": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "8,-6,-2": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "9,-9,0": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "4,-5,1": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "1,5,-6": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-1,-8,9": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "8,-4,-4": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-4,-3,7": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "8,-2,-6": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-2,8,-6": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "0,1,-1": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-5,0,5": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-3,6,-3": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-9,9,0": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-1,3,-2": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "-2,-1,3": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    },
+    "3,-1,-2": {
+        "props": [],
+        "env_type": "Grass",
+        "effects": []
+    }
+}

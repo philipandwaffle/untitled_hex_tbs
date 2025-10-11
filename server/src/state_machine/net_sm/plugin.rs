@@ -143,27 +143,28 @@ impl NetSMPlugin {
         mut message: EventWriter<NetMessage>,
     ) {
         let mut hex_space = HexSpace::new(vec2(1.0, 1.0), Vec2::ZERO);
+        hex_space.map = HexMap::<Hex>::load_cfg("assets/hex_map/map.json");
 
-        // let hexes = space.map.flood_fill(IVec3::ZERO, 10, &vec![], &vec![]);
-        let hexes = HexMap::<Hex>::fill(IVec3::ZERO, 10);
-        for hex in hexes {
-            let env_type = if random::<f32>() <= -0.1 {
-                EnvType::Water
-            } else {
-                EnvType::Grass
-            };
+        // // let hexes = space.map.flood_fill(IVec3::ZERO, 10, &vec![], &vec![]);
+        // let hexes = HexMap::<Hex>::fill(IVec3::ZERO, 10);
+        // for hex in hexes {
+        //     let env_type = if random::<f32>() <= -0.1 {
+        //         EnvType::Water
+        //     } else {
+        //         EnvType::Grass
+        //     };
 
-            let props = if random::<f32>() <= -0.2 {
-                vec![PropType::Wall]
-            } else {
-                vec![]
-            };
+        //     let props = if random::<f32>() <= -0.2 {
+        //         vec![PropType::Wall]
+        //     } else {
+        //         vec![]
+        //     };
 
-            hex_space
-                .map
-                .inner
-                .insert(hex, Hex::default().with_env(env_type).with_props(props));
-        }
+        //     hex_space
+        //         .map
+        //         .inner
+        //         .insert(hex, Hex::default().with_env(env_type).with_props(props));
+        // }
 
         hex_space.groups = Groups::new(vec![
             vec![
@@ -179,8 +180,6 @@ impl NetSMPlugin {
                 Payload::LoadGame(GameState::new(*group_id, hex_space.clone())),
             ));
         }
-        hex_space.map.save_cfg("map.json");
-        let foo = HexMap::<Hex>::load_cfg("map.json");
 
         commands.insert_resource(hex_space);
     }

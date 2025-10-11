@@ -2,7 +2,6 @@ use std::{
     collections::{HashMap, HashSet, VecDeque},
     f32::consts::PI,
     fmt,
-    hash::Hash,
     marker::PhantomData,
 };
 
@@ -13,7 +12,7 @@ use bevy::{
 use serde::{
     Deserialize, Deserializer, Serialize,
     de::{MapAccess, Visitor},
-    ser::{SerializeMap, SerializeSeq},
+    ser::SerializeMap,
 };
 
 use crate::{

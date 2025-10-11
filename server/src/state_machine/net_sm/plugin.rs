@@ -23,12 +23,9 @@ use common::{
         game_state::GameState,
     },
     world::{
-        Apply,
-        hex_map::{
-            hex::{env::r#type::EnvType, hex::Hex, prop::r#type::PropType},
-            hex_map::HexMap,
-            hex_space::HexSpace,
-        },
+        hex::{env::r#type::EnvType, hex::Hex, prop::r#type::PropType},
+        hex_map::HexMap,
+        hex_space::HexSpace,
         unit::{class::UnitClass, group::Groups, unit::Unit},
     },
 };
@@ -164,7 +161,7 @@ fn start_game(
             .insert(hex, Hex::default().with_env(env_type).with_props(props));
     }
 
-    let groups = Groups::new(vec![
+    hex_space.groups = Groups::new(vec![
         vec![
             Into::<Unit>::into(UnitClass::Warrior).with_pos(ivec3(-6, 0, 6)),
             Into::<Unit>::into(UnitClass::Warrior).with_pos(ivec3(-6, 6, 0)),
@@ -175,12 +172,11 @@ fn start_game(
     for (client_id, group_id) in clients.inner.iter() {
         message.write(NetMessage::new(
             Recipient::Client(*client_id),
-            Payload::LoadGame(GameState::new(*group_id, hex_space.clone(), groups.clone())),
+            Payload::LoadGame(GameState::new(*group_id, hex_space.clone())),
         ));
     }
 
     commands.insert_resource(hex_space);
-    commands.insert_resource(groups);
 }
 
 fn receive_player_actions(
@@ -207,20 +203,14 @@ fn players_finished(player_list: Res<PlayerList>, mut next_state: ResMut<NextSta
     }
 }
 
-fn apply_actions(
-    hex_space: ResMut<HexSpace>,
-    groups: ResMut<Groups<Unit>>,
-    mut player_list: ResMut<PlayerList>,
-) {
+fn apply_actions(mut hex_space: ResMut<HexSpace>, mut player_list: ResMut<PlayerList>) {
     let mut players_actions = vec![];
     for player_actions in player_list.inner.iter_mut() {
         players_actions.push(player_actions.actions.clone().unwrap());
         player_actions.actions = None;
     }
 
-    let mut world = (hex_space.into_inner(), groups.into_inner());
-
-    world.apply_actions(players_actions);
+    hex_space.apply_actions(players_actions);
 }
 
 fn send_players_actions(

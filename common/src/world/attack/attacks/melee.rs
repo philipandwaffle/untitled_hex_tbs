@@ -10,7 +10,7 @@ use crate::world::{
         range_finder::{melee::Melee as M, range_finder_type::RangeFinderType},
     },
     effect::{Damage, EffectType},
-    hex_map::hex::prop::r#type::PropType,
+    hex::prop::r#type::PropType,
 };
 
 pub struct Melee {

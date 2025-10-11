@@ -1,6 +1,6 @@
 use bevy::color::Color;
 
-use crate::world::hex_map::hex::{env::r#type::EnvType, prop::r#type::PropType};
+use crate::world::hex::{env::r#type::EnvType, prop::r#type::PropType};
 
 // UI
 pub const MENU_BUTTON_NORMAL: Color = Color::hsla(270.0, 0.65, 0.65, 1.0);

@@ -11,7 +11,10 @@ use bevy::{
     },
     sprite::{Material2dPlugin, MeshMaterial2d},
 };
-use common::world::unit::{group::Groups, unit::Unit};
+use common::world::{
+    hex_space::HexSpace,
+    unit::{group::Groups, unit::Unit},
+};
 
 use crate::{
     state_machine::turn_sm::resource::TurnData,
@@ -25,8 +28,8 @@ impl Plugin for UnitHUDPlugin {
             .add_systems(
                 PostUpdate,
                 update_stat_bars.run_if(
-                    resource_exists::<Groups<Unit>>
-                        .and(resource_changed::<Groups<Unit>>.or(resource_changed::<TurnData>)),
+                    resource_exists::<HexSpace>
+                        .and(resource_changed::<HexSpace>.or(resource_changed::<TurnData>)),
                 ),
             );
     }
@@ -36,16 +39,16 @@ fn update_stat_bars(
     mut stat_bar_mats: ResMut<Assets<StatBarMat>>,
     units: Query<&UnitRoot>,
     mut stat_bars: Query<&mut MeshMaterial2d<StatBarMat>>,
-    groups: Res<Groups<Unit>>,
+    hex_space: Res<HexSpace>,
     ent_groups: Res<Groups<Entity>>,
 ) {
     if ent_groups.inner.is_empty() {
         return;
     }
 
-    for group_i in 0..groups.inner.len() {
-        for unit_i in 0..groups.inner[group_i].len() {
-            let unit = groups.get_unit(&[group_i, unit_i]);
+    for group_i in 0..hex_space.groups.inner.len() {
+        for unit_i in 0..hex_space.groups.inner[group_i].len() {
+            let unit = hex_space.groups.get_unit(&[group_i, unit_i]);
             let unit_ent = ent_groups.get_unit(&[group_i, unit_i]);
 
             if let Ok(unit_marker) = units.get(*unit_ent) {

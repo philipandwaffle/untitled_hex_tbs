@@ -10,13 +10,13 @@ use bevy::{
 use serde::{Deserialize, Serialize};
 
 use crate::world::{
-    hex_filter::{self, HexFilter},
-    hex_map::hex::{
+    hex::{
         env::r#type::EnvType,
         hex::Hex,
         hex_extension::{CubeHex, ICubeHex},
         prop::r#type::PropType,
     },
+    hex_filter::HexFilter,
 };
 
 pub const NEIGHBOURS: [IVec3; 6] = [

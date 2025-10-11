@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::world::hex_map::hex::{env::r#type::EnvType, hex::Hex, prop::r#type::PropType};
+use crate::world::hex::{env::r#type::EnvType, hex::Hex, prop::r#type::PropType};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct HexFilter {

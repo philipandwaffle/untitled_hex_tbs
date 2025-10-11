@@ -18,7 +18,10 @@ use bevy::{
 };
 use common::{
     ui::bundle::TextContainer,
-    world::unit::{group::Groups, unit::Unit},
+    world::{
+        hex_space::HexSpace,
+        unit::{group::Groups, unit::Unit},
+    },
 };
 
 use crate::{
@@ -97,13 +100,13 @@ impl AttackButtonsPlugin {
 
     fn update_attack_text(
         turn_data: Res<TurnData>,
-        groups: Res<Groups<Unit>>,
+        hex_space: Res<HexSpace>,
         action_ents: Query<(&AttackButton, &Children)>,
         text_ents: Query<Entity, With<Text>>,
         mut writer: TextUiWriter,
     ) {
         if let Some(unit_id) = turn_data.get_unit_id() {
-            let unit = groups.get_unit(&unit_id);
+            let unit = hex_space.groups.get_unit(&unit_id);
             let attack_text = unit.get_attack_text();
             for (action_button, children) in action_ents.iter() {
                 for text_ent in text_ents.iter_many(children) {

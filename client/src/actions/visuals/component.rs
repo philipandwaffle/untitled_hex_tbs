@@ -1,8 +1,4 @@
-use bevy::{
-    asset::uuid::Uuid,
-    ecs::{component::Component, entity::Entity},
-    platform::collections::HashMap,
-};
+use bevy::ecs::component::Component;
 
 #[derive(Component)]
 pub struct Line;

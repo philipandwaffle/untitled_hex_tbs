@@ -1,5 +1,5 @@
 use bevy::{
-    app::{App, Plugin, PostStartup, Update},
+    app::{App, Plugin, Update},
     ecs::{
         entity::Entity,
         hierarchy::ChildOf,
@@ -8,9 +8,7 @@ use bevy::{
         system::{Commands, Query, Res},
     },
 };
-use common::world::hex_map::{
-    hex::prop::r#type::PropType, hex_map::NEIGHBOURS, hex_space::HexSpace,
-};
+use common::world::{hex::prop::r#type::PropType, hex_map::NEIGHBOURS, hex_space::HexSpace};
 
 use crate::{
     assets::handles::Handles,

@@ -1,5 +1,5 @@
 use bevy::{color::Hsla, ecs::resource::Resource, math::IVec3};
-use common::world::hex_map::hex_map::HexMap;
+use common::world::hex_map::HexMap;
 
 use crate::{consts::NUM_HIGHLIGHT_LAYERS, highlight::layers::Layer};
 

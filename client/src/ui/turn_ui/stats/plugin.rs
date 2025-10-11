@@ -11,8 +11,11 @@ use bevy::{
     state::state::OnEnter,
     ui::widget::TextUiWriter,
 };
-use common::ui::bundle::{ContainerBundle, TextContainer};
 use common::world::unit::{group::Groups, unit::Unit};
+use common::{
+    ui::bundle::{ContainerBundle, TextContainer},
+    world::hex_space::HexSpace,
+};
 
 use crate::{
     state_machine::{game_sm::state::GameState, turn_sm::resource::TurnData},
@@ -33,7 +36,7 @@ impl Plugin for StatsPlugin {
             Update,
             Self::update_text.run_if(
                 TurnUIPlugin::is_ui_visible
-                    .and(resource_changed::<TurnData>.or(resource_changed::<Groups<Unit>>)),
+                    .and(resource_changed::<TurnData>.or(resource_changed::<HexSpace>)),
             ),
         );
     }
@@ -56,13 +59,13 @@ impl StatsPlugin {
 
     fn update_text(
         turn_data: Res<TurnData>,
-        groups: Res<Groups<Unit>>,
+        hex_space: Res<HexSpace>,
         hp_ents: Query<Entity, With<HPText>>,
         ap_ents: Query<Entity, With<APText>>,
         mut writer: TextUiWriter,
     ) {
         if let Some(unit_id) = turn_data.get_unit_id() {
-            let unit = groups.get_unit(&unit_id);
+            let unit = hex_space.groups.get_unit(&unit_id);
             let hp_text = format!("HP: {}/{}", unit.cur_hp, unit.max_hp);
             let ap_text = format!("AP: {}/{}", unit.cur_ap, unit.max_ap);
 

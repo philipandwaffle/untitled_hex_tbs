@@ -2,10 +2,7 @@ use bevy::{
     app::{First, Plugin},
     ecs::{event::EventReader, system::Commands},
 };
-use common::world::{
-    hex_map::hex_space::HexSpace,
-    unit::{group::Groups, unit::Unit},
-};
+use common::world::hex_space::HexSpace;
 
 use crate::world::{
     data::WorldDataPlugin,
@@ -26,13 +23,11 @@ impl Plugin for WorldPlugin {
 fn spawn_world(mut commands: Commands, mut ev: EventReader<SpawnWorldEv>) {
     for ev in ev.read() {
         commands.insert_resource(ev.hex_space.clone());
-        commands.insert_resource(ev.groups.clone());
     }
 }
 
 fn despawn_world(mut commands: Commands, mut ev: EventReader<DespawnWorldEv>) {
     for _ in ev.read() {
         commands.remove_resource::<HexSpace>();
-        commands.remove_resource::<Groups<Unit>>();
     }
 }

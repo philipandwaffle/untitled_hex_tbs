@@ -27,12 +27,7 @@ use bevy::{
 };
 use common::{
     actions::resource::PlayersActions,
-    world::{
-        Apply,
-        attack::post_effect::PostEffect,
-        hex_map::hex_space::HexSpace,
-        unit::{group::Groups, unit::Unit},
-    },
+    world::{attack::post_effect::PostEffect, hex_space::HexSpace, unit::group::Groups},
 };
 
 use crate::{
@@ -124,14 +119,11 @@ impl WorldSMPlugin {
     }
 
     fn apply_movement_step(
-        hex_space: ResMut<HexSpace>,
-        units: ResMut<Groups<Unit>>,
+        mut hex_space: ResMut<HexSpace>,
         mut players_actions: ResMut<PlayersActions>,
     ) {
-        let mut world = (hex_space.into_inner(), units.into_inner());
-
         let mut occupied = vec![];
-        world.apply_movement_step(&mut players_actions.0, &mut occupied);
+        hex_space.apply_movement_step(&mut players_actions.0, &mut occupied);
     }
 
     fn move_units(
@@ -139,14 +131,13 @@ impl WorldSMPlugin {
         units_q: Query<&Transform, With<UnitRoot>>,
         hex_space: Res<HexSpace>,
         unit_ents: Res<Groups<Entity>>,
-        units: Res<Groups<Unit>>,
         mut next_state: ResMut<NextState<WorldState>>,
     ) {
-        for group_i in 0..units.inner.len() {
-            for unit_i in 0..units.inner[group_i].len() {
+        for group_i in 0..hex_space.groups.inner.len() {
+            for unit_i in 0..hex_space.groups.inner[group_i].len() {
                 let unit_id = [group_i, unit_i];
 
-                let unit = units.get_unit(&unit_id);
+                let unit = hex_space.groups.get_unit(&unit_id);
                 let ent = unit_ents.get_unit(&unit_id);
 
                 if let Ok(trans) = units_q.get(*ent) {
@@ -185,7 +176,6 @@ impl WorldSMPlugin {
     fn spawn_attacks(
         mut commands: Commands,
         players_actions: Res<PlayersActions>,
-        units: Res<Groups<Unit>>,
         hex_space: Res<HexSpace>,
         mut mesh: ResMut<Assets<Mesh>>,
         mut mat: ResMut<Assets<ColorMaterial>>,
@@ -193,7 +183,7 @@ impl WorldSMPlugin {
     ) {
         for group_i in 0..players_actions.0.len() {
             for (unit_i, unit_actions) in players_actions.0[group_i].actions.iter() {
-                let u = units.get_unit(&[group_i, *unit_i]);
+                let u = hex_space.groups.get_unit(&[group_i, *unit_i]);
                 for (_, q_attack) in unit_actions.attacks.iter() {
                     let from = hex_space.ihex_to_pixel(u.pos);
                     let to = hex_space.ihex_to_pixel(q_attack.target);
@@ -238,20 +228,16 @@ impl WorldSMPlugin {
     }
 
     fn apply_attacks(
-        hex_space: ResMut<HexSpace>,
-        units: ResMut<Groups<Unit>>,
+        mut hex_space: ResMut<HexSpace>,
         mut players_actions: ResMut<PlayersActions>,
         mut next_turn: EventWriter<NextTurnEv>,
     ) {
-        {
-            let mut world = (hex_space.into_inner(), units.into_inner());
-            world.apply_attacks(&mut players_actions.0);
-            world.apply_hex_effects();
-        }
+        hex_space.apply_attacks(&mut players_actions.0);
+        hex_space.apply_hex_effects();
         next_turn.write(NextTurnEv);
     }
-    fn apply_effects(mut units: ResMut<Groups<Unit>>) {
-        units.apply_effects();
+    fn apply_effects(mut hex_space: ResMut<HexSpace>) {
+        hex_space.groups.apply_effects();
     }
 }
 

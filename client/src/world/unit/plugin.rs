@@ -5,18 +5,15 @@ use bevy::{
         children,
         entity::Entity,
         schedule::{
-            Condition, IntoScheduleConfigs,
-            common_conditions::{resource_added, resource_exists, resource_removed},
+            IntoScheduleConfigs,
+            common_conditions::{resource_added, resource_removed},
         },
         system::{Commands, Res, ResMut},
     },
     math::vec2,
     prelude::SpawnRelated,
 };
-use common::world::{
-    hex_map::hex_space::HexSpace,
-    unit::{group::Groups, unit::Unit},
-};
+use common::world::{hex_space::HexSpace, unit::group::Groups};
 
 use crate::{
     assets::handles::Handles,
@@ -39,29 +36,24 @@ impl Plugin for UnitPlugin {
         app.add_plugins(UnitHUDPlugin)
             .add_event::<MoveUnitEv>()
             .insert_resource(Groups::<Entity>::default())
+            .add_systems(PostUpdate, spawn_units.run_if(resource_added::<HexSpace>))
             .add_systems(
                 PostUpdate,
-                spawn_units.run_if(resource_added::<Groups<Unit>>.and(resource_exists::<HexSpace>)),
-            )
-            .add_systems(
-                PostUpdate,
-                despawn_units
-                    .run_if(resource_removed::<Groups<Unit>>.and(resource_exists::<HexSpace>)),
+                despawn_units.run_if(resource_removed::<HexSpace>),
             );
     }
 }
 
 pub fn spawn_units(
     hex_space: Res<HexSpace>,
-    groups: Res<Groups<Unit>>,
     mut group_ents: ResMut<Groups<Entity>>,
     handles: Res<Handles>,
     mut mats: ResMut<Assets<StatBarMat>>,
     mut commands: Commands,
 ) {
-    for team_i in 0..groups.inner.len() {
+    for team_i in 0..hex_space.groups.inner.len() {
         let mut unit_ents = vec![];
-        for unit_i in 0..groups.inner[team_i].len() {
+        for unit_i in 0..hex_space.groups.inner[team_i].len() {
             let hp_ent = commands
                 .spawn((
                     StatBundle::new(
@@ -103,7 +95,7 @@ pub fn spawn_units(
             let unit_ent = commands
                 .spawn((
                     UnitRootBundle::new(
-                        hex_space.ihex_to_pixel(groups.inner[team_i][unit_i].pos),
+                        hex_space.ihex_to_pixel(hex_space.groups.inner[team_i][unit_i].pos),
                         hp_ent,
                         ap_ent,
                         mv_ent,

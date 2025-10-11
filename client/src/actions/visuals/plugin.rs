@@ -7,19 +7,13 @@ use bevy::{
         event::EventReader,
         query::With,
         schedule::{
-            Condition, IntoScheduleConfigs,
+            IntoScheduleConfigs,
             common_conditions::{resource_added, resource_exists},
         },
         system::{Commands, Query, Res, ResMut},
     },
 };
-use common::{
-    actions::resource::PlayerActions,
-    world::{
-        hex_map::hex_space::HexSpace,
-        unit::{group::Groups, unit::Unit},
-    },
-};
+use common::{actions::resource::PlayerActions, world::hex_space::HexSpace};
 
 use crate::{
     actions::{
@@ -41,24 +35,24 @@ impl Plugin for VisualsPlugin {
         app.insert_resource(UnitsLines::default())
             .add_systems(
                 PreUpdate,
-                Self::setup_lines.run_if(resource_added::<Groups<Unit>>),
+                Self::setup_lines.run_if(resource_added::<HexSpace>),
             )
             .add_systems(
                 Update,
                 (Self::handle_visual_ev)
-                    .run_if(resource_exists::<HexSpace>.and(resource_exists::<Groups<Unit>>))
+                    .run_if(resource_exists::<HexSpace>)
                     .chain(),
             )
             .add_systems(Update, Self::handle_reset_turn);
     }
 }
 impl VisualsPlugin {
-    fn setup_lines(groups: Res<Groups<Unit>>, mut lines: ResMut<UnitsLines>) {
+    fn setup_lines(hex_space: Res<HexSpace>, mut lines: ResMut<UnitsLines>) {
         lines.roots.clear();
 
         let mut roots = HashMap::new();
-        for group_i in 0..groups.inner.len() {
-            for unit_i in 0..groups.inner[group_i].len() {
+        for group_i in 0..hex_space.groups.inner.len() {
+            for unit_i in 0..hex_space.groups.inner[group_i].len() {
                 let unit_id = [group_i, unit_i];
 
                 roots.insert(unit_id, UnitLines::new());
@@ -73,7 +67,6 @@ impl VisualsPlugin {
         lines: Query<Entity, With<Line>>,
         player_actions: Res<PlayerActions>,
         mut units_lines: ResMut<UnitsLines>,
-        groups: Res<Groups<Unit>>,
         handles: Res<Handles>,
         hex_space: Res<HexSpace>,
     ) {
@@ -107,7 +100,7 @@ impl VisualsPlugin {
                         {
                             final_pos
                         } else {
-                            groups.get_unit(&ev.unit_id).pos
+                            hex_space.groups.get_unit(&ev.unit_id).pos
                         };
 
                         let line_ent = commands

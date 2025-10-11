@@ -8,7 +8,7 @@ use crate::world::{
         range_finder::{los::LineOfSight, range_finder_type::RangeFinderType},
     },
     effect::{Damage, EffectType},
-    hex_map::hex::prop::r#type::PropType,
+    hex::prop::r#type::PropType,
 };
 
 pub struct Gunshot {

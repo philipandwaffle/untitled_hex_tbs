@@ -5,7 +5,7 @@ use bevy::{
     render::view::Visibility,
     transform::components::Transform,
 };
-use common::world::hex_map::hex::{hex::Hex, prop::r#type::PropType};
+use common::world::hex::{hex::Hex, prop::r#type::PropType};
 
 use crate::{
     assets::handles::Handles,

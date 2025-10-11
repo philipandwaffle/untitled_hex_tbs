@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use crate::world::{
     attack::applicator::{aoe::LOSAOE, pattern::Pattern, single_target::SingleTarget},
     effect::EffectType,
-    hex_map::hex_space::HexSpace,
+    hex_space::HexSpace,
 };
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

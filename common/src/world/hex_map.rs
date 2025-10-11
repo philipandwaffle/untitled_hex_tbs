@@ -1,22 +1,32 @@
 use std::{
     collections::{HashMap, HashSet, VecDeque},
     f32::consts::PI,
+    fmt,
+    hash::Hash,
+    marker::PhantomData,
 };
 
 use bevy::{
     ecs::resource::Resource,
-    math::{IVec3, Quat},
+    math::{IVec3, Quat, ivec3},
 };
-use serde::{Deserialize, Serialize};
+use serde::{
+    Deserialize, Deserializer, Serialize,
+    de::{MapAccess, Visitor},
+    ser::{SerializeMap, SerializeSeq},
+};
 
-use crate::world::{
-    hex::{
-        env::r#type::EnvType,
-        hex::Hex,
-        hex_extension::{CubeHex, ICubeHex},
-        prop::r#type::PropType,
+use crate::{
+    config::config::ConfigTag,
+    world::{
+        hex::{
+            env::r#type::EnvType,
+            hex::Hex,
+            hex_extension::{CubeHex, ICubeHex},
+            prop::r#type::PropType,
+        },
+        hex_filter::HexFilter,
     },
-    hex_filter::HexFilter,
 };
 
 pub const NEIGHBOURS: [IVec3; 6] = [
@@ -37,7 +47,7 @@ pub const DIAGONALS: [IVec3; 6] = [
     IVec3::new(1, -2, 1),
 ];
 
-#[derive(Debug, Resource, Clone, Serialize, Deserialize)]
+#[derive(Debug, Resource, Clone)]
 pub struct HexMap<T> {
     pub inner: HashMap<IVec3, T>,
 }
@@ -46,6 +56,9 @@ impl<T> HexMap<T> {
         return Self {
             inner: HashMap::new(),
         };
+    }
+    pub fn from_hash_map(map: HashMap<IVec3, T>) -> Self {
+        return Self { inner: map };
     }
 
     pub fn has_hex(&self, pos: &IVec3) -> bool {
@@ -64,6 +77,27 @@ impl<T> HexMap<T> {
         return self.inner.get_mut(pos);
     }
 }
+impl Serialize for HexMap<Hex> {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        let mut map = serializer.serialize_map(Some(self.inner.len()))?;
+        for (k, v) in &self.inner {
+            map.serialize_entry(&format!("{},{},{}", k.x, k.y, k.z), v)?;
+        }
+        map.end()
+    }
+}
+impl<'de> Deserialize<'de> for HexMap<Hex> {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        deserializer.deserialize_map(HexMapVisitor::new())
+    }
+}
+impl ConfigTag for HexMap<Hex> {}
 impl HexMap<Hex> {
     pub fn ring(centre: IVec3, r: u32) -> Vec<IVec3> {
         let mut ring = vec![];
@@ -264,5 +298,41 @@ impl HexMap<Hex> {
         path.push(from);
         path.reverse();
         return path;
+    }
+}
+
+struct HexMapVisitor {
+    marker: PhantomData<fn() -> HexMap<Hex>>,
+}
+
+impl HexMapVisitor {
+    fn new() -> Self {
+        HexMapVisitor {
+            marker: PhantomData,
+        }
+    }
+}
+impl<'de> Visitor<'de> for HexMapVisitor {
+    type Value = HexMap<Hex>;
+
+    fn expecting(&self, formatter: &mut fmt::Formatter) -> fmt::Result {
+        formatter.write_str("a very special map")
+    }
+
+    fn visit_map<M>(self, mut access: M) -> Result<Self::Value, M::Error>
+    where
+        M: MapAccess<'de>,
+    {
+        let mut map = HashMap::with_capacity(access.size_hint().unwrap_or(0));
+
+        while let Some((key, value)) = access.next_entry::<String, Hex>()? {
+            let key_vec = key
+                .split(',')
+                .map(|x| str::parse::<i32>(x).unwrap())
+                .collect::<Vec<i32>>();
+            map.insert(ivec3(key_vec[0], key_vec[1], key_vec[2]), value);
+        }
+
+        Ok(HexMap::from_hash_map(map))
     }
 }

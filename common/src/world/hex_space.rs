@@ -1,7 +1,9 @@
+use crate::config::config::ConfigTag;
 use bevy::{
     ecs::resource::Resource,
     math::{IVec3, Vec2, Vec3, vec2, vec3},
 };
+use my_derive::ConfigTag;
 use serde::{Deserialize, Serialize};
 
 use crate::{

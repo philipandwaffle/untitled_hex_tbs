@@ -21,13 +21,8 @@ use common::{
     },
     consts::{BLOCKING_ENV_TYPES, BLOCKING_PROP_TYPES},
     net::event::{NetMessage, Payload, PlayerEv, Recipient},
-    world::{
-        attack::range_finder::range_finder_type::Rangefinder,
-        hex_map::hex_space::HexSpace,
-        unit::{group::Groups, unit::Unit},
-    },
+    world::{attack::range_finder::range_finder_type::Rangefinder, hex_space::HexSpace},
 };
-use linfa::PlattError;
 
 use crate::{
     actions::events::{ActionEv, ActionEvType},
@@ -134,7 +129,7 @@ fn load_game(
 
 fn select_unit(
     mouse_input: Res<ButtonInput<MouseButton>>,
-    groups: Res<Groups<Unit>>,
+    hex_space: Res<HexSpace>,
     turn_data: Res<TurnData>,
     world_data: Res<WorldData>,
     mut next_state: ResMut<NextState<TurnState>>,
@@ -143,7 +138,7 @@ fn select_unit(
 ) {
     if mouse_input.just_released(MouseButton::Left) {
         if let Some(cur_hover_hex) = world_data.hover_hex {
-            if let Some(unit_id) = groups.find_unit_id(cur_hover_hex) {
+            if let Some(unit_id) = hex_space.groups.find_unit_id(cur_hover_hex) {
                 if unit_id[0] == turn_data.group_i {
                     next_state.set(TurnState::QueueMovement);
                     update_traversable_ev.write(UpdateTraversableEv);
@@ -160,8 +155,7 @@ fn select_unit(
 fn queue_movement(
     turn_data: Res<TurnData>,
     mouse_input: Res<ButtonInput<MouseButton>>,
-    mut groups: ResMut<Groups<Unit>>,
-    hex_space: Res<HexSpace>,
+    mut hex_space: ResMut<HexSpace>,
     world_data: Res<WorldData>,
     player_actions: Res<PlayerActions>,
     mut next_state: ResMut<NextState<TurnState>>,
@@ -178,7 +172,7 @@ fn queue_movement(
         }
     } else if mouse_input.just_released(MouseButton::Left) {
         if let Some(cur_hover_hex) = world_data.hover_hex {
-            let potential_unit = groups.find_unit_id(cur_hover_hex);
+            let potential_unit = hex_space.groups.find_unit_id(cur_hover_hex);
 
             // Selected another unit
             if let Some(unit_id) = potential_unit {
@@ -190,10 +184,9 @@ fn queue_movement(
             // Attempt to move unit
             if let Some(unit_id) = turn_data.get_unit_id() {
                 let unit_i = unit_id[1];
-                let u = groups.get_unit_mut(&unit_id);
 
                 // Calculate path unit will take
-                let mut from = u.pos;
+                let mut from = hex_space.groups.get_unit(&unit_id).pos;
                 if let Some(unit_actions) = player_actions.get_unit_actions(unit_i) {
                     if let Some(last_move) = unit_actions.movements.back() {
                         from = last_move.to;
@@ -206,6 +199,7 @@ fn queue_movement(
                     &BLOCKING_PROP_TYPES.to_vec(),
                 );
 
+                let u = hex_space.groups.get_unit_mut(&unit_id);
                 if let Some(path_len) = path.len().checked_sub(1) {
                     // If path can't be taken
                     if path_len == 0 || !u.can_move(path_len) {
@@ -240,8 +234,7 @@ fn queue_attack(
     player_actions: Res<PlayerActions>,
     turn_data: Res<TurnData>,
     mouse_input: Res<ButtonInput<MouseButton>>,
-    mut groups: ResMut<Groups<Unit>>,
-    hex_space: Res<HexSpace>,
+    mut hex_space: ResMut<HexSpace>,
     world_data: Res<WorldData>,
     actions: Res<PlayerActions>,
     mut next_state: ResMut<NextState<TurnState>>,
@@ -255,7 +248,7 @@ fn queue_attack(
         // An attack is selected
         if let Some(attack_i) = turn_data.attack_i {
             if let Some(cur_hover_hex) = world_data.hover_hex {
-                let unit = groups.get_unit(&unit_id);
+                let unit = hex_space.groups.get_unit(&unit_id);
                 let source = if let Some(final_pos) = player_actions.get_final_unit_pos(&unit_id[1])
                 {
                     final_pos
@@ -279,7 +272,7 @@ fn queue_attack(
                 // Mouse clicked
                 if mouse_input.just_pressed(MouseButton::Left) {
                     // A unit on the same team was selected, assume you want to change units
-                    if let Some(unit_id) = groups.find_unit_id(cur_hover_hex) {
+                    if let Some(unit_id) = hex_space.groups.find_unit_id(cur_hover_hex) {
                         if unit_id[0] == turn_data.group_i {
                             select_unit_ev.write(SelectUnitEv::new(Some(unit_id[1])));
                             select_attack_ev_w.write(SelectAttackEv::new(None));
@@ -291,7 +284,8 @@ fn queue_attack(
 
                     // Check if attack is valid
                     if in_range && unit.can_attack(attack_i) {
-                        groups
+                        hex_space
+                            .groups
                             .get_unit_mut(&unit_id)
                             .apply_attack_cost(false, attack.ap_cost);
                         queue_attack_ev.write(ActionEv {
@@ -374,17 +368,3 @@ fn update_turn_data(
         turn_data.attack_i = select_attack.index;
     }
 }
-
-// fn start_queueing_attack(
-//     turn_data: Res<TurnData>,
-//     groups: Res<Groups<Unit>>,
-//     mut select_attack_ev: EventReader<SelectAttackEv>,
-// ) {
-//     if select_attack_ev.is_empty() {
-//         if let Some(unit_id) = turn_data.get_unit_id() {
-//             groups.get_unit(&unit_id).cur_mp;
-//         }
-//         return;
-//     }
-//     select_attack_ev.clear();
-// }

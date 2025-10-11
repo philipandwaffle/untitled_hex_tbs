@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::world::{
     effect::EffectType,
-    hex_map::hex::{env::r#type::EnvType, prop::r#type::PropType},
+    hex::{env::r#type::EnvType, prop::r#type::PropType},
 };
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]

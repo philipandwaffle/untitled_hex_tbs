@@ -17,11 +17,8 @@ use common::{
         attack::{
             applicator::applicator_type::Applicator, range_finder::range_finder_type::Rangefinder,
         },
-        hex_map::{
-            hex::{env::r#type::EnvType, prop::r#type::PropType},
-            hex_space::HexSpace,
-        },
-        unit::{group::Groups, unit::Unit},
+        hex::{env::r#type::EnvType, prop::r#type::PropType},
+        hex_space::HexSpace,
     },
 };
 
@@ -98,7 +95,6 @@ fn update_traversable(
     mut update_traversable_ev: EventReader<UpdateTraversableEv>,
     mut highlight_map: ResMut<HighlightMap>,
     turn_data: Res<TurnData>,
-    groups: Res<Groups<Unit>>,
     player_actions: Res<PlayerActions>,
     hex_space: Res<HexSpace>,
 ) {
@@ -106,7 +102,7 @@ fn update_traversable(
         highlight_map.clear_highlight(Layer::Traversable);
         if let Some(unit_id) = turn_data.get_unit_id() {
             let unit_i = unit_id[1];
-            let u = groups.get_unit(&unit_id);
+            let u = hex_space.groups.get_unit(&unit_id);
 
             let mut source = u.pos;
             if let Some(unit_actions) = player_actions.get_unit_actions(unit_i) {
@@ -137,14 +133,13 @@ fn update_attackable(
     mut highlight_map: ResMut<HighlightMap>,
     player_actions: Res<PlayerActions>,
     turn_data: Res<TurnData>,
-    groups: Res<Groups<Unit>>,
     hex_space: Res<HexSpace>,
 ) {
     for _ in update_attackable_ev.read() {
         highlight_map.clear_highlight(Layer::Attackable);
         if let Some(unit_id) = turn_data.get_unit_id() {
             if let Some(attack_index) = turn_data.attack_i {
-                let u = groups.get_unit(&unit_id);
+                let u = hex_space.groups.get_unit(&unit_id);
                 let from = if let Some(final_pos) = player_actions.get_final_unit_pos(&unit_id[1]) {
                     final_pos
                 } else {
@@ -168,7 +163,6 @@ fn update_attacking(
     player_actions: Res<PlayerActions>,
     turn_data: Res<TurnData>,
     world_data: Res<WorldData>,
-    groups: Res<Groups<Unit>>,
     hex_space: Res<HexSpace>,
 ) {
     for _ in update_attacking_ev.read() {
@@ -176,7 +170,7 @@ fn update_attacking(
         if let Some(unit_id) = turn_data.get_unit_id() {
             if let Some(attack_index) = turn_data.attack_i {
                 if let Some(hover_pos) = world_data.hover_hex {
-                    let u = groups.get_unit(&unit_id);
+                    let u = hex_space.groups.get_unit(&unit_id);
                     let source = player_actions
                         .get_final_unit_pos(&unit_id[1])
                         .unwrap_or(u.pos);

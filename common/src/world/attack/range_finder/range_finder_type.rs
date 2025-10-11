@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::world::{
     attack::range_finder::{los::LineOfSight, melee::Melee},
-    hex_map::hex_space::HexSpace,
+    hex_space::HexSpace,
 };
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

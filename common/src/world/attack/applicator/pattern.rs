@@ -6,12 +6,9 @@ use serde::{Deserialize, Serialize};
 use crate::world::{
     attack::applicator::applicator_type::Applicator,
     effect::EffectType,
+    hex::{env::r#type::EnvType, hex_extension::ICubeHex, prop::r#type::PropType},
     hex_filter::HexFilter,
-    hex_map::{
-        hex::{env::r#type::EnvType, hex_extension::ICubeHex, prop::r#type::PropType},
-        hex_map::HexMap,
-        hex_space::HexSpace,
-    },
+    hex_space::HexSpace,
 };
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

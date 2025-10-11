@@ -2,8 +2,8 @@ use bevy::math::IVec3;
 use serde::{Deserialize, Serialize};
 
 use crate::world::{
-    attack::range_finder::range_finder_type::Rangefinder,
-    hex_map::{hex::hex::Hex, hex_map::HexMap, hex_space::HexSpace},
+    attack::range_finder::range_finder_type::Rangefinder, hex::hex::Hex, hex_map::HexMap,
+    hex_space::HexSpace,
 };
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

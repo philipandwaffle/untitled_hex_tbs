@@ -2,16 +2,13 @@ use bevy::{
     app::{Plugin, Update},
     ecs::{
         event::EventReader,
-        schedule::{Condition, IntoScheduleConfigs, common_conditions::resource_exists},
+        schedule::{IntoScheduleConfigs, common_conditions::resource_exists},
         system::ResMut,
     },
 };
 use common::{
     actions::resource::{PlayerActions, UnitActions},
-    world::{
-        hex_map::hex_space::HexSpace,
-        unit::{group::Groups, unit::Unit},
-    },
+    world::hex_space::HexSpace,
 };
 
 use crate::actions::{
@@ -27,7 +24,7 @@ impl Plugin for ActionsPlugin {
             .add_systems(
                 Update,
                 (handle_action_ev,)
-                    .run_if(resource_exists::<HexSpace>.and(resource_exists::<Groups<Unit>>))
+                    .run_if(resource_exists::<HexSpace>)
                     .chain(),
             )
             .add_plugins(VisualsPlugin);
@@ -37,7 +34,7 @@ impl Plugin for ActionsPlugin {
 fn handle_action_ev(
     mut action_ev: EventReader<ActionEv>,
     mut player_actions: ResMut<PlayerActions>,
-    mut groups: ResMut<Groups<Unit>>,
+    mut hex_space: ResMut<HexSpace>,
 ) {
     for ev in action_ev.read() {
         let unit_id = ev.unit_id;
@@ -50,13 +47,17 @@ fn handle_action_ev(
                 }
                 ActionEvType::PopMovement => {
                     unit_actions.movements.pop_back();
-                    groups.get_unit_mut(&unit_id).apply_move_cost(true, 1);
+                    hex_space
+                        .groups
+                        .get_unit_mut(&unit_id)
+                        .apply_move_cost(true, 1);
                 }
                 ActionEvType::PushAttack { id, attack } => {
                     unit_actions.attacks.insert(*id, attack.clone());
                 }
                 ActionEvType::PopAttack { id } => {
-                    groups
+                    hex_space
+                        .groups
                         .get_unit_mut(&unit_id)
                         .apply_attack_cost(true, unit_actions.attacks[id].attack.get_ap_cost());
 

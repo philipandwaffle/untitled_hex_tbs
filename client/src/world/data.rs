@@ -13,7 +13,7 @@ use bevy::{
     ui::ComputedNode,
     window::{PrimaryWindow, Window},
 };
-use common::{ui::component::BlockMouseClick, world::hex_map::hex_space::HexSpace};
+use common::{ui::component::BlockMouseClick, world::hex_space::HexSpace};
 
 use crate::{highlight::event::UpdateHoverEv, panning_cam::PanningCam};
 

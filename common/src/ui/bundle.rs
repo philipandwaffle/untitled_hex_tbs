@@ -11,10 +11,7 @@ use bevy::{
     utils::default,
 };
 
-use crate::{
-    consts::{MENU_BUTTON_HOVER, MENU_BUTTON_NORMAL, MENU_BUTTON_PRESS},
-    ui::component::ButtonColors,
-};
+use crate::{consts::MENU_BUTTON_COLORS, ui::component::ButtonColors};
 
 #[derive(Bundle, Clone)]
 pub struct ContainerBundle {
@@ -199,12 +196,7 @@ impl ButtonContainer {
     }
 
     pub fn menu() -> Self {
-        return Self::from_colors(
-            ButtonColors::default()
-                .with_normal(MENU_BUTTON_NORMAL)
-                .with_hover(MENU_BUTTON_HOVER)
-                .with_press(MENU_BUTTON_PRESS),
-        );
+        return Self::from_colors(MENU_BUTTON_COLORS);
     }
 
     pub fn from_colors(button_colors: ButtonColors) -> Self {

@@ -5,6 +5,7 @@ use strum_macros::EnumIter;
 pub enum NetState {
     #[default]
     Disabled,
+    ListServers,
     InLobby,
     InGame,
 }

@@ -1872,6 +1872,7 @@ dependencies = [
  "bincode",
  "common",
  "linfa",
+ "my_derive",
  "nalgebra",
  "rand 0.9.2",
  "rand_distr 0.5.1",

@@ -1,12 +1,11 @@
-use std::{net::UdpSocket, time::SystemTime};
-
 use bevy::{
     app::{Plugin, Update},
     ecs::{
-        event::EventReader,
+        event::{EventReader, EventWriter},
         schedule::{Condition, IntoScheduleConfigs},
         system::{Commands, ResMut},
     },
+    log::error,
     state::{
         app::AppExtStates,
         condition::in_state,
@@ -18,6 +17,7 @@ use bevy_renet::{
     renet::{ConnectionConfig, RenetClient},
 };
 use common::{config::config::Config, consts::PROTOCOL_ID};
+use std::{io, net::UdpSocket, time::SystemTime};
 
 use crate::state_machine::{
     net_sm::{
@@ -35,14 +35,14 @@ impl Plugin for NetSMPlugin {
             .add_event::<ConnectEv>()
             .add_event::<DisconnectEv>()
             .init_state::<NetState>()
-            .add_systems(OnEnter(NetState::ListServers), Self::scan_servers)
+            .add_systems(OnEnter(NetState::ScanningServers), Self::scan_servers)
             .add_systems(
                 Update,
                 (
                     (|ev: EventReader<ScanServersEv>, states: ResMut<NextState<NetState>>| {
-                        SMPlugin::change_state_event(ev, states, NetState::ListServers);
+                        SMPlugin::change_state_event(ev, states, NetState::ScanningServers);
                     }),
-                    Self::connect_to_server.run_if(in_state(NetState::ListServers)),
+                    Self::connect_to_server.run_if(in_state(NetState::ListingServers)),
                     Self::disconnect_from_server
                         .run_if(in_state(NetState::InLobby).or(in_state(NetState::InGame))),
                 ),
@@ -50,17 +50,26 @@ impl Plugin for NetSMPlugin {
     }
 }
 impl NetSMPlugin {
-    fn scan_servers(mut commands: Commands) {
+    fn scan_servers(mut commands: Commands, mut next_state: ResMut<NextState<NetState>>) {
         let mut valid_servers = ValidServers::default();
-        for address in PotentialServers::load_cfg("assets/potential_servers.json")
-            .0
-            .iter()
-        {
-            if UdpSocket::bind(address).is_ok() {
-                valid_servers.0.push(Server::new(*address));
+
+        let port = 4000;
+        let socket_addr = format!("127.0.0.1:{port}");
+
+        if let Ok(socket) = UdpSocket::bind(socket_addr.clone()) {
+            for address in PotentialServers::load_cfg("assets/potential_servers.json")
+                .0
+                .iter()
+            {
+                if socket.connect(address).is_ok() {
+                    valid_servers.0.push(Server::new(*address));
+                }
             }
+        } else {
+            error!("Unable to bind UDP socket {socket_addr}");
         }
         commands.insert_resource(valid_servers);
+        next_state.set(NetState::ListingServers);
     }
 
     fn connect_to_server(

@@ -6,6 +6,9 @@ use bevy::ecs::component::Component;
 pub struct BackButton;
 
 #[derive(Component)]
+pub struct RefreshButton;
+
+#[derive(Component)]
 pub struct ServersRoot;
 
 #[derive(Component)]

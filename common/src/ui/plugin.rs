@@ -43,7 +43,7 @@ impl CommonUIPlugin {
     }
 
     pub fn handle_button_press<C: Component, E: Event + Default>(
-        buttons: Query<&Interaction, With<C>>,
+        buttons: Query<&Interaction, (Changed<Interaction>, With<C>)>,
         mut ev: EventWriter<E>,
     ) {
         for i in buttons {
@@ -54,7 +54,7 @@ impl CommonUIPlugin {
     }
 
     pub fn handle_back_button_press<C: Component, S: States + FreelyMutableState>(
-        buttons: Query<&Interaction, With<C>>,
+        buttons: Query<&Interaction, (Changed<Interaction>, With<C>)>,
         mut states: ResMut<NextState<S>>,
         next_state: S,
     ) {

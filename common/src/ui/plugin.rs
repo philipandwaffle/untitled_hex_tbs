@@ -5,8 +5,9 @@ use bevy::{
         event::{Event, EventWriter},
         query::{Changed, With},
         schedule::IntoScheduleConfigs,
-        system::Query,
+        system::{Query, ResMut},
     },
+    state::state::{FreelyMutableState, NextState, States},
     ui::{BackgroundColor, Interaction, widget::Button},
 };
 
@@ -48,6 +49,18 @@ impl CommonUIPlugin {
         for i in buttons {
             if *i == Interaction::Pressed {
                 ev.write(E::default());
+            }
+        }
+    }
+
+    pub fn handle_back_button_press<C: Component, S: States + FreelyMutableState>(
+        buttons: Query<&Interaction, With<C>>,
+        mut states: ResMut<NextState<S>>,
+        next_state: S,
+    ) {
+        for i in buttons {
+            if *i == Interaction::Pressed {
+                states.set(next_state.clone());
             }
         }
     }

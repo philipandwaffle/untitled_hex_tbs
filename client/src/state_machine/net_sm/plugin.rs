@@ -31,7 +31,8 @@ use crate::state_machine::{
 pub struct NetSMPlugin;
 impl Plugin for NetSMPlugin {
     fn build(&self, app: &mut bevy::app::App) {
-        app.add_event::<ConnectEv>()
+        app.add_event::<ScanServersEv>()
+            .add_event::<ConnectEv>()
             .add_event::<DisconnectEv>()
             .init_state::<NetState>()
             .add_systems(OnEnter(NetState::ListServers), Self::scan_servers)

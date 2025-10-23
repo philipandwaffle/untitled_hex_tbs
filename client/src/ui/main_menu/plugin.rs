@@ -11,7 +11,7 @@ use common::ui::{
 };
 
 use crate::{
-    state_machine::game_sm::{event::MultiplayerEv, state::GameState},
+    state_machine::game_sm::{event::ServerListEv, state::GameState},
     ui::{
         main_menu::component::{MainMenuRoot, MultiplayerButton, QuitButton, SettingsButton},
         plugin::UIPlugin,
@@ -28,7 +28,7 @@ impl Plugin for MainMenuPlugin {
         .add_systems(OnEnter(GameState::MainMenu), Self::spawn_ui)
         .add_systems(
             Update,
-            CommonUIPlugin::handle_button_press::<MultiplayerButton, MultiplayerEv>,
+            CommonUIPlugin::handle_button_press::<MultiplayerButton, ServerListEv>,
         );
     }
 }

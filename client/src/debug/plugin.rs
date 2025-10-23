@@ -46,7 +46,7 @@ impl Plugin for LoggerPlugin {
         }
         if logging_config.events.game_sm {
             LoggingSystems::register_log_event::<StartGameEv>(app);
-            LoggingSystems::register_log_event::<MultiplayerEv>(app);
+            LoggingSystems::register_log_event::<ServerListEv>(app);
             LoggingSystems::register_log_event::<SettingsEv>(app);
             LoggingSystems::register_log_event::<QuitEv>(app);
         }

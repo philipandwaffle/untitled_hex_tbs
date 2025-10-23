@@ -3,6 +3,9 @@ use std::net::SocketAddr;
 use bevy::ecs::component::Component;
 
 #[derive(Component)]
+pub struct BackButton;
+
+#[derive(Component)]
 pub struct ServersRoot;
 
 #[derive(Component)]

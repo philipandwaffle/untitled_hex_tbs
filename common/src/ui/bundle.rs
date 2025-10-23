@@ -11,7 +11,10 @@ use bevy::{
     utils::default,
 };
 
-use crate::{consts::MENU_BUTTON_COLORS, ui::component::ButtonColors};
+use crate::{
+    consts::{BACK_BUTTON_COLORS, MENU_BUTTON_COLORS},
+    ui::component::ButtonColors,
+};
 
 #[derive(Bundle, Clone)]
 pub struct ContainerBundle {
@@ -122,6 +125,9 @@ impl TextContainer {
         self.text = Text::new(text);
         return self;
     }
+    pub fn from_text(text: &str) -> Self {
+        return Self::default().with_text(text);
+    }
 
     pub fn with_color(mut self, color: Color) -> Self {
         self.color = TextColor(color);
@@ -197,6 +203,10 @@ impl ButtonContainer {
 
     pub fn menu() -> Self {
         return Self::from_colors(MENU_BUTTON_COLORS);
+    }
+
+    pub fn back() -> Self {
+        return Self::from_colors(BACK_BUTTON_COLORS);
     }
 
     pub fn from_colors(button_colors: ButtonColors) -> Self {

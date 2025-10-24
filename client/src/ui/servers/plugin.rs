@@ -123,7 +123,7 @@ impl ServerListPlugin {
     }
 
     fn handle_connect_button(
-        buttons: Query<(&Interaction, &ConnectButton)>,
+        buttons: Query<(&Interaction, &ConnectButton), Changed<Interaction>>,
         mut ev: EventWriter<ConnectEv>,
     ) {
         for (i, connect_button) in buttons {
@@ -139,16 +139,16 @@ impl ServerListPlugin {
         mut list_item_ev: EventWriter<ListItemEv<usize, ServerListRoot>>,
     ) {
         list_item_ev.write(ListItemEv::Clear);
-        let container = ContainerBundle::default()
+        let container = ButtonContainer::menu()
             .with_width(100.0)
-            .with_height_px(SCROLL_LINE_HEIGHT)
-            .with_color(Color::hsla(0.0, 0.65, 0.65, 0.2));
+            .with_height_px(SCROLL_LINE_HEIGHT * 2.0);
 
         for i in 0..valid_servers.0.len() {
             let server = &valid_servers.0[i];
             let list_item_ent = commands
                 .spawn((
                     container.clone(),
+                    ConnectButton::new(server.address),
                     children![
                         TextContainer::default().with_text(&format!("Client: {}", server.address))
                     ],

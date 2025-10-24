@@ -24,3 +24,8 @@ pub struct ServerItem;
 pub struct ConnectButton {
     pub address: SocketAddr,
 }
+impl ConnectButton {
+    pub fn new(address: SocketAddr) -> Self {
+        return Self { address };
+    }
+}

@@ -9,7 +9,7 @@ use crate::state_machine::{
         event::{QuitEv, ServerListEv, SettingsEv, StartGameEv},
         state::GameState,
     },
-    net_sm::event::DisconnectEv,
+    net_sm::event::{ConnectEv, DisconnectEv},
     plugin::SMPlugin,
 };
 
@@ -29,6 +29,13 @@ impl Plugin for GameSMPlugin {
                     SMPlugin::change_state_event(ev, states, GameState::ServerList);
                 })
                 .run_if(in_state(GameState::MainMenu)),
+            )
+            .add_systems(
+                Update,
+                (|ev: EventReader<ConnectEv>, states: ResMut<NextState<GameState>>| {
+                    SMPlugin::change_state_event(ev, states, GameState::Lobby);
+                })
+                .run_if(in_state(GameState::ServerList)),
             )
             .add_systems(
                 Update,

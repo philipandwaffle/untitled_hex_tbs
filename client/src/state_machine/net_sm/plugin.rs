@@ -96,7 +96,7 @@ impl NetSMPlugin {
                         server_addr: connect_ev.address,
                         user_data: None,
                     },
-                    UdpSocket::bind(connect_ev.address).unwrap(),
+                    UdpSocket::bind("127.0.0.1:4000").unwrap(),
                 )
                 .unwrap(),
             );

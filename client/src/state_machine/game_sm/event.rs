@@ -12,7 +12,7 @@ impl StartGameEv {
 }
 
 #[derive(Event, Default, Debug)]
-pub struct MultiplayerEv;
+pub struct ServerListEv;
 
 #[derive(Event, Debug)]
 pub struct SettingsEv;

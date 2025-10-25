@@ -56,7 +56,6 @@ impl Plugin for LobbyPlugin {
             Update,
             (
                 Self::handle_client_event,
-                CommonUIPlugin::handle_button_press::<ConnectButton, ConnectEv>,
                 CommonUIPlugin::handle_button_press::<DisconnectButton, DisconnectEv>,
             ),
         );

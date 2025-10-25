@@ -18,6 +18,7 @@ common = { path = "../common" }
 bevy-inspector-egui = "0.31.0"
 bevy_hanabi = "0.16.0"
 linfa = "0.7.1"
+my_derive = { path = "../my_derive" }
 nalgebra = "0.33.2"
  
 # Enable a small amount of optimization in the dev profile.

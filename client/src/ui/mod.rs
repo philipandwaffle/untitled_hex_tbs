@@ -1,7 +1,7 @@
 mod component;
 pub mod event;
-pub mod plugin;
-
 mod lobby;
 mod main_menu;
+pub mod plugin;
+mod servers;
 mod turn_ui;

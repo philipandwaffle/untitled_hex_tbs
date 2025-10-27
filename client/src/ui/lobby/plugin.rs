@@ -23,14 +23,9 @@ use common::{
 };
 
 use crate::{
-    state_machine::{
-        game_sm::state::GameState,
-        net_sm::event::{ConnectEv, DisconnectEv},
-    },
+    state_machine::{game_sm::state::GameState, net_sm::event::DisconnectEv},
     ui::{
-        lobby::component::{
-            ClientListMarker, ClientListRoot, ConnectButton, DisconnectButton, LobbyRoot,
-        },
+        lobby::component::{ClientListMarker, ClientListRoot, DisconnectButton, LobbyRoot},
         plugin::UIPlugin,
     },
 };
@@ -82,18 +77,11 @@ impl LobbyPlugin {
                 .with_color(Color::hsla(0.0, 0.65, 0.65, a)),
         );
 
-        let buttons_root = ContainerBundle::default()
-            .with_width(100.0)
-            .with_height(20.0)
-            .with_color(Color::hsla(90.0, 0.65, 0.65, a));
-
         let chat_root = ContainerBundle::default()
             .with_width(100.0)
             .with_height(80.0)
             .with_flex_dir(FlexDirection::Row)
             .with_color(Color::hsla(180.0, 0.65, 0.65, a));
-
-        let button_container = ButtonContainer::menu().with_width(50.0).with_height(100.0);
 
         commands.spawn((
             root_container,
@@ -104,19 +92,9 @@ impl LobbyPlugin {
                     right_container,
                     children![
                         (
-                            buttons_root,
-                            children![
-                                (
-                                    ConnectButton,
-                                    button_container.clone(),
-                                    children![TextContainer::default().with_text("Connect")]
-                                ),
-                                (
-                                    DisconnectButton,
-                                    button_container,
-                                    children![TextContainer::default().with_text("Disconnect")]
-                                )
-                            ]
+                            DisconnectButton,
+                            ButtonContainer::menu().with_width(100.0).with_height(20.0),
+                            children![TextContainer::default().with_text("Disconnect")]
                         ),
                         chat_root
                     ]

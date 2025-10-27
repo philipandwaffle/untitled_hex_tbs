@@ -150,16 +150,22 @@ impl HexSpace {
         }
     }
 
-    pub fn apply_hex_effects(&mut self) {
+    pub fn apply_hex_effects(&mut self) -> Vec<[usize; 2]> {
+        let mut dead_units = vec![];
         for group_id in 0..self.groups.inner.len() {
             for unit_i in 0..self.groups.inner[group_id].len() {
-                let u = self.groups.get_unit_mut(&[group_id, unit_i]);
+                let unit_id = [group_id, unit_i];
+                let u = self.groups.get_unit_mut(&unit_id);
                 u.reset();
 
                 if let Some(h) = self.map.get_hex(&u.pos) {
                     u.effects.extend_from_slice(&h.effects);
+                    if u.is_dead() {
+                        dead_units.push(unit_id);
+                    }
                 }
             }
         }
+        return dead_units;
     }
 }

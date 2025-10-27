@@ -90,6 +90,10 @@ impl Unit {
         }
     }
 
+    pub fn is_dead(&self) -> bool {
+        return self.cur_hp == 0;
+    }
+
     pub fn reset(&mut self) {
         self.cur_ap = self.max_ap;
         self.cur_mp = self.max_mp

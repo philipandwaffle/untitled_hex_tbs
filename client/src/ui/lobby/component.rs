@@ -13,7 +13,4 @@ pub struct ClientListMarker;
 pub struct DisconnectButton;
 
 #[derive(Component)]
-pub struct ConnectButton;
-
-#[derive(Component)]
 pub struct BackButton;

@@ -30,12 +30,18 @@ impl Groups<Unit> {
         }
     }
 
-    pub fn apply_effects(&mut self) {
+    pub fn apply_effects(&mut self) -> Vec<[usize; 2]> {
+        let mut dead_units = vec![];
         for team_i in 0..self.inner.len() {
             for unit_i in 0..self.inner[team_i].len() {
-                self.inner[team_i][unit_i].apply_effects();
+                let unit = &mut self.inner[team_i][unit_i];
+                unit.apply_effects();
+                if unit.is_dead() {
+                    dead_units.push([team_i, unit_i]);
+                }
             }
         }
+        return dead_units;
     }
 }
 

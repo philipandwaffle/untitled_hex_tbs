@@ -87,8 +87,6 @@ impl HexSpace {
         players_actions: &mut Vec<PlayerActions>,
         occupied: &mut Vec<IVec3>,
     ) {
-        // let (hex_space, units) = self;
-
         for player_actions in players_actions.iter_mut() {
             let group_i = player_actions.group_id;
 
@@ -153,7 +151,8 @@ impl HexSpace {
     pub fn apply_hex_effects(&mut self) {
         for group_id in 0..self.groups.inner.len() {
             for unit_i in 0..self.groups.inner[group_id].len() {
-                let u = self.groups.get_unit_mut(&[group_id, unit_i]);
+                let unit_id = [group_id, unit_i];
+                let u = self.groups.get_unit_mut(&unit_id);
                 u.reset();
 
                 if let Some(h) = self.map.get_hex(&u.pos) {

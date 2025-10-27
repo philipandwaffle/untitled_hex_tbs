@@ -7,4 +7,7 @@ pub struct ApplyPlayersActionsEv;
 pub struct MoveUnitsEv;
 
 #[derive(Debug, Event)]
+pub struct DeadUnitEv(pub [usize; 2]);
+
+#[derive(Debug, Event)]
 pub struct FinishedMoveUnitsEv;

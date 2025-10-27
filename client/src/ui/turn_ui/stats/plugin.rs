@@ -11,7 +11,6 @@ use bevy::{
     state::state::OnEnter,
     ui::widget::TextUiWriter,
 };
-use common::world::unit::{group::Groups, unit::Unit};
 use common::{
     ui::bundle::{ContainerBundle, TextContainer},
     world::hex_space::HexSpace,

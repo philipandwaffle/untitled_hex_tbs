@@ -27,7 +27,11 @@ use bevy::{
 };
 use common::{
     actions::resource::PlayersActions,
-    world::{attack::post_effect::PostEffect, hex_space::HexSpace, unit::group::Groups},
+    world::{
+        attack::post_effect::PostEffect,
+        hex_space::HexSpace,
+        unit::{group::Groups, unit_id::UnitId},
+    },
 };
 
 use crate::{
@@ -139,20 +143,14 @@ impl WorldSMPlugin {
         unit_ents: Res<Groups<Entity>>,
         mut next_state: ResMut<NextState<WorldState>>,
     ) {
-        for group_i in 0..hex_space.groups.inner.len() {
-            for unit_i in 0..hex_space.groups.inner[group_i].len() {
-                let unit_id = [group_i, unit_i];
+        for (unit_id, unit) in hex_space.groups.inner.iter() {
+            let ent = unit_ents.get_unit(&unit_id);
 
-                let unit = hex_space.groups.get_unit(&unit_id);
-                let ent = unit_ents.get_unit(&unit_id);
-
-                if let Ok(trans) = units_q.get(*ent) {
-                    let from_pixel = trans.translation.truncate();
-                    if hex_space.pixel_to_ihex(from_pixel) != unit.pos {
-                        let moving =
-                            Moving::new(5.0, from_pixel, hex_space.ihex_to_pixel(unit.pos));
-                        commands.entity(*ent).insert(moving);
-                    }
+            if let Ok(trans) = units_q.get(*ent) {
+                let from_pixel = trans.translation.truncate();
+                if hex_space.pixel_to_ihex(from_pixel) != unit.pos {
+                    let moving = Moving::new(5.0, from_pixel, hex_space.ihex_to_pixel(unit.pos));
+                    commands.entity(*ent).insert(moving);
                 }
             }
         }
@@ -189,7 +187,7 @@ impl WorldSMPlugin {
     ) {
         for group_i in 0..players_actions.0.len() {
             for (unit_i, unit_actions) in players_actions.0[group_i].actions.iter() {
-                let u = hex_space.groups.get_unit(&[group_i, *unit_i]);
+                let u = hex_space.groups.get_unit(&UnitId::new(group_i, *unit_i));
                 for (_, q_attack) in unit_actions.attacks.iter() {
                     let from = hex_space.ihex_to_pixel(u.pos);
                     let to = hex_space.ihex_to_pixel(q_attack.target);

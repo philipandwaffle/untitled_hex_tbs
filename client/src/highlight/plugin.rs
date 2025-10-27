@@ -101,7 +101,7 @@ fn update_traversable(
     for _ in update_traversable_ev.read() {
         highlight_map.clear_highlight(Layer::Traversable);
         if let Some(unit_id) = turn_data.get_unit_id() {
-            let unit_i = unit_id[1];
+            let unit_i = unit_id.unit_i;
             let u = hex_space.groups.get_unit(&unit_id);
 
             let mut source = u.pos;
@@ -140,11 +140,12 @@ fn update_attackable(
         if let Some(unit_id) = turn_data.get_unit_id() {
             if let Some(attack_index) = turn_data.attack_i {
                 let u = hex_space.groups.get_unit(&unit_id);
-                let from = if let Some(final_pos) = player_actions.get_final_unit_pos(&unit_id[1]) {
-                    final_pos
-                } else {
-                    u.pos
-                };
+                let from =
+                    if let Some(final_pos) = player_actions.get_final_unit_pos(&unit_id.unit_i) {
+                        final_pos
+                    } else {
+                        u.pos
+                    };
 
                 for hex in u.attacks[attack_index]
                     .rangefinder
@@ -172,7 +173,7 @@ fn update_attacking(
                 if let Some(hover_pos) = world_data.hover_hex {
                     let u = hex_space.groups.get_unit(&unit_id);
                     let source = player_actions
-                        .get_final_unit_pos(&unit_id[1])
+                        .get_final_unit_pos(&unit_id.unit_i)
                         .unwrap_or(u.pos);
                     for hex in u.attacks[attack_index]
                         .applicator

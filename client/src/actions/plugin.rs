@@ -38,7 +38,7 @@ fn handle_action_ev(
 ) {
     for ev in action_ev.read() {
         let unit_id = ev.unit_id;
-        let unit_i = unit_id[1];
+        let unit_i = unit_id.unit_i;
 
         if let Some(unit_actions) = player_actions.actions.get_mut(&unit_i) {
             match &ev.ev_type {

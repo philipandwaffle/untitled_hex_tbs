@@ -4,10 +4,11 @@ use bevy::{
     asset::uuid::Uuid,
     ecs::{entity::Entity, resource::Resource},
 };
+use common::world::unit::unit_id::UnitId;
 
 #[derive(Resource, Default)]
 pub struct UnitsLines {
-    pub roots: HashMap<[usize; 2], UnitLines>,
+    pub roots: HashMap<UnitId, UnitLines>,
 }
 
 pub struct UnitLines {

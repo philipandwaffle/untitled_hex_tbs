@@ -243,10 +243,14 @@ impl ActionQueuePlugin {
                 Interaction::Pressed => {
                     if let Some(unit_id) = turn_data.get_unit_id() {
                         let unit_i = &unit_id[1];
-                        if let Some(unit_actions) = player_actions.actions.get(&unit_i) {
-                            if unit_actions.attacks.len() > 0 {
-                                return;
-                            }
+
+                        // No queued movements
+                        if player_actions
+                            .actions
+                            .get(&unit_i)
+                            .is_none_or(|unit_actions| unit_actions.movements.len() == 0)
+                        {
+                            return;
                         }
 
                         dequeue_movement_ev.write(ActionEv {
@@ -272,10 +276,7 @@ impl ActionQueuePlugin {
                     Interaction::Pressed => {
                         dequeue_attack_ev.write(ActionEv {
                             unit_id,
-                            ev_type: ActionEvType::PopAttack {
-                                // i: button.index,
-                                id: button.id,
-                            },
+                            ev_type: ActionEvType::PopAttack { id: button.id },
                         });
                     }
                     _ => {}

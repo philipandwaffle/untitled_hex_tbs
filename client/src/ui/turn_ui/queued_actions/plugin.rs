@@ -242,12 +242,10 @@ impl ActionQueuePlugin {
             match interaction {
                 Interaction::Pressed => {
                     if let Some(unit_id) = turn_data.get_unit_id() {
-                        let unit_i = &unit_id[1];
-
                         // No queued movements
                         if player_actions
                             .actions
-                            .get(&unit_i)
+                            .get(&unit_id.unit_i)
                             .is_none_or(|unit_actions| unit_actions.movements.len() == 0)
                         {
                             return;

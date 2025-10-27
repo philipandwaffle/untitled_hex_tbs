@@ -1,4 +1,5 @@
 use bevy::ecs::resource::Resource;
+use common::world::unit::unit_id::UnitId;
 
 #[derive(Resource)]
 pub struct TurnData {
@@ -16,9 +17,9 @@ impl Default for TurnData {
     }
 }
 impl TurnData {
-    pub fn get_unit_id(&self) -> Option<[usize; 2]> {
+    pub fn get_unit_id(&self) -> Option<UnitId> {
         if let Some(unit_i) = self.unit_i {
-            return Some([self.group_i, unit_i]);
+            return Some(UnitId::new(self.group_i, unit_i));
         } else {
             return None;
         }

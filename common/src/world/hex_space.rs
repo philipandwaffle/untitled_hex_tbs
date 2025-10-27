@@ -11,7 +11,7 @@ use crate::{
         attack::applicator::applicator_type::Applicator,
         hex::{hex::Hex, hex_extension::CubeHex},
         hex_map::HexMap,
-        unit::{group::Groups, unit::Unit},
+        unit::{group::Groups, unit::Unit, unit_id::UnitId},
     },
 };
 
@@ -92,7 +92,7 @@ impl HexSpace {
 
             for (unit_i, unit_actions) in player_actions.actions.iter_mut() {
                 if let Some(movement) = unit_actions.movements.pop_front() {
-                    let u = self.groups.get_unit_mut(&[group_i, *unit_i]);
+                    let u = self.groups.get_unit_mut(&UnitId::new(group_i, *unit_i));
 
                     if let Some(h) = self.map.get_hex(&u.pos) {
                         // If last movement check if space is occupied
@@ -149,15 +149,10 @@ impl HexSpace {
     }
 
     pub fn apply_hex_effects(&mut self) {
-        for group_id in 0..self.groups.inner.len() {
-            for unit_i in 0..self.groups.inner[group_id].len() {
-                let unit_id = [group_id, unit_i];
-                let u = self.groups.get_unit_mut(&unit_id);
-                u.reset();
-
-                if let Some(h) = self.map.get_hex(&u.pos) {
-                    u.effects.extend_from_slice(&h.effects);
-                }
+        for (_, unit) in self.groups.inner.iter_mut() {
+            unit.reset();
+            if let Some(h) = self.map.get_hex(&unit.pos) {
+                unit.effects.extend_from_slice(&h.effects);
             }
         }
     }

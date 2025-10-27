@@ -139,10 +139,10 @@ fn select_unit(
     if mouse_input.just_released(MouseButton::Left) {
         if let Some(cur_hover_hex) = world_data.hover_hex {
             if let Some(unit_id) = hex_space.groups.find_unit_id(cur_hover_hex) {
-                if unit_id[0] == turn_data.group_i {
+                if unit_id.team_i == turn_data.group_i {
                     next_state.set(TurnState::QueueMovement);
                     update_traversable_ev.write(UpdateTraversableEv);
-                    select_unit_ev.write(SelectUnitEv::new(Some(unit_id[1])));
+                    select_unit_ev.write(SelectUnitEv::new(Some(unit_id.unit_i)));
 
                     return;
                 }
@@ -176,14 +176,14 @@ fn queue_movement(
 
             // Selected another unit
             if let Some(unit_id) = potential_unit {
-                select_unit_ev.write(SelectUnitEv::new(Some(unit_id[1])));
+                select_unit_ev.write(SelectUnitEv::new(Some(unit_id.unit_i)));
                 update_traversable_ev.write(UpdateTraversableEv);
                 return;
             }
 
             // Attempt to move unit
             if let Some(unit_id) = turn_data.get_unit_id() {
-                let unit_i = unit_id[1];
+                let unit_i = unit_id.unit_i;
 
                 // Calculate path unit will take
                 let mut from = hex_space.groups.get_unit(&unit_id).pos;
@@ -249,12 +249,12 @@ fn queue_attack(
         if let Some(attack_i) = turn_data.attack_i {
             if let Some(cur_hover_hex) = world_data.hover_hex {
                 let unit = hex_space.groups.get_unit(&unit_id);
-                let source = if let Some(final_pos) = player_actions.get_final_unit_pos(&unit_id[1])
-                {
-                    final_pos
-                } else {
-                    unit.pos
-                };
+                let source =
+                    if let Some(final_pos) = player_actions.get_final_unit_pos(&unit_id.unit_i) {
+                        final_pos
+                    } else {
+                        unit.pos
+                    };
                 let attack = unit.attacks[attack_i].clone();
                 let in_range = attack
                     .rangefinder
@@ -273,8 +273,8 @@ fn queue_attack(
                 if mouse_input.just_pressed(MouseButton::Left) {
                     // A unit on the same team was selected, assume you want to change units
                     if let Some(unit_id) = hex_space.groups.find_unit_id(cur_hover_hex) {
-                        if unit_id[0] == turn_data.group_i {
-                            select_unit_ev.write(SelectUnitEv::new(Some(unit_id[1])));
+                        if unit_id.team_i == turn_data.group_i {
+                            select_unit_ev.write(SelectUnitEv::new(Some(unit_id.unit_i)));
                             select_attack_ev_w.write(SelectAttackEv::new(None));
 
                             next_state.set(TurnState::QueueMovement);
@@ -298,7 +298,7 @@ fn queue_attack(
                     }
                 }
             }
-        } else if let Some(unit_actions) = actions.actions.get(&unit_id[1]) {
+        } else if let Some(unit_actions) = actions.actions.get(&unit_id.unit_i) {
             if unit_actions.attacks.is_empty() {
                 next_state.set(TurnState::QueueMovement);
             }

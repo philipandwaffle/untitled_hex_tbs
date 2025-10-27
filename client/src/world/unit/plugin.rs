@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use bevy::{
     app::{Plugin, PostUpdate},
     asset::Assets,
@@ -51,71 +53,62 @@ pub fn spawn_units(
     mut mats: ResMut<Assets<StatBarMat>>,
     mut commands: Commands,
 ) {
-    for team_i in 0..hex_space.groups.inner.len() {
-        let mut unit_ents = vec![];
-        for unit_i in 0..hex_space.groups.inner[team_i].len() {
-            let hp_ent = commands
-                .spawn((
-                    StatBundle::new(
-                        &handles,
-                        &mut mats,
-                        vec2(0.0, 2.0),
-                        HP_FOREGROUND_COLOR,
-                        BAR_BACKGROUND_COLOR,
-                    ),
-                    HPBar,
-                ))
-                .id();
-            let ap_ent = commands
-                .spawn((
-                    StatBundle::new(
-                        &handles,
-                        &mut mats,
-                        vec2(0.0, 1.5),
-                        AP_FOREGROUND_COLOR,
-                        BAR_BACKGROUND_COLOR,
-                    ),
-                    APBar,
-                ))
-                .id();
+    let mut unit_ents = HashMap::default();
+    for (unit_id, unit) in hex_space.groups.inner.iter() {
+        let hp_ent = commands
+            .spawn((
+                StatBundle::new(
+                    &handles,
+                    &mut mats,
+                    vec2(0.0, 2.0),
+                    HP_FOREGROUND_COLOR,
+                    BAR_BACKGROUND_COLOR,
+                ),
+                HPBar,
+            ))
+            .id();
+        let ap_ent = commands
+            .spawn((
+                StatBundle::new(
+                    &handles,
+                    &mut mats,
+                    vec2(0.0, 1.5),
+                    AP_FOREGROUND_COLOR,
+                    BAR_BACKGROUND_COLOR,
+                ),
+                APBar,
+            ))
+            .id();
 
-            let mv_ent = commands
-                .spawn((
-                    StatBundle::new(
-                        &handles,
-                        &mut mats,
-                        vec2(0.0, 1.0),
-                        MV_FOREGROUND_COLOR,
-                        BAR_BACKGROUND_COLOR,
-                    ),
-                    MPBar,
-                ))
-                .id();
+        let mv_ent = commands
+            .spawn((
+                StatBundle::new(
+                    &handles,
+                    &mut mats,
+                    vec2(0.0, 1.0),
+                    MV_FOREGROUND_COLOR,
+                    BAR_BACKGROUND_COLOR,
+                ),
+                MPBar,
+            ))
+            .id();
 
-            let unit_ent = commands
-                .spawn((
-                    UnitRootBundle::new(
-                        hex_space.ihex_to_pixel(hex_space.groups.inner[team_i][unit_i].pos),
-                        hp_ent,
-                        ap_ent,
-                        mv_ent,
-                    ),
-                    children![UnitSpriteBundle::new(team_i, &handles)],
-                ))
-                .add_children(&[hp_ent, ap_ent, mv_ent])
-                .id();
+        let unit_ent = commands
+            .spawn((
+                UnitRootBundle::new(hex_space.ihex_to_pixel(unit.pos), hp_ent, ap_ent, mv_ent),
+                children![UnitSpriteBundle::new(unit_id.team_i, &handles)],
+            ))
+            .add_children(&[hp_ent, ap_ent, mv_ent])
+            .id();
 
-            unit_ents.push(unit_ent);
-        }
-        group_ents.inner.push(unit_ents);
+        unit_ents.insert(*unit_id, unit_ent);
     }
+    group_ents.inner = unit_ents;
 }
 
 fn despawn_units(mut commands: Commands, mut group_ents: ResMut<Groups<Entity>>) {
-    for group in group_ents.inner.iter() {
-        for ent in group {
-            commands.entity(*ent).despawn();
-        }
+    for (unit_id, unit_ent) in group_ents.inner.iter() {
+        commands.entity(*unit_ent).despawn();
     }
     group_ents.inner.clear();
 }

@@ -11,10 +11,7 @@ use bevy::{
     },
     sprite::{Material2dPlugin, MeshMaterial2d},
 };
-use common::world::{
-    hex_space::HexSpace,
-    unit::{group::Groups, unit::Unit},
-};
+use common::world::{hex_space::HexSpace, unit::group::Groups};
 
 use crate::{
     state_machine::turn_sm::resource::TurnData,
@@ -46,36 +43,33 @@ fn update_stat_bars(
         return;
     }
 
-    for group_i in 0..hex_space.groups.inner.len() {
-        for unit_i in 0..hex_space.groups.inner[group_i].len() {
-            let unit = hex_space.groups.get_unit(&[group_i, unit_i]);
-            let unit_ent = ent_groups.get_unit(&[group_i, unit_i]);
+    for (unit_id, unit) in hex_space.groups.inner.iter() {
+        let unit_ent = ent_groups.get_unit(unit_id);
 
-            if let Ok(unit_marker) = units.get(*unit_ent) {
-                // hp
-                set_stat_bar_percentage(
-                    unit.cur_hp as f32 / unit.max_hp as f32,
-                    unit_marker.hp_bar,
-                    &mut stat_bars,
-                    &mut stat_bar_mats,
-                );
+        if let Ok(unit_marker) = units.get(*unit_ent) {
+            // hp
+            set_stat_bar_percentage(
+                unit.cur_hp as f32 / unit.max_hp as f32,
+                unit_marker.hp_bar,
+                &mut stat_bars,
+                &mut stat_bar_mats,
+            );
 
-                // ap
-                set_stat_bar_percentage(
-                    unit.cur_ap as f32 / unit.max_ap as f32,
-                    unit_marker.ap_bar,
-                    &mut stat_bars,
-                    &mut stat_bar_mats,
-                );
+            // ap
+            set_stat_bar_percentage(
+                unit.cur_ap as f32 / unit.max_ap as f32,
+                unit_marker.ap_bar,
+                &mut stat_bars,
+                &mut stat_bar_mats,
+            );
 
-                // mp
-                set_stat_bar_percentage(
-                    unit.cur_mp as f32 / unit.max_mp as f32,
-                    unit_marker.mv_bar,
-                    &mut stat_bars,
-                    &mut stat_bar_mats,
-                );
-            }
+            // mp
+            set_stat_bar_percentage(
+                unit.cur_mp as f32 / unit.max_mp as f32,
+                unit_marker.mv_bar,
+                &mut stat_bars,
+                &mut stat_bar_mats,
+            );
         }
     }
 }

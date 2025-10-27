@@ -1,4 +1,4 @@
-use std::{thread::sleep, time::Duration};
+use std::{collections::HashMap, thread::sleep, time::Duration};
 
 use bevy::{
     app::{App, Plugin, Update},
@@ -8,7 +8,7 @@ use bevy::{
         system::{Commands, Res, ResMut},
     },
     log::info,
-    math::{IVec3, Vec2, ivec3, vec2},
+    math::{Vec2, ivec3, vec2},
     state::{
         app::AppExtStates,
         condition::in_state,
@@ -17,20 +17,19 @@ use bevy::{
 };
 use bevy_renet::renet::ServerEvent;
 use common::{
-    actions::resource::{PlayerActions, PlayersActions},
+    actions::resource::PlayersActions,
     config::config::Config,
     net::{
         event::{ClientEv, NetMessage, Payload, PlayerEv, Recipient},
         game_state::GameState,
     },
     world::{
-        hex::{env::r#type::EnvType, hex::Hex, prop::r#type::PropType},
+        hex::hex::Hex,
         hex_map::HexMap,
         hex_space::HexSpace,
-        unit::{class::UnitClass, group::Groups, unit::Unit},
+        unit::{class::UnitClass, group::Groups, unit::Unit, unit_id::UnitId},
     },
 };
-use rand::random;
 
 use crate::{
     state_machine::net_sm::{
@@ -165,14 +164,20 @@ impl NetSMPlugin {
         //         .inner
         //         .insert(hex, Hex::default().with_env(env_type).with_props(props));
         // }
-
-        hex_space.groups = Groups::new(vec![
-            vec![
-                Into::<Unit>::into(UnitClass::Warrior).with_pos(ivec3(-6, 0, 6)),
-                Into::<Unit>::into(UnitClass::Warrior).with_pos(ivec3(-6, 6, 0)),
-            ],
-            vec![Into::<Unit>::into(UnitClass::Warrior).with_pos(ivec3(6, 0, -6))],
-        ]);
+        let mut units = HashMap::default();
+        units.insert(
+            UnitId::new(0, 0),
+            Into::<Unit>::into(UnitClass::Warrior).with_pos(ivec3(-6, 0, 6)),
+        );
+        units.insert(
+            UnitId::new(0, 1),
+            Into::<Unit>::into(UnitClass::Warrior).with_pos(ivec3(-6, 6, 0)),
+        );
+        units.insert(
+            UnitId::new(1, 0),
+            Into::<Unit>::into(UnitClass::Warrior).with_pos(ivec3(6, 0, -6)),
+        );
+        hex_space.groups = Groups::new(units);
 
         for (client_id, group_id) in clients.inner.iter() {
             message.write(NetMessage::new(

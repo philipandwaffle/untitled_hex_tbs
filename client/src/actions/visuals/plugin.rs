@@ -51,12 +51,8 @@ impl VisualsPlugin {
         lines.roots.clear();
 
         let mut roots = HashMap::new();
-        for group_i in 0..hex_space.groups.inner.len() {
-            for unit_i in 0..hex_space.groups.inner[group_i].len() {
-                let unit_id = [group_i, unit_i];
-
-                roots.insert(unit_id, UnitLines::new());
-            }
+        for (unit_id, _) in hex_space.groups.inner.iter() {
+            roots.insert(*unit_id, UnitLines::new());
         }
         lines.roots = roots;
     }
@@ -96,7 +92,7 @@ impl VisualsPlugin {
                     }
                     ActionEvType::PushAttack { id, attack } => {
                         let from = if let Some(final_pos) =
-                            player_actions.get_final_unit_pos(&ev.unit_id[1])
+                            player_actions.get_final_unit_pos(&ev.unit_id.unit_i)
                         {
                             final_pos
                         } else {

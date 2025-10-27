@@ -38,7 +38,7 @@ use crate::{
         turn_sm::event::NextTurnEv,
         world_sm::{
             component::{Moving, Rotating},
-            event::{ApplyPlayersActionsEv, FinishedMoveUnitsEv, MoveUnitsEv},
+            event::{ApplyPlayersActionsEv, DeadUnitEv, FinishedMoveUnitsEv, MoveUnitsEv},
             state::WorldState,
         },
     },
@@ -231,9 +231,12 @@ impl WorldSMPlugin {
         mut hex_space: ResMut<HexSpace>,
         mut players_actions: ResMut<PlayersActions>,
         mut next_turn: EventWriter<NextTurnEv>,
+        mut dead_unit: EventWriter<DeadUnitEv>,
     ) {
         hex_space.apply_attacks(&mut players_actions.0);
-        hex_space.apply_hex_effects();
+        for unit_id in hex_space.apply_hex_effects() {
+            dead_unit.write(DeadUnitEv(unit_id));
+        }
         next_turn.write(NextTurnEv);
     }
     fn apply_effects(mut hex_space: ResMut<HexSpace>) {

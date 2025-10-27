@@ -1,5 +1,3 @@
-use std::ops::Sub;
-
 use bevy::{
     app::{First, Plugin, PreUpdate, Update},
     asset::uuid::Uuid,
@@ -16,7 +14,6 @@ use bevy::{
     state::{condition::in_state, state::OnEnter},
     ui::{FlexDirection, Interaction, Overflow, UiRect},
 };
-use bevy_inspector_egui::egui::debug_text::print;
 use common::{
     actions::resource::PlayerActions,
     consts::SCROLL_LINE_HEIGHT,

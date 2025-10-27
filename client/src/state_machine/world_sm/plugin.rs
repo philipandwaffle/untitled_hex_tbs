@@ -54,6 +54,7 @@ impl Plugin for WorldSMPlugin {
         app.init_state::<WorldState>()
             .add_event::<ApplyPlayersActionsEv>()
             .add_event::<MoveUnitsEv>()
+            .add_event::<DeadUnitEv>()
             .add_event::<FinishedMoveUnitsEv>()
             .add_systems(Update, (Self::update_moving, Self::update_rotating))
             .add_systems(
@@ -79,7 +80,12 @@ impl Plugin for WorldSMPlugin {
             )
             .add_systems(
                 OnExit(WorldState::Attacking),
-                (Self::apply_attacks, Self::apply_effects).chain(),
+                (
+                    Self::apply_attacks,
+                    Self::apply_effects,
+                    Self::handle_dead_units,
+                )
+                    .chain(),
             );
     }
 }
@@ -231,16 +237,26 @@ impl WorldSMPlugin {
         mut hex_space: ResMut<HexSpace>,
         mut players_actions: ResMut<PlayersActions>,
         mut next_turn: EventWriter<NextTurnEv>,
-        mut dead_unit: EventWriter<DeadUnitEv>,
     ) {
         hex_space.apply_attacks(&mut players_actions.0);
-        for unit_id in hex_space.apply_hex_effects() {
-            dead_unit.write(DeadUnitEv(unit_id));
-        }
+        hex_space.apply_hex_effects();
         next_turn.write(NextTurnEv);
     }
-    fn apply_effects(mut hex_space: ResMut<HexSpace>) {
-        hex_space.groups.apply_effects();
+    fn apply_effects(mut hex_space: ResMut<HexSpace>, mut dead_unit: EventWriter<DeadUnitEv>) {
+        for unit_id in hex_space.groups.apply_effects() {
+            dead_unit.write(DeadUnitEv(unit_id));
+        }
+    }
+
+    fn handle_dead_units(
+        mut commands: Commands,
+        mut units: ResMut<Groups<Entity>>,
+        mut dead_units: EventReader<DeadUnitEv>,
+    ) {
+        for dead_unit in dead_units.read() {
+            let unit_id = dead_unit.0;
+            commands.entity(*units.get_unit(&unit_id)).despawn();
+        }
     }
 }
 

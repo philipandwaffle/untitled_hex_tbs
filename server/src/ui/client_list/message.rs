@@ -1,6 +1,6 @@
-use bevy::ecs::event::Event;
+use bevy::ecs::message::Message;
 
-#[derive(Event)]
+#[derive(Message)]
 pub struct AddClientEv {
     pub id: u64,
 }
@@ -10,7 +10,7 @@ impl AddClientEv {
     }
 }
 
-#[derive(Event)]
+#[derive(Message)]
 pub struct RemoveClientEv {
     pub id: u64,
 }

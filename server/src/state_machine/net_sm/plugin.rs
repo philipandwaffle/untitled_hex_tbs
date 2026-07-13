@@ -1,10 +1,9 @@
-use std::{thread::sleep, time::Duration};
-
 use bevy::{
     app::{App, Plugin, Update},
     ecs::{
-        event::{EventReader, EventWriter},
-        schedule::{Condition, IntoScheduleConfigs, common_conditions::resource_changed},
+        message::{MessageReader, MessageWriter},
+        observer::On,
+        schedule::{IntoScheduleConfigs, SystemCondition, common_conditions::resource_changed},
         system::{Commands, Res, ResMut},
     },
     log::info,
@@ -15,12 +14,15 @@ use bevy::{
         state::{NextState, OnExit},
     },
 };
-use bevy_renet::renet::ServerEvent;
+use bevy_renet::{RenetServerEvent, renet::ServerEvent};
+
+use std::{thread::sleep, time::Duration};
+
 use common::{
     actions::resource::{PlayerActions, PlayersActions},
     net::{
-        event::{ClientEv, NetMessage, Payload, PlayerEv, Recipient},
         game_state::GameState,
+        message::{ClientEv, NetMessage, Payload, PlayerEv, Recipient},
     },
     world::{
         Apply,
@@ -37,25 +39,22 @@ use rand::random;
 
 use crate::{
     state_machine::net_sm::{
-        event::StartGameEv,
+        message::StartGameEv,
         resource::{ClientList, Player, PlayerList},
         state::NetState,
     },
-    ui::client_list::event::{AddClientEv, RemoveClientEv},
+    ui::client_list::message::{AddClientEv, RemoveClientEv},
 };
 
 pub struct NetSMPlugin;
 impl Plugin for NetSMPlugin {
     fn build(&self, app: &mut App) {
-        app.add_event::<StartGameEv>()
+        app.add_message::<StartGameEv>()
             .init_state::<NetState>()
+            .add_observer(await_client_connections)
             .init_resource::<ClientList>()
             .init_resource::<PlayerList>()
-            .add_systems(
-                Update,
-                (await_client_connections, handle_start_game_event)
-                    .run_if(in_state(NetState::AwaitClientConnections)),
-            )
+            .add_systems(Update, handle_start_game_message)
             .add_systems(OnExit(NetState::AwaitClientConnections), start_game)
             .add_systems(
                 Update,
@@ -67,7 +66,8 @@ impl Plugin for NetSMPlugin {
                 Update,
                 players_finished
                     .run_if(
-                        in_state(NetState::AwaitClientActions).and(resource_changed::<PlayerList>),
+                        in_state(NetState::AwaitClientActions)
+                            .and_eager(resource_changed::<PlayerList>),
                     )
                     .chain(),
             )
@@ -79,56 +79,59 @@ impl Plugin for NetSMPlugin {
 }
 
 fn await_client_connections(
+    server_event: On<RenetServerEvent>,
     mut clients: ResMut<ClientList>,
     mut players: ResMut<PlayerList>,
-    mut server_events: EventReader<ServerEvent>,
-    mut add_client: EventWriter<AddClientEv>,
-    mut remove_client: EventWriter<RemoveClientEv>,
-    mut message: EventWriter<NetMessage>,
+    mut add_client: MessageWriter<AddClientEv>,
+    mut remove_client: MessageWriter<RemoveClientEv>,
+    mut message: MessageWriter<NetMessage>,
 ) {
-    for event in server_events.read() {
-        match event {
-            ServerEvent::ClientConnected { client_id } => {
-                info!("Client {client_id} connected");
+    match **server_event {
+        ServerEvent::ClientConnected { client_id } => {
+            info!("Client {client_id} connected");
 
-                let group_id = clients.inner.len();
-                clients.inner.insert(*client_id, group_id);
-                players.inner.insert(group_id, Player::new());
+            let group_id = clients.inner.len();
+            clients.inner.insert(client_id, group_id);
+            players.inner.insert(group_id, Player::new());
 
-                add_client.write(AddClientEv::new(*client_id));
+            add_client.write(AddClientEv::new(client_id));
 
-                // Give client that just connected all the other client ids
-                for c in clients.inner.keys().into_iter().filter(|c| *c != client_id) {
-                    message.write(NetMessage::new(
-                        Recipient::Client(*client_id),
-                        Payload::ClientEvent(ClientEv::Connect(*c)),
-                    ));
-                }
-
-                // Broadcast to all clients that someone connected
+            // Give client that just connected all the other client ids
+            for c in clients
+                .inner
+                .keys()
+                .into_iter()
+                .filter(|c| **c != client_id)
+            {
                 message.write(NetMessage::new(
-                    Recipient::AllClients,
-                    Payload::ClientEvent(ClientEv::Connect(*client_id)),
+                    Recipient::Client(client_id),
+                    Payload::ClientMessage(ClientEv::Connect(*c)),
                 ));
             }
-            ServerEvent::ClientDisconnected { client_id, reason } => {
-                info!("Client {client_id} disconnected: {reason}");
 
-                clients.inner.remove(client_id);
-                remove_client.write(RemoveClientEv::new(*client_id));
+            // Broadcast to all clients that someone connected
+            message.write(NetMessage::new(
+                Recipient::AllClients,
+                Payload::ClientMessage(ClientEv::Connect(client_id)),
+            ));
+        }
+        ServerEvent::ClientDisconnected { client_id, reason } => {
+            info!("Client {client_id} disconnected: {reason}");
 
-                // Broadcast to all clients that someone disconnected
-                message.write(NetMessage::new(
-                    Recipient::AllClients,
-                    Payload::ClientEvent(ClientEv::Disconnect(*client_id)),
-                ));
-            }
+            clients.inner.remove(&client_id);
+            remove_client.write(RemoveClientEv::new(client_id));
+
+            // Broadcast to all clients that someone disconnected
+            message.write(NetMessage::new(
+                Recipient::AllClients,
+                Payload::ClientMessage(ClientEv::Disconnect(client_id)),
+            ));
         }
     }
 }
 
-fn handle_start_game_event(
-    ev: EventReader<StartGameEv>,
+fn handle_start_game_message(
+    ev: MessageReader<StartGameEv>,
     mut next_state: ResMut<NextState<NetState>>,
 ) {
     if ev.is_empty() {
@@ -140,7 +143,7 @@ fn handle_start_game_event(
 fn start_game(
     mut commands: Commands,
     clients: Res<ClientList>,
-    mut message: EventWriter<NetMessage>,
+    mut message: MessageWriter<NetMessage>,
 ) {
     let mut hex_space = HexSpace::new(vec2(1.0, 1.0), Vec2::ZERO);
 
@@ -213,7 +216,7 @@ fn start_game(
 
 fn receive_player_actions(
     mut player_list: ResMut<PlayerList>,
-    mut player_turn: EventReader<PlayerEv>,
+    mut player_turn: MessageReader<PlayerEv>,
 ) {
     if player_turn.is_empty() {
         return;
@@ -253,13 +256,13 @@ fn apply_actions(
     world.apply_actions(players_actions);
 }
 
-fn send_players_actions(player_list: ResMut<PlayerList>, mut message: EventWriter<NetMessage>) {
+fn send_players_actions(player_list: ResMut<PlayerList>, mut message: MessageWriter<NetMessage>) {
     // Easy 'fix' to wait for client to get into correct state
     sleep(Duration::from_secs(1));
 
     message.write(NetMessage::new(
         Recipient::AllClients,
-        Payload::PlayerEvent(PlayerEv::Turns(PlayersActions(
+        Payload::PlayerMessage(PlayerEv::Turns(PlayersActions(
             player_list
                 .inner
                 .iter()

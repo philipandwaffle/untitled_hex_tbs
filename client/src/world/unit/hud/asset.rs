@@ -2,8 +2,9 @@ use bevy::{
     asset::Asset,
     math::{Vec3, Vec4},
     reflect::TypePath,
-    render::render_resource::{AsBindGroup, ShaderRef},
-    sprite::Material2d,
+    render::render_resource::AsBindGroup,
+    shader::ShaderRef,
+    sprite_render::Material2d,
 };
 
 const SHADER_ASSET_PATH: &str = "shaders/stat_bar.wgsl";

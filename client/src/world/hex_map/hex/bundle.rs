@@ -1,8 +1,8 @@
 use bevy::{
     asset::Assets,
+    camera::visibility::Visibility,
     ecs::{bundle::Bundle, entity::Entity, system::Commands},
     math::{IVec3, Vec2},
-    render::view::Visibility,
     transform::components::Transform,
 };
 use common::world::hex_map::hex::{hex::Hex, prop::r#type::PropType};

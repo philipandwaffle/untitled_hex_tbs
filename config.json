@@ -7,7 +7,7 @@
                 "net": true,
                 "world": true
             },
-            "events": {
+            "messages": {
                 "highlight": false,
                 "game_sm": false,
                 "net_sm": false,
@@ -19,7 +19,7 @@
             "states": {
                 "net": true
             },
-            "events": {
+            "messages": {
                 "net_sm": true
             }
         }

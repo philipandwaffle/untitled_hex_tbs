@@ -18,7 +18,7 @@ pub struct Logging {
 #[derive(ConfigTag, Serialize, Deserialize, Clone, Copy)]
 pub struct ClientLogging {
     pub states: ClientStates,
-    pub events: ClientEvents,
+    pub messages: ClientMessages,
 }
 #[derive(ConfigTag, Serialize, Deserialize, Clone, Copy)]
 pub struct ClientStates {
@@ -29,7 +29,7 @@ pub struct ClientStates {
 }
 
 #[derive(ConfigTag, Serialize, Deserialize, Clone, Copy)]
-pub struct ClientEvents {
+pub struct ClientMessages {
     pub highlight: bool,
     pub game_sm: bool,
     pub net_sm: bool,
@@ -40,13 +40,13 @@ pub struct ClientEvents {
 #[derive(ConfigTag, Serialize, Deserialize, Clone, Copy)]
 pub struct ServerLogging {
     pub states: ServerStates,
-    pub events: ServerEvents,
+    pub messages: ServerMessages,
 }
 #[derive(ConfigTag, Serialize, Deserialize, Clone, Copy)]
 pub struct ServerStates {
     pub net: bool,
 }
 #[derive(ConfigTag, Serialize, Deserialize, Clone, Copy)]
-pub struct ServerEvents {
+pub struct ServerMessages {
     pub net_sm: bool,
 }

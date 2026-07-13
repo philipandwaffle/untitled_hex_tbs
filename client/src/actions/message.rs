@@ -1,7 +1,7 @@
-use bevy::{asset::uuid::Uuid, ecs::event::Event};
+use bevy::{asset::uuid::Uuid, ecs::message::Message};
 use common::actions::queued_actions::{QueuedAttack, QueuedMovement};
 
-#[derive(Event, Clone)]
+#[derive(Message, Clone)]
 pub struct ActionEv {
     pub unit_id: [usize; 2],
     pub ev_type: ActionEvType,

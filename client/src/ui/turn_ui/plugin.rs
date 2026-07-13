@@ -1,5 +1,6 @@
 use bevy::{
     app::{Plugin, Update},
+    camera::visibility::{InheritedVisibility, Visibility},
     color::Color,
     ecs::{
         children,
@@ -8,7 +9,6 @@ use bevy::{
         system::{Commands, Query, Res},
     },
     prelude::SpawnRelated,
-    render::view::{InheritedVisibility, Visibility},
     state::state::{OnEnter, OnExit},
     ui::FlexDirection,
 };

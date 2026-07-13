@@ -1,9 +1,8 @@
 use bevy::{
     app::{Plugin, PreStartup},
+    camera::Camera2d,
     color::Color,
-    core_pipeline::core_2d::Camera2d,
     ecs::{children, system::Commands},
-    prelude::SpawnRelated,
     ui::FlexDirection,
 };
 use common::ui::{bundle::ContainerBundle, plugin::CommonUIPlugin};

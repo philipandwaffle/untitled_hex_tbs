@@ -2,7 +2,7 @@ use std::f32::INFINITY;
 
 use bevy::{
     app::{Plugin, PostStartup, Startup, Update},
-    core_pipeline::core_2d::Camera2d,
+    camera::{Camera2d, Projection},
     ecs::{
         bundle::Bundle,
         component::Component,
@@ -10,7 +10,6 @@ use bevy::{
     },
     input::{ButtonInput, keyboard::KeyCode},
     math::Vec3,
-    render::camera::Projection,
     time::Time,
     transform::components::Transform,
 };

@@ -1,9 +1,6 @@
 use bevy::{
-    asset::Asset,
-    math::Vec3,
-    reflect::TypePath,
-    render::render_resource::{AsBindGroup, ShaderRef},
-    sprite::Material2d,
+    asset::Asset, math::Vec3, reflect::TypePath, render::render_resource::AsBindGroup,
+    shader::ShaderRef, sprite_render::Material2d,
 };
 
 const SHADER_ASSET_PATH: &str = "shaders/highlight.wgsl";

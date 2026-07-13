@@ -1,12 +1,12 @@
-use bevy::ecs::event::Event;
+use bevy::ecs::message::Message;
 use common::world::{
     hex_map::hex_space::HexSpace,
     unit::{group::Groups, unit::Unit},
 };
 
-use crate::state_machine::game_sm::event::StartGameEv;
+use crate::state_machine::game_sm::message::StartGameEv;
 
-#[derive(Event)]
+#[derive(Message)]
 pub struct SpawnWorldEv {
     pub hex_space: HexSpace,
     pub groups: Groups<Unit>,
@@ -20,5 +20,5 @@ impl From<&StartGameEv> for SpawnWorldEv {
     }
 }
 
-#[derive(Event)]
+#[derive(Message)]
 pub struct DespawnWorldEv;

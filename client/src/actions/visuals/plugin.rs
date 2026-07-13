@@ -4,10 +4,10 @@ use bevy::{
     app::{Plugin, PreUpdate, Update},
     ecs::{
         entity::Entity,
-        event::EventReader,
+        message::MessageReader,
         query::With,
         schedule::{
-            Condition, IntoScheduleConfigs,
+            IntoScheduleConfigs, SystemCondition,
             common_conditions::{resource_added, resource_exists},
         },
         system::{Commands, Query, Res, ResMut},
@@ -23,7 +23,7 @@ use common::{
 
 use crate::{
     actions::{
-        events::{ActionEv, ActionEvType},
+        message::{ActionEv, ActionEvType},
         visuals::{
             bundle::LineBundle,
             component::{Line, LineRoot},
@@ -45,7 +45,7 @@ impl Plugin for VisualsPlugin {
             .add_systems(
                 Update,
                 (handle_visual_ev)
-                    .run_if(resource_exists::<HexSpace>.and(resource_exists::<Groups<Unit>>))
+                    .run_if(resource_exists::<HexSpace>.and_eager(resource_exists::<Groups<Unit>>))
                     .chain(),
             );
     }
@@ -66,7 +66,7 @@ fn setup_lines(mut commands: Commands, groups: Res<Groups<Unit>>, mut lines: Res
 }
 
 fn handle_visual_ev(
-    mut ev: EventReader<ActionEv>,
+    mut ev: MessageReader<ActionEv>,
     mut commands: Commands,
     mut line_roots: Query<&mut LineRoot>,
     lines: Query<Entity, With<Line>>,

@@ -1,8 +1,8 @@
 use bevy::{
+    camera::visibility::Visibility,
     color::Color,
     ecs::bundle::Bundle,
-    render::view::Visibility,
-    text::{JustifyText, TextColor, TextLayout},
+    text::{Justify, TextColor, TextLayout},
     ui::{
         AlignContent, AlignItems, AlignSelf, BackgroundColor, FlexDirection, JustifyContent,
         JustifyItems, JustifySelf, Node, Overflow, UiRect, Val,
@@ -141,7 +141,7 @@ impl Default for TextContainer {
         Self {
             text: Default::default(),
             color: Default::default(),
-            layout: TextLayout::default().with_justify(JustifyText::Center),
+            layout: TextLayout::default().with_justify(Justify::Center),
         }
     }
 }

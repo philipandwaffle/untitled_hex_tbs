@@ -1,4 +1,4 @@
-use bevy::{ecs::bundle::Bundle, render::view::Visibility};
+use bevy::{camera::visibility::Visibility, ecs::bundle::Bundle};
 use common::ui::bundle::ButtonContainer;
 
 use crate::{consts::END_TURN_BUTTON_COLORS, ui::turn_ui::end_turn::component::EndTurnButton};

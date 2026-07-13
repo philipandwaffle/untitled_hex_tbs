@@ -1,4 +1,4 @@
-use bevy::ecs::event::Event;
+use bevy::ecs::message::Message;
 use serde::{Deserialize, Serialize};
 
 use crate::{
@@ -6,7 +6,7 @@ use crate::{
     net::game_state::GameState,
 };
 
-#[derive(Event, Debug, Deserialize, Serialize, Clone)]
+#[derive(Message, Debug, Deserialize, Serialize, Clone)]
 pub struct NetMessage {
     pub recipient: Recipient,
     pub payload: Payload,
@@ -29,19 +29,19 @@ pub enum Recipient {
 #[derive(Debug, Deserialize, Serialize, Clone)]
 #[repr(u32)]
 pub enum Payload {
-    ClientEvent(ClientEv),
+    ClientMessage(ClientEv),
     LoadGame(GameState),
-    PlayerEvent(PlayerEv),
+    PlayerMessage(PlayerEv),
 }
 
-#[derive(Debug, Deserialize, Event, Serialize, Clone)]
+#[derive(Debug, Deserialize, Message, Serialize, Clone)]
 #[repr(u32)]
 pub enum ClientEv {
     Connect(u64),
     Disconnect(u64),
 }
 
-#[derive(Debug, Deserialize, Event, Serialize, Clone)]
+#[derive(Debug, Deserialize, Message, Serialize, Clone)]
 #[repr(u32)]
 pub enum PlayerEv {
     Turn(PlayerActions),
@@ -53,7 +53,7 @@ mod payload_serde_test {
     use bevy::math::{Vec2, vec2};
 
     use crate::{
-        net::{event::Payload, game_state::GameState},
+        net::{game_state::GameState, message::Payload},
         world::{hex_map::hex_space::HexSpace, unit::group::Groups},
     };
 

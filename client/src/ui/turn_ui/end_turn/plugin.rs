@@ -7,7 +7,6 @@ use bevy::{
         schedule::IntoScheduleConfigs,
         system::{Commands, Query},
     },
-    prelude::SpawnRelated,
     state::state::OnEnter,
 };
 use common::ui::{
@@ -17,7 +16,7 @@ use common::ui::{
 
 use crate::{
     consts::END_TURN_BUTTON_COLORS,
-    state_machine::{game_sm::state::GameState, turn_sm::event::EndTurnEv},
+    state_machine::{game_sm::state::GameState, turn_sm::message::EndTurnEv},
     ui::turn_ui::{
         end_turn::component::{EndTurnButton, EndTurnRoot},
         plugin::TurnUIPlugin,

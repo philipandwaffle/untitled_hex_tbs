@@ -3,11 +3,10 @@ use bevy::{
     ecs::{
         children,
         entity::Entity,
-        event::EventWriter,
+        message::MessageWriter,
         query::{Changed, With},
         system::{Commands, Query},
     },
-    prelude::SpawnRelated,
     ui::Interaction,
 };
 use common::ui::{
@@ -17,7 +16,7 @@ use common::ui::{
 
 use crate::{
     consts::{START_GAME_BUTTON_HOVER, START_GAME_BUTTON_NORMAL, START_GAME_BUTTON_PRESS},
-    state_machine::net_sm::event::StartGameEv,
+    state_machine::net_sm::message::StartGameEv,
     ui::{button::component::StartGameButton, component::StartGameRoot},
 };
 
@@ -53,7 +52,7 @@ fn setup_buttons(mut commands: Commands, root: Query<Entity, With<StartGameRoot>
 
 fn start_game_pressed(
     interaction_query: Query<&Interaction, (Changed<Interaction>, With<StartGameButton>)>,
-    mut ev: EventWriter<StartGameEv>,
+    mut ev: MessageWriter<StartGameEv>,
 ) {
     if let Ok(interaction) = interaction_query.single() {
         match *interaction {

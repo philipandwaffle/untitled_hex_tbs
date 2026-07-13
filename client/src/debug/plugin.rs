@@ -2,13 +2,13 @@ use bevy::app::Plugin;
 use common::{config::master_config::MasterConfig, debug::LoggingSystems};
 
 use crate::{
-    highlight::event::*,
+    highlight::message::*,
     state_machine::{
-        game_sm::{event::*, state::GameState},
-        net_sm::{event::*, state::NetState},
-        turn_sm::{event::*, state::TurnState},
+        game_sm::{message::*, state::GameState},
+        net_sm::{message::*, state::NetState},
+        turn_sm::{message::*, state::TurnState},
         world_sm::{
-            event::{FinishedMoveUnitsEv, MoveUnitsEv},
+            message::{FinishedMoveUnitsEv, MoveUnitsEv},
             state::WorldState,
         },
     },
@@ -37,32 +37,32 @@ impl Plugin for LoggerPlugin {
             LoggingSystems::register_log_state::<WorldState>(app);
         }
 
-        if logging_config.events.highlight {
-            LoggingSystems::register_log_event::<ClearLayerEv>(app);
-            LoggingSystems::register_log_event::<UpdateHoverEv>(app);
-            LoggingSystems::register_log_event::<UpdateTraversableEv>(app);
-            LoggingSystems::register_log_event::<UpdateAttackingEv>(app);
-            LoggingSystems::register_log_event::<UpdateAttackableEv>(app);
+        if logging_config.messages.highlight {
+            LoggingSystems::register_log_message::<ClearLayerEv>(app);
+            LoggingSystems::register_log_message::<UpdateHoverEv>(app);
+            LoggingSystems::register_log_message::<UpdateTraversableEv>(app);
+            LoggingSystems::register_log_message::<UpdateAttackingEv>(app);
+            LoggingSystems::register_log_message::<UpdateAttackableEv>(app);
         }
-        if logging_config.events.game_sm {
-            LoggingSystems::register_log_event::<StartGameEv>(app);
-            LoggingSystems::register_log_event::<MultiplayerEv>(app);
-            LoggingSystems::register_log_event::<SettingsEv>(app);
-            LoggingSystems::register_log_event::<QuitEv>(app);
+        if logging_config.messages.game_sm {
+            LoggingSystems::register_log_message::<StartGameEv>(app);
+            LoggingSystems::register_log_message::<MultiplayerEv>(app);
+            LoggingSystems::register_log_message::<SettingsEv>(app);
+            LoggingSystems::register_log_message::<QuitEv>(app);
         }
-        if logging_config.events.net_sm {
-            LoggingSystems::register_log_event::<ConnectEv>(app);
-            LoggingSystems::register_log_event::<DisconnectEv>(app);
+        if logging_config.messages.net_sm {
+            LoggingSystems::register_log_message::<ConnectEv>(app);
+            LoggingSystems::register_log_message::<DisconnectEv>(app);
         }
-        if logging_config.events.turn_sm {
-            LoggingSystems::register_log_event::<SelectUnitEv>(app);
-            LoggingSystems::register_log_event::<SelectAttackEv>(app);
-            LoggingSystems::register_log_event::<EndTurnEv>(app);
-            LoggingSystems::register_log_event::<ApplyPlayerActionsEv>(app);
+        if logging_config.messages.turn_sm {
+            LoggingSystems::register_log_message::<SelectUnitEv>(app);
+            LoggingSystems::register_log_message::<SelectAttackEv>(app);
+            LoggingSystems::register_log_message::<EndTurnEv>(app);
+            LoggingSystems::register_log_message::<ApplyPlayerActionsEv>(app);
         }
-        if logging_config.events.world_sm {
-            LoggingSystems::register_log_event::<MoveUnitsEv>(app);
-            LoggingSystems::register_log_event::<FinishedMoveUnitsEv>(app);
+        if logging_config.messages.world_sm {
+            LoggingSystems::register_log_message::<MoveUnitsEv>(app);
+            LoggingSystems::register_log_message::<FinishedMoveUnitsEv>(app);
         }
     }
 }

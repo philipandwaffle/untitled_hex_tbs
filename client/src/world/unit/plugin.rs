@@ -5,13 +5,12 @@ use bevy::{
         children,
         entity::Entity,
         schedule::{
-            Condition, IntoScheduleConfigs,
+            IntoScheduleConfigs, SystemCondition,
             common_conditions::{resource_added, resource_exists, resource_removed},
         },
         system::{Commands, Res, ResMut},
     },
     math::vec2,
-    prelude::SpawnRelated,
 };
 use common::world::{
     hex_map::hex_space::HexSpace,
@@ -22,13 +21,13 @@ use crate::{
     assets::handles::Handles,
     consts::{AP_FOREGROUND_COLOR, BAR_BACKGROUND_COLOR, HP_FOREGROUND_COLOR, MV_FOREGROUND_COLOR},
     world::unit::{
-        events::MoveUnitEv,
         hud::{
             asset::StatBarMat,
             bundle::StatBundle,
             component::{APBar, HPBar, MPBar},
             plugin::UnitHUDPlugin,
         },
+        message::MoveUnitEv,
         unit_bundle::{UnitRootBundle, UnitSpriteBundle},
     },
 };
@@ -37,16 +36,18 @@ pub struct UnitPlugin;
 impl Plugin for UnitPlugin {
     fn build(&self, app: &mut bevy::app::App) {
         app.add_plugins(UnitHUDPlugin)
-            .add_event::<MoveUnitEv>()
+            .add_message::<MoveUnitEv>()
             .insert_resource(Groups::<Entity>::default())
             .add_systems(
                 PostUpdate,
-                spawn_units.run_if(resource_added::<Groups<Unit>>.and(resource_exists::<HexSpace>)),
+                spawn_units
+                    .run_if(resource_added::<Groups<Unit>>.and_eager(resource_exists::<HexSpace>)),
             )
             .add_systems(
                 PostUpdate,
-                despawn_units
-                    .run_if(resource_removed::<Groups<Unit>>.and(resource_exists::<HexSpace>)),
+                despawn_units.run_if(
+                    resource_removed::<Groups<Unit>>.and_eager(resource_exists::<HexSpace>),
+                ),
             );
     }
 }

@@ -1,7 +1,7 @@
 use bevy::{
     app::Plugin,
     ecs::{
-        event::{Event, EventReader},
+        message::{Message, MessageReader},
         system::{Res, ResMut},
     },
     state::state::{FreelyMutableState, NextState, State, States},
@@ -19,8 +19,8 @@ impl Plugin for SMPlugin {
     }
 }
 impl SMPlugin {
-    pub fn change_state_event<E: Event, S: States + FreelyMutableState>(
-        mut ev: EventReader<E>,
+    pub fn change_state_Message<E: Message, S: States + FreelyMutableState>(
+        mut ev: MessageReader<E>,
         mut states: ResMut<NextState<S>>,
         next_state: S,
     ) {

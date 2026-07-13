@@ -1,7 +1,7 @@
 use bevy::{
     app::{App, Plugin, PostUpdate, PreUpdate},
     ecs::{
-        event::EventReader,
+        message::MessageReader,
         schedule::{
             IntoScheduleConfigs,
             common_conditions::{resource_added, resource_exists},
@@ -9,7 +9,7 @@ use bevy::{
         system::{Commands, Query, Res, ResMut},
     },
     math::vec3,
-    sprite::Material2dPlugin,
+    sprite_render::Material2dPlugin,
 };
 use common::{
     actions::resource::PlayerActions,
@@ -26,7 +26,7 @@ use common::{
 use crate::{
     consts::{HIGHLIGHT_COLORS, HIGHLIGHT_INTENSITIES, NUM_HIGHLIGHT_LAYERS},
     highlight::{
-        asset::HighlightMat, component::PropagateHighlight, event::*, layers::Layer,
+        asset::HighlightMat, component::PropagateHighlight, layers::Layer, message::*,
         resource::HighlightMap,
     },
     state_machine::turn_sm::resource::TurnData,
@@ -37,11 +37,11 @@ pub struct HighlightPlugin;
 impl Plugin for HighlightPlugin {
     fn build(&self, app: &mut App) {
         app.add_plugins(Material2dPlugin::<HighlightMat>::default())
-            .add_event::<ClearLayerEv>()
-            .add_event::<UpdateHoverEv>()
-            .add_event::<UpdateTraversableEv>()
-            .add_event::<UpdateAttackableEv>()
-            .add_event::<UpdateAttackingEv>()
+            .add_message::<ClearLayerEv>()
+            .add_message::<UpdateHoverEv>()
+            .add_message::<UpdateTraversableEv>()
+            .add_message::<UpdateAttackableEv>()
+            .add_message::<UpdateAttackingEv>()
             .add_systems(
                 PreUpdate,
                 setup_highlight_map.run_if(resource_added::<HexSpace>),
@@ -73,18 +73,18 @@ fn setup_highlight_map(mut commands: Commands, hex_space: Res<HexSpace>) {
     commands.insert_resource(highlight_map);
 }
 
-fn clear_layer(mut ev: EventReader<ClearLayerEv>, mut highlight_map: ResMut<HighlightMap>) {
+fn clear_layer(mut ev: MessageReader<ClearLayerEv>, mut highlight_map: ResMut<HighlightMap>) {
     for layer in ev.read() {
         highlight_map.clear_highlight(layer.inner);
     }
 }
 
 fn update_hover(
-    mut update_event: EventReader<UpdateHoverEv>,
+    mut update_Message: MessageReader<UpdateHoverEv>,
     mut highlight_map: ResMut<HighlightMap>,
     world_data: Res<WorldData>,
 ) {
-    for _ in update_event.read() {
+    for _ in update_Message.read() {
         highlight_map.clear_highlight(Layer::Hover);
         if let Some(cur_hover_hex) = world_data.hover_hex {
             highlight_map.set_highlight(Layer::Hover, true, cur_hover_hex);
@@ -93,7 +93,7 @@ fn update_hover(
 }
 
 fn update_traversable(
-    mut update_traversable_ev: EventReader<UpdateTraversableEv>,
+    mut update_traversable_ev: MessageReader<UpdateTraversableEv>,
     mut highlight_map: ResMut<HighlightMap>,
     turn_data: Res<TurnData>,
     groups: Res<Groups<Unit>>,
@@ -131,7 +131,7 @@ fn update_traversable(
 }
 
 fn update_attackable(
-    mut update_attackable_ev: EventReader<UpdateAttackableEv>,
+    mut update_attackable_ev: MessageReader<UpdateAttackableEv>,
     mut highlight_map: ResMut<HighlightMap>,
     player_actions: Res<PlayerActions>,
     turn_data: Res<TurnData>,
@@ -161,7 +161,7 @@ fn update_attackable(
 }
 
 fn update_attacking(
-    mut update_attacking_ev: EventReader<UpdateAttackingEv>,
+    mut update_attacking_ev: MessageReader<UpdateAttackingEv>,
     mut highlight_map: ResMut<HighlightMap>,
     turn_data: Res<TurnData>,
     world_data: Res<WorldData>,

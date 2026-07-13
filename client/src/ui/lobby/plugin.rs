@@ -3,7 +3,7 @@ use bevy::{
     color::Color,
     ecs::{
         children,
-        event::{EventReader, EventWriter},
+        message::{MessageReader, MessageWriter},
         schedule::IntoScheduleConfigs,
         system::Commands,
     },
@@ -12,12 +12,12 @@ use bevy::{
     ui::FlexDirection,
 };
 use common::{
-    net::event::ClientEv,
+    net::message::ClientEv,
     ui::{
         bundle::{ButtonContainer, ContainerBundle, TextContainer},
         plugin::CommonUIPlugin,
         scrolling_list::{
-            event::ListItemEv, plugin::ScrollingListPlugin, system_set::SpawnScrollingList,
+            message::ListItemEv, plugin::ScrollingListPlugin, system_set::SpawnScrollingList,
         },
     },
 };
@@ -25,7 +25,7 @@ use common::{
 use crate::{
     state_machine::{
         game_sm::state::GameState,
-        net_sm::event::{ConnectEv, DisconnectEv},
+        net_sm::message::{ConnectEv, DisconnectEv},
     },
     ui::{
         lobby::component::{
@@ -55,7 +55,7 @@ impl Plugin for LobbyPlugin {
         .add_systems(
             Update,
             (
-                Self::handle_client_event,
+                Self::handle_client_Message,
                 CommonUIPlugin::handle_button_press::<ConnectButton, ConnectEv>,
                 CommonUIPlugin::handle_button_press::<DisconnectButton, DisconnectEv>,
             ),
@@ -126,10 +126,10 @@ impl LobbyPlugin {
         ));
     }
 
-    fn handle_client_event(
+    fn handle_client_Message(
         mut commands: Commands,
-        mut client_ev: EventReader<ClientEv>,
-        mut list_item_ev: EventWriter<ListItemEv<u64, ClientListRoot>>,
+        mut client_ev: MessageReader<ClientEv>,
+        mut list_item_ev: MessageWriter<ListItemEv<u64, ClientListRoot>>,
     ) {
         for ev in client_ev.read() {
             match ev {

@@ -4,7 +4,7 @@ use bevy::{
         children,
         entity::Entity,
         query::With,
-        schedule::{Condition, IntoScheduleConfigs, common_conditions::resource_changed},
+        schedule::{IntoScheduleConfigs, SystemCondition, common_conditions::resource_changed},
         system::{Commands, Query, Res},
     },
     prelude::SpawnRelated,
@@ -31,10 +31,9 @@ impl Plugin for StatsPlugin {
         )
         .add_systems(
             Update,
-            Self::update_text.run_if(
-                TurnUIPlugin::is_ui_visible
-                    .and(resource_changed::<TurnData>.or(resource_changed::<Groups<Unit>>)),
-            ),
+            Self::update_text.run_if(TurnUIPlugin::is_ui_visible.and_eager(
+                resource_changed::<TurnData>.or_eager(resource_changed::<Groups<Unit>>),
+            )),
         );
     }
 }

@@ -2,11 +2,12 @@ use std::f32::consts::PI;
 
 use bevy::{
     asset::Assets,
+    camera::visibility::Visibility,
     color::{Hue, Luminance, Saturation},
     ecs::{bundle::Bundle, entity::Entity, system::Commands},
     math::{Quat, vec3},
-    render::{mesh::Mesh2d, view::Visibility},
-    sprite::MeshMaterial2d,
+    render::mesh::Mesh2d,
+    sprite_render::MeshMaterial2d,
     transform::components::Transform,
 };
 use common::world::hex_map::hex::env::r#type::EnvType;

@@ -1,12 +1,10 @@
 use bevy::{
     asset::Assets,
     ecs::{
-        component::{Component, HookContext},
-        hierarchy::Children,
-        world::DeferredWorld,
+        component::Component, hierarchy::Children, lifecycle::HookContext, world::DeferredWorld,
     },
     math::Vec3,
-    sprite::MeshMaterial2d,
+    sprite_render::MeshMaterial2d,
 };
 
 use crate::highlight::asset::HighlightMat;
@@ -41,7 +39,7 @@ fn propagate_highlight_data(mut world: DeferredWorld, ctx: HookContext) {
             if let Ok(mesh_mat) = highlight_mat.get(&world, me) {
                 let handle = mesh_mat.0.clone();
                 if let Some(mut mat_asset) = world.get_resource_mut::<Assets<HighlightMat>>() {
-                    if let Some(mat) = mat_asset.get_mut(&handle) {
+                    if let Some(mut mat) = mat_asset.get_mut(&handle) {
                         if let Some(tint_color) = propagate.tint_color {
                             mat.tint_color = tint_color;
                         }

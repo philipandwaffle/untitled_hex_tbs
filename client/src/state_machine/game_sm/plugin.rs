@@ -1,15 +1,15 @@
 use bevy::{
     app::{Plugin, PostStartup, Update},
-    ecs::{event::EventReader, schedule::IntoScheduleConfigs, system::ResMut},
+    ecs::{message::MessageReader, schedule::IntoScheduleConfigs, system::ResMut},
     state::{app::AppExtStates, condition::in_state, state::NextState},
 };
 
 use crate::state_machine::{
     game_sm::{
-        event::{MultiplayerEv, QuitEv, SettingsEv, StartGameEv},
+        message::{MultiplayerEv, QuitEv, SettingsEv, SinglePlayerSetupEv, StartGameEv},
         state::GameState,
     },
-    net_sm::event::DisconnectEv,
+    net_sm::message::DisconnectEv,
     plugin::SMPlugin,
 };
 
@@ -17,30 +17,37 @@ pub struct GameSMPlugin;
 impl Plugin for GameSMPlugin {
     fn build(&self, app: &mut bevy::app::App) {
         app.init_state::<GameState>()
-            .add_event::<StartGameEv>()
-            .add_event::<MultiplayerEv>()
-            .add_event::<SettingsEv>()
-            .add_event::<QuitEv>()
+            .add_message::<StartGameEv>()
+            .add_message::<SinglePlayerSetupEv>()
+            .add_message::<MultiplayerEv>()
+            .add_message::<SettingsEv>()
+            .add_message::<QuitEv>()
             .add_systems(PostStartup, Self::finish_loading)
             // .add_systems(Update, Self::in_game.run_if(in_state(GameState::Lobby)));
             .add_systems(
                 Update,
-                (|ev: EventReader<MultiplayerEv>, states: ResMut<NextState<GameState>>| {
-                    SMPlugin::change_state_event(ev, states, GameState::Lobby);
-                })
-                .run_if(in_state(GameState::MainMenu)),
+                (
+                    (|ev: MessageReader<SinglePlayerSetupEv>,
+                      states: ResMut<NextState<GameState>>| {
+                        SMPlugin::change_state_Message(ev, states, GameState::SinglePlayerSetup);
+                    }),
+                    (|ev: MessageReader<MultiplayerEv>, states: ResMut<NextState<GameState>>| {
+                        SMPlugin::change_state_Message(ev, states, GameState::Lobby);
+                    }),
+                )
+                    .run_if(in_state(GameState::MainMenu)),
             )
             .add_systems(
                 Update,
-                (|ev: EventReader<StartGameEv>, states: ResMut<NextState<GameState>>| {
-                    SMPlugin::change_state_event(ev, states, GameState::Game);
+                (|ev: MessageReader<StartGameEv>, states: ResMut<NextState<GameState>>| {
+                    SMPlugin::change_state_Message(ev, states, GameState::Game);
                 })
                 .run_if(in_state(GameState::Lobby)),
             )
             .add_systems(
                 Update,
-                (|ev: EventReader<DisconnectEv>, states: ResMut<NextState<GameState>>| {
-                    SMPlugin::change_state_event(ev, states, GameState::MainMenu);
+                (|ev: MessageReader<DisconnectEv>, states: ResMut<NextState<GameState>>| {
+                    SMPlugin::change_state_Message(ev, states, GameState::MainMenu);
                 })
                 .run_if(in_state(GameState::Lobby)),
             );

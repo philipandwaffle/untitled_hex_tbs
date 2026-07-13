@@ -1,8 +1,8 @@
 use std::marker::PhantomData;
 
-use bevy::ecs::{entity::Entity, event::Event};
+use bevy::ecs::{entity::Entity, message::Message};
 
-#[derive(Event)]
+#[derive(Message)]
 pub enum ListItemEv<K, T> {
     Add {
         k: K,

@@ -4,21 +4,20 @@ use bevy::{
     app::{Plugin, Startup, Update},
     ecs::{
         children,
-        event::{EventReader, EventWriter},
+        message::{MessageReader, MessageWriter},
         system::Commands,
     },
-    prelude::SpawnRelated,
 };
 use common::ui::{
     bundle::TextContainer,
-    scrolling_list::{event::ListItemEv, plugin::ScrollingListPlugin},
+    scrolling_list::{message::ListItemEv, plugin::ScrollingListPlugin},
 };
 
 use crate::ui::{
     client_list::{
         bundle::ClientBundle,
         component::ClientListMarker,
-        event::{AddClientEv, RemoveClientEv},
+        message::{AddClientEv, RemoveClientEv},
     },
     component::ClientListRoot,
 };
@@ -32,16 +31,16 @@ impl Plugin for ClientListUIPlugin {
             "Client List",
         );
 
-        app.add_event::<AddClientEv>()
-            .add_event::<RemoveClientEv>()
+        app.add_message::<AddClientEv>()
+            .add_message::<RemoveClientEv>()
             .add_systems(Update, (add_client, remove_client));
     }
 }
 
 fn add_client(
     mut commands: Commands,
-    mut ev: EventReader<AddClientEv>,
-    mut list_item_ev: EventWriter<ListItemEv<u64, ClientListRoot>>,
+    mut ev: MessageReader<AddClientEv>,
+    mut list_item_ev: MessageWriter<ListItemEv<u64, ClientListRoot>>,
 ) {
     for client in ev.read() {
         let id = client.id;
@@ -60,8 +59,8 @@ fn add_client(
     }
 }
 fn remove_client(
-    mut remove_client_ev: EventReader<RemoveClientEv>,
-    mut list_item_ev: EventWriter<ListItemEv<u64, ClientListRoot>>,
+    mut remove_client_ev: MessageReader<RemoveClientEv>,
+    mut list_item_ev: MessageWriter<ListItemEv<u64, ClientListRoot>>,
 ) {
     for client in remove_client_ev.read() {
         list_item_ev.write(ListItemEv::new_remove(client.id));

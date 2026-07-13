@@ -2,8 +2,8 @@ use bevy::{
     app::{First, Plugin, PreUpdate, Update},
     asset::uuid::Uuid,
     ecs::{
-        event::{Event, EventReader, EventWriter},
-        schedule::{Condition, IntoScheduleConfigs, common_conditions::resource_changed},
+        message::{Message, MessageReader, MessageWriter},
+        schedule::{IntoScheduleConfigs, SystemCondition, common_conditions::resource_changed},
         system::{Commands, Res, ResMut},
     },
     input::{ButtonInput, mouse::MouseButton},
@@ -20,7 +20,7 @@ use common::{
         resource::{PlayerActions, PlayersActions},
     },
     consts::{BLOCKING_ENV_TYPES, BLOCKING_PROP_TYPES},
-    net::event::{NetMessage, Payload, PlayerEv, Recipient},
+    net::message::{NetMessage, Payload, PlayerEv, Recipient},
     world::{
         attack::rangefinder::Rangefinder,
         hex_map::hex_space::HexSpace,
@@ -29,31 +29,31 @@ use common::{
 };
 
 use crate::{
-    actions::events::{ActionEv, ActionEvType},
+    actions::message::{ActionEv, ActionEvType},
     highlight::{
-        event::{ClearLayerEv, UpdateAttackableEv, UpdateAttackingEv, UpdateTraversableEv},
         layers::Layer,
+        message::{ClearLayerEv, UpdateAttackableEv, UpdateAttackingEv, UpdateTraversableEv},
     },
     state_machine::{
-        game_sm::event::StartGameEv,
+        game_sm::message::StartGameEv,
         plugin::SMPlugin,
         turn_sm::{
-            event::{ApplyPlayerActionsEv, EndTurnEv, SelectAttackEv, SelectUnitEv},
+            message::{ApplyPlayerActionsEv, EndTurnEv, SelectAttackEv, SelectUnitEv},
             resource::TurnData,
             state::TurnState,
         },
-        world_sm::event::ApplyPlayersActionsEv,
+        world_sm::message::ApplyPlayersActionsEv,
     },
-    world::{data::WorldData, event::SpawnWorldEv},
+    world::{data::WorldData, message::SpawnWorldEv},
 };
 
 pub struct TurnSMPlugin;
 impl Plugin for TurnSMPlugin {
     fn build(&self, app: &mut bevy::app::App) {
-        app.add_event::<SelectUnitEv>()
-            .add_event::<SelectAttackEv>()
-            .add_event::<EndTurnEv>()
-            .add_event::<ApplyPlayerActionsEv>()
+        app.add_message::<SelectUnitEv>()
+            .add_message::<SelectAttackEv>()
+            .add_message::<EndTurnEv>()
+            .add_message::<ApplyPlayerActionsEv>()
             .insert_resource(TurnData::default())
             .init_state::<TurnState>()
             .add_systems(Update, load_game.run_if(in_state(TurnState::Disabled)))
@@ -61,7 +61,7 @@ impl Plugin for TurnSMPlugin {
             .add_systems(First, select_unit.run_if(in_state(TurnState::SelectUnit)))
             .add_systems(
                 OnEnter(TurnState::QueueMovement),
-                send_event::<UpdateTraversableEv>,
+                send_Message::<UpdateTraversableEv>,
             )
             .add_systems(
                 First,
@@ -70,17 +70,15 @@ impl Plugin for TurnSMPlugin {
             .add_systems(OnExit(TurnState::QueueMovement), clear_traversable)
             .add_systems(
                 Update,
-                send_event::<UpdateAttackableEv>.run_if(
-                    resource_changed::<TurnData>.and(
-                        in_state(TurnState::QueueMovement).or(in_state(TurnState::QueueAttack)),
-                    ),
-                ),
+                send_Message::<UpdateAttackableEv>.run_if(resource_changed::<TurnData>.and_eager(
+                    in_state(TurnState::QueueMovement).or_eager(in_state(TurnState::QueueAttack)),
+                )),
             )
             .add_systems(First, queue_attack.run_if(in_state(TurnState::QueueAttack)))
             .add_systems(
                 First,
-                (|ev: EventReader<EndTurnEv>, states: ResMut<NextState<TurnState>>| {
-                    SMPlugin::change_state_event(ev, states, TurnState::AwaitPlayersTurns);
+                (|ev: MessageReader<EndTurnEv>, states: ResMut<NextState<TurnState>>| {
+                    SMPlugin::change_state_Message(ev, states, TurnState::AwaitPlayersTurns);
                 })
                 .run_if(
                     SMPlugin::not_in_state(TurnState::Disabled)
@@ -95,18 +93,18 @@ impl Plugin for TurnSMPlugin {
     }
 }
 
-fn clear_traversable(mut clear_layer_ev: EventWriter<ClearLayerEv>) {
+fn clear_traversable(mut clear_layer_ev: MessageWriter<ClearLayerEv>) {
     clear_layer_ev.write(ClearLayerEv::new(Layer::Traversable));
 }
 
-fn send_event<E: Event + Default>(mut ev: EventWriter<E>) {
+fn send_Message<E: Message + Default>(mut ev: MessageWriter<E>) {
     ev.write(E::default());
 }
 
 fn load_game(
     mut turn_data: ResMut<TurnData>,
-    mut start_game_ev: EventReader<StartGameEv>,
-    mut spawn_world_ev: EventWriter<SpawnWorldEv>,
+    mut start_game_ev: MessageReader<StartGameEv>,
+    mut spawn_world_ev: MessageWriter<SpawnWorldEv>,
     mut next_state: ResMut<NextState<TurnState>>,
 ) {
     if start_game_ev.is_empty() {
@@ -128,8 +126,8 @@ fn select_unit(
     turn_data: Res<TurnData>,
     world_data: Res<WorldData>,
     mut next_state: ResMut<NextState<TurnState>>,
-    mut select_unit_ev: EventWriter<SelectUnitEv>,
-    mut update_traversable_ev: EventWriter<UpdateTraversableEv>,
+    mut select_unit_ev: MessageWriter<SelectUnitEv>,
+    mut update_traversable_ev: MessageWriter<UpdateTraversableEv>,
 ) {
     if mouse_input.just_released(MouseButton::Left) {
         if let Some(cur_hover_hex) = world_data.hover_hex {
@@ -155,10 +153,10 @@ fn queue_movement(
     world_data: Res<WorldData>,
     player_actions: Res<PlayerActions>,
     mut next_state: ResMut<NextState<TurnState>>,
-    mut select_attack_ev: EventReader<SelectAttackEv>,
-    mut select_unit_ev: EventWriter<SelectUnitEv>,
-    mut queue_movement_ev: EventWriter<ActionEv>,
-    mut update_traversable_ev: EventWriter<UpdateTraversableEv>,
+    mut select_attack_ev: MessageReader<SelectAttackEv>,
+    mut select_unit_ev: MessageWriter<SelectUnitEv>,
+    mut queue_movement_ev: MessageWriter<ActionEv>,
+    mut update_traversable_ev: MessageWriter<UpdateTraversableEv>,
 ) {
     if !select_attack_ev.is_empty() {
         for ev in select_attack_ev.read() {
@@ -235,11 +233,11 @@ fn queue_attack(
     world_data: Res<WorldData>,
     actions: Res<PlayerActions>,
     mut next_state: ResMut<NextState<TurnState>>,
-    mut select_attack_ev_w: EventWriter<SelectAttackEv>,
-    mut select_unit_ev: EventWriter<SelectUnitEv>,
-    mut queue_attack_ev: EventWriter<ActionEv>,
-    mut update_attacking_ev: EventWriter<UpdateAttackingEv>,
-    mut clear_layer_ev: EventWriter<ClearLayerEv>,
+    mut select_attack_ev_w: MessageWriter<SelectAttackEv>,
+    mut select_unit_ev: MessageWriter<SelectUnitEv>,
+    mut queue_attack_ev: MessageWriter<ActionEv>,
+    mut update_attacking_ev: MessageWriter<UpdateAttackingEv>,
+    mut clear_layer_ev: MessageWriter<ClearLayerEv>,
 ) {
     if let Some(unit_id) = turn_data.get_unit_id() {
         // An attack is selected
@@ -303,8 +301,8 @@ fn queue_attack(
 }
 
 fn end_turn(
-    mut end_turn: EventReader<EndTurnEv>,
-    mut message: EventWriter<NetMessage>,
+    mut end_turn: MessageReader<EndTurnEv>,
+    mut message: MessageWriter<NetMessage>,
     turn_data: Res<TurnData>,
     player_actions: Res<PlayerActions>,
 ) {
@@ -315,7 +313,7 @@ fn end_turn(
     end_turn.clear();
     message.write(NetMessage::new(
         Recipient::Server,
-        Payload::PlayerEvent(PlayerEv::Turn(PlayerActions {
+        Payload::PlayerMessage(PlayerEv::Turn(PlayerActions {
             group_id: turn_data.group_i,
             actions: player_actions.actions.clone(),
         })),
@@ -324,8 +322,8 @@ fn end_turn(
 
 fn insert_player_turns(
     mut commands: Commands,
-    mut players_turns_ev: EventReader<ApplyPlayerActionsEv>,
-    mut apply_players_actions_ev: EventWriter<ApplyPlayersActionsEv>,
+    mut players_turns_ev: MessageReader<ApplyPlayerActionsEv>,
+    mut apply_players_actions_ev: MessageWriter<ApplyPlayersActionsEv>,
     mut next_state: ResMut<NextState<TurnState>>,
 ) {
     if players_turns_ev.is_empty() {
@@ -340,8 +338,8 @@ fn insert_player_turns(
 
 fn update_turn_data(
     mut turn_data: ResMut<TurnData>,
-    mut select_unit_ev: EventReader<SelectUnitEv>,
-    mut select_attack_ev: EventReader<SelectAttackEv>,
+    mut select_unit_ev: MessageReader<SelectUnitEv>,
+    mut select_attack_ev: MessageReader<SelectAttackEv>,
 ) {
     for select_unit in select_unit_ev.read() {
         turn_data.unit_i = select_unit.unit_i
@@ -354,7 +352,7 @@ fn update_turn_data(
 // fn start_queueing_attack(
 //     turn_data: Res<TurnData>,
 //     groups: Res<Groups<Unit>>,
-//     mut select_attack_ev: EventReader<SelectAttackEv>,
+//     mut select_attack_ev: MessageReader<SelectAttackEv>,
 // ) {
 //     if select_attack_ev.is_empty() {
 //         if let Some(unit_id) = turn_data.get_unit_id() {

@@ -1,7 +1,7 @@
-use bevy::ecs::event::Event;
+use bevy::ecs::message::Message;
 use common::net::game_state::GameState;
 
-#[derive(Event, Debug)]
+#[derive(Message, Debug)]
 pub struct StartGameEv {
     pub inner: GameState,
 }
@@ -11,11 +11,14 @@ impl StartGameEv {
     }
 }
 
-#[derive(Event, Default, Debug)]
+#[derive(Message, Default, Debug)]
+pub struct SinglePlayerSetupEv;
+
+#[derive(Message, Default, Debug)]
 pub struct MultiplayerEv;
 
-#[derive(Event, Debug)]
+#[derive(Message, Debug)]
 pub struct SettingsEv;
 
-#[derive(Event, Debug)]
+#[derive(Message, Debug)]
 pub struct QuitEv;

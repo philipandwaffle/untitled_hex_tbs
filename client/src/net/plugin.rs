@@ -1,15 +1,15 @@
 use bevy::{
     app::{Plugin, Update},
-    ecs::event::{EventReader, EventWriter},
+    ecs::message::{MessageReader, MessageWriter},
     log::warn,
 };
 use bevy_renet::{RenetClientPlugin, netcode::NetcodeClientPlugin};
 use common::net::{
-    event::{ClientEv, NetMessage, Payload, PlayerEv, Recipient},
+    message::{ClientEv, NetMessage, Payload, PlayerEv, Recipient},
     plugin::ClientNetPlugin,
 };
 
-use crate::state_machine::{game_sm::event::StartGameEv, turn_sm::event::ApplyPlayerActionsEv};
+use crate::state_machine::{game_sm::message::StartGameEv, turn_sm::message::ApplyPlayerActionsEv};
 
 pub struct NetPlugin;
 impl Plugin for NetPlugin {
@@ -20,10 +20,10 @@ impl Plugin for NetPlugin {
 }
 
 fn handle_server_messages(
-    mut ev: EventReader<NetMessage>,
-    mut start_game_ev: EventWriter<StartGameEv>,
-    mut client_ev_writer: EventWriter<ClientEv>,
-    mut apply_players_actions_ev_writer: EventWriter<ApplyPlayerActionsEv>,
+    mut ev: MessageReader<NetMessage>,
+    mut start_game_ev: MessageWriter<StartGameEv>,
+    mut client_ev_writer: MessageWriter<ClientEv>,
+    mut apply_players_actions_ev_writer: MessageWriter<ApplyPlayerActionsEv>,
 ) {
     for ev in ev.read() {
         if ev.recipient != Recipient::Internal {
@@ -32,13 +32,13 @@ fn handle_server_messages(
 
         let payload = ev.payload.clone();
         match payload {
-            Payload::ClientEvent(client_event) => {
-                client_ev_writer.write(client_event);
+            Payload::ClientMessage(client_Message) => {
+                client_ev_writer.write(client_Message);
             }
             Payload::LoadGame(game_state) => {
                 start_game_ev.write(StartGameEv::new(game_state));
             }
-            Payload::PlayerEvent(player_ev) => match player_ev {
+            Payload::PlayerMessage(player_ev) => match player_ev {
                 PlayerEv::Turn(_) => {
                     warn!("Received PlayerTurn from server, should only receive PlayerTurns");
                 }

@@ -1,10 +1,11 @@
 use bevy::{
     asset::Assets,
+    camera::visibility::Visibility,
     color::{Color, ColorToComponents},
     ecs::bundle::Bundle,
     math::Vec2,
-    render::{mesh::Mesh2d, view::Visibility},
-    sprite::MeshMaterial2d,
+    render::mesh::Mesh2d,
+    sprite_render::MeshMaterial2d,
     transform::components::Transform,
 };
 

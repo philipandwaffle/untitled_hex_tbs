@@ -3,13 +3,13 @@ use bevy::{
     ecs::{
         children,
         entity::Entity,
-        event::EventWriter,
         hierarchy::Children,
+        message::MessageWriter,
         query::{Changed, With},
-        schedule::{Condition, common_conditions::resource_changed},
+        schedule::{SystemCondition, common_conditions::resource_changed},
         system::{Commands, Query, Res},
     },
-    prelude::{IntoScheduleConfigs, SpawnRelated},
+    prelude::IntoScheduleConfigs,
     state::state::OnEnter,
     ui::{
         Interaction,
@@ -24,7 +24,7 @@ use common::{
 use crate::{
     state_machine::{
         game_sm::state::GameState,
-        turn_sm::{event::SelectAttackEv, resource::TurnData},
+        turn_sm::{message::SelectAttackEv, resource::TurnData},
     },
     ui::turn_ui::{
         attack_button::{
@@ -49,7 +49,7 @@ impl Plugin for AttackButtonsPlugin {
         .add_systems(
             Update,
             Self::update_attack_text
-                .run_if(TurnUIPlugin::is_ui_visible.and(resource_changed::<TurnData>)),
+                .run_if(TurnUIPlugin::is_ui_visible.and_eager(resource_changed::<TurnData>)),
         );
     }
 }
@@ -76,7 +76,7 @@ impl AttackButtonsPlugin {
     fn select_attack(
         interactions: Query<(&Interaction, &AttackButton), (Changed<Interaction>, With<Button>)>,
         turn_data: Res<TurnData>,
-        mut select_action_ev: EventWriter<SelectAttackEv>,
+        mut select_action_ev: MessageWriter<SelectAttackEv>,
     ) {
         for (_, action_button) in interactions
             .iter()

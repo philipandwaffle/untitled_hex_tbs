@@ -4,8 +4,8 @@ use bevy::{
     ecs::{
         children,
         entity::Entity,
-        event::{EventReader, EventWriter},
         hierarchy::Children,
+        message::{MessageReader, MessageWriter},
         query::{Changed, With},
         schedule::IntoScheduleConfigs,
         system::{Commands, Query, Res},
@@ -20,18 +20,18 @@ use common::{
     ui::{
         bundle::{ButtonContainer, ContainerBundle, TextContainer},
         scrolling_list::{
-            event::ListItemEv, plugin::ScrollingListPlugin, system_set::SpawnScrollingList,
+            message::ListItemEv, plugin::ScrollingListPlugin, system_set::SpawnScrollingList,
         },
     },
 };
 
 use crate::{
-    actions::events::{ActionEv, ActionEvType},
+    actions::message::{ActionEv, ActionEvType},
     consts::DEQUEUE_MOVEMENT_BUTTON_COLORS,
-    highlight::event::UpdateTraversableEv,
+    highlight::message::UpdateTraversableEv,
     state_machine::{
         game_sm::state::GameState,
-        turn_sm::{event::SelectUnitEv, resource::TurnData, state::TurnState},
+        turn_sm::{message::SelectUnitEv, resource::TurnData, state::TurnState},
     },
     ui::turn_ui::{
         plugin::TurnUIPlugin,
@@ -123,9 +123,9 @@ impl ActionQueuePlugin {
 
     fn change_unit(
         mut commands: Commands,
-        mut select_unit_ev: EventReader<SelectUnitEv>,
+        mut select_unit_ev: MessageReader<SelectUnitEv>,
         player_actions: Res<PlayerActions>,
-        mut list_item_ev: EventWriter<ListItemEv<usize, QueuedMovementsListRoot>>,
+        mut list_item_ev: MessageWriter<ListItemEv<usize, QueuedMovementsListRoot>>,
     ) {
         for ev in select_unit_ev.read() {
             list_item_ev.write(ListItemEv::Clear);
@@ -149,9 +149,9 @@ impl ActionQueuePlugin {
 
     fn handle_movement_ev(
         mut commands: Commands,
-        mut movement_ev: EventReader<ActionEv>,
+        mut movement_ev: MessageReader<ActionEv>,
         movement_list_marker: Query<Option<&Children>, With<QueuedMovementsListMarker>>,
-        mut list_item_ev: EventWriter<ListItemEv<usize, QueuedMovementsListRoot>>,
+        mut list_item_ev: MessageWriter<ListItemEv<usize, QueuedMovementsListRoot>>,
     ) {
         if let Ok(children) = movement_list_marker.single() {
             let mut num_queued_movements = if let Some(c) = children { c.len() } else { 0 };
@@ -181,8 +181,8 @@ impl ActionQueuePlugin {
 
     fn handle_attack_ev(
         mut commands: Commands,
-        mut action_ev: EventReader<ActionEv>,
-        mut list_item_ev: EventWriter<ListItemEv<Uuid, QueuedAttacksListRoot>>,
+        mut action_ev: MessageReader<ActionEv>,
+        mut list_item_ev: MessageWriter<ListItemEv<Uuid, QueuedAttacksListRoot>>,
     ) {
         if action_ev.is_empty() {
             return;
@@ -216,8 +216,8 @@ impl ActionQueuePlugin {
         turn_data: Res<TurnData>,
         player_actions: Res<PlayerActions>,
         interactions: Query<&Interaction, (Changed<Interaction>, With<DequeueMovementButton>)>,
-        mut dequeue_movement_ev: EventWriter<ActionEv>,
-        mut update_traversable_ev: EventWriter<UpdateTraversableEv>,
+        mut dequeue_movement_ev: MessageWriter<ActionEv>,
+        mut update_traversable_ev: MessageWriter<UpdateTraversableEv>,
     ) {
         for interaction in interactions.iter() {
             match interaction {
@@ -245,7 +245,7 @@ impl ActionQueuePlugin {
     fn dequeue_attack_pressed(
         turn_data: Res<TurnData>,
         interactions: Query<(&Interaction, &DequeueAttackButton), Changed<Interaction>>,
-        mut dequeue_attack_ev: EventWriter<ActionEv>,
+        mut dequeue_attack_ev: MessageWriter<ActionEv>,
     ) {
         for (interaction, button) in interactions.iter() {
             if let Some(unit_id) = turn_data.get_unit_id() {

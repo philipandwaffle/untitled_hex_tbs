@@ -3,35 +3,36 @@ use std::{net::UdpSocket, time::SystemTime};
 use bevy::{
     app::{Plugin, Update},
     ecs::{
-        event::EventReader,
-        schedule::{Condition, IntoScheduleConfigs},
+        message::MessageReader,
+        schedule::{IntoScheduleConfigs, SystemCondition},
         system::{Commands, ResMut},
     },
     state::{app::AppExtStates, condition::in_state, state::NextState},
 };
 use bevy_renet::{
+    RenetClient,
     netcode::{ClientAuthentication, NetcodeClientTransport},
-    renet::{ConnectionConfig, RenetClient},
+    renet::ConnectionConfig,
 };
 use common::consts::PROTOCOL_ID;
 
 use crate::state_machine::net_sm::{
-    event::{ConnectEv, DisconnectEv},
+    message::{ConnectEv, DisconnectEv},
     state::NetState,
 };
 
 pub struct NetSMPlugin;
 impl Plugin for NetSMPlugin {
     fn build(&self, app: &mut bevy::app::App) {
-        app.add_event::<ConnectEv>()
-            .add_event::<DisconnectEv>()
+        app.add_message::<ConnectEv>()
+            .add_message::<DisconnectEv>()
             .init_state::<NetState>()
             .add_systems(
                 Update,
                 (
                     connect_to_server.run_if(in_state(NetState::Disabled)),
                     disconnect_from_server
-                        .run_if(in_state(NetState::InLobby).or(in_state(NetState::InGame))),
+                        .run_if(in_state(NetState::InLobby).or_eager(in_state(NetState::InGame))),
                 ),
             );
     }
@@ -39,7 +40,7 @@ impl Plugin for NetSMPlugin {
 
 fn connect_to_server(
     mut commands: Commands,
-    mut ev: EventReader<ConnectEv>,
+    mut ev: MessageReader<ConnectEv>,
     mut next_state: ResMut<NextState<NetState>>,
 ) {
     if ev.is_empty() {
@@ -69,7 +70,7 @@ fn connect_to_server(
     }
 }
 fn disconnect_from_server(
-    mut ev: EventReader<DisconnectEv>,
+    mut ev: MessageReader<DisconnectEv>,
     mut client: ResMut<RenetClient>,
     mut next_state: ResMut<NextState<NetState>>,
 ) {

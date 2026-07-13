@@ -1,4 +1,4 @@
-pub mod event;
+pub mod message;
+mod component;
 pub mod plugin;
 pub mod state;
-mod component;

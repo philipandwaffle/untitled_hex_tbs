@@ -1,8 +1,9 @@
 use bevy::{
+    camera::visibility::Visibility,
     ecs::{bundle::Bundle, entity::Entity},
     math::{Vec2, vec3},
-    render::{mesh::Mesh2d, view::Visibility},
-    sprite::{ColorMaterial, MeshMaterial2d},
+    render::mesh::Mesh2d,
+    sprite_render::{ColorMaterial, MeshMaterial2d},
     transform::components::Transform,
 };
 

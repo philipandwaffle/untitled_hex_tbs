@@ -1,7 +1,7 @@
-use bevy::ecs::event::Event;
+use bevy::ecs::message::Message;
 use common::actions::resource::PlayerActions;
 
-#[derive(Event, Debug)]
+#[derive(Message, Debug)]
 pub struct SelectUnitEv {
     pub unit_i: Option<usize>,
 }
@@ -11,7 +11,7 @@ impl SelectUnitEv {
     }
 }
 
-#[derive(Event, Debug)]
+#[derive(Message, Debug)]
 pub struct SelectAttackEv {
     pub index: Option<usize>,
 }
@@ -21,10 +21,10 @@ impl SelectAttackEv {
     }
 }
 
-#[derive(Event, Debug, Default)]
+#[derive(Message, Debug, Default)]
 pub struct EndTurnEv;
 
-#[derive(Event, Debug)]
+#[derive(Message, Debug)]
 pub struct ApplyPlayerActionsEv {
     pub turns: Vec<PlayerActions>,
 }

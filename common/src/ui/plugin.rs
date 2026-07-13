@@ -2,7 +2,7 @@ use bevy::{
     app::{Plugin, Update},
     ecs::{
         component::Component,
-        event::{Event, EventWriter},
+        message::{Message, MessageWriter},
         query::{Changed, With},
         schedule::IntoScheduleConfigs,
         system::Query,
@@ -41,9 +41,9 @@ impl CommonUIPlugin {
         }
     }
 
-    pub fn handle_button_press<C: Component, E: Event + Default>(
+    pub fn handle_button_press<C: Component, E: Message + Default>(
         buttons: Query<&Interaction, With<C>>,
-        mut ev: EventWriter<E>,
+        mut ev: MessageWriter<E>,
     ) {
         for i in buttons {
             if *i == Interaction::Pressed {

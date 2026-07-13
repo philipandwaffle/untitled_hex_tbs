@@ -15,7 +15,7 @@ strum_macros.workspace = true
 rand.workspace = true
 rand_distr.workspace = true
 common = { path = "../common" }
-bevy-inspector-egui = "0.31.0"
+bevy-inspector-egui = "0.37.0"
 linfa = "0.7.1"
 nalgebra = "0.33.2"
  

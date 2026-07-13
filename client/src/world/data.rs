@@ -1,21 +1,21 @@
 use bevy::{
     app::{Plugin, Update},
+    camera::{Camera, visibility::InheritedVisibility},
     ecs::{
-        event::EventWriter,
+        message::MessageWriter,
         query::With,
         resource::Resource,
         schedule::{IntoScheduleConfigs, common_conditions::resource_exists},
         system::{Query, Res, ResMut},
     },
     math::{IVec3, Vec2},
-    render::{camera::Camera, view::InheritedVisibility},
     transform::components::GlobalTransform,
     ui::ComputedNode,
     window::{PrimaryWindow, Window},
 };
 use common::{ui::component::BlockMouseClick, world::hex_map::hex_space::HexSpace};
 
-use crate::{highlight::event::UpdateHoverEv, panning_cam::PanningCam};
+use crate::{highlight::message::UpdateHoverEv, panning_cam::PanningCam};
 
 pub struct WorldDataPlugin;
 impl Plugin for WorldDataPlugin {
@@ -35,7 +35,7 @@ fn update_world_data(
     >,
     mut world_data: ResMut<WorldData>,
     hex_space: Res<HexSpace>,
-    mut update_event: EventWriter<UpdateHoverEv>,
+    mut update_Message: MessageWriter<UpdateHoverEv>,
 ) {
     let mut new_hover_hex = None;
     let mut new_mouse_pos = None;
@@ -75,7 +75,7 @@ fn update_world_data(
     }
 
     if world_data.hover_hex != new_hover_hex {
-        update_event.write(UpdateHoverEv);
+        update_Message.write(UpdateHoverEv);
         world_data.hover_hex = new_hover_hex;
         world_data.hover_hex_changed = true;
     } else {

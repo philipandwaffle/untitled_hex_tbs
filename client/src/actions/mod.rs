@@ -1,3 +1,3 @@
-pub mod events;
+pub mod message;
 pub mod plugin;
 mod visuals;

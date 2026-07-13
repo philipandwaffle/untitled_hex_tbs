@@ -10,13 +10,20 @@ use bevy::{
 use common::ui::plugin::CommonUIPlugin;
 
 use crate::ui::{
-    lobby::plugin::LobbyPlugin, main_menu::plugin::MainMenuPlugin, turn_ui::plugin::TurnUIPlugin,
+    lobby::plugin::LobbyPlugin, main_menu::plugin::MainMenuPlugin,
+    single_player::plugin::SinglePlayerPlugin, turn_ui::plugin::TurnUIPlugin,
 };
 
 pub struct UIPlugin;
 impl Plugin for UIPlugin {
     fn build(&self, app: &mut bevy::app::App) {
-        app.add_plugins((CommonUIPlugin, MainMenuPlugin, LobbyPlugin, TurnUIPlugin));
+        app.add_plugins((
+            CommonUIPlugin,
+            MainMenuPlugin,
+            SinglePlayerPlugin,
+            LobbyPlugin,
+            TurnUIPlugin,
+        ));
     }
 }
 impl UIPlugin {

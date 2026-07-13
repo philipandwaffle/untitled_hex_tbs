@@ -2,18 +2,18 @@ use std::{net::UdpSocket, time::SystemTime};
 
 use bevy::{
     app::{Plugin, Update},
-    ecs::event::{EventReader, EventWriter},
+    ecs::message::{MessageReader, MessageWriter},
     log::warn,
 };
 use bevy_renet::{
-    RenetServerPlugin,
+    RenetServer, RenetServerPlugin,
     netcode::{NetcodeServerPlugin, NetcodeServerTransport, ServerAuthentication, ServerConfig},
-    renet::{ConnectionConfig, RenetServer},
+    renet::ConnectionConfig,
 };
 use common::{
     consts::PROTOCOL_ID,
     net::{
-        event::{NetMessage, Payload, PlayerEv, Recipient},
+        message::{NetMessage, Payload, PlayerEv, Recipient},
         plugin::ServerNetPlugin,
     },
 };
@@ -45,8 +45,8 @@ impl Plugin for NetPlugin {
 }
 
 fn handle_server_messages(
-    mut ev: EventReader<NetMessage>,
-    mut player_turn_ev: EventWriter<PlayerEv>,
+    mut ev: MessageReader<NetMessage>,
+    mut player_turn_ev: MessageWriter<PlayerEv>,
 ) {
     for ev in ev.read() {
         if ev.recipient != Recipient::Internal {
@@ -55,13 +55,13 @@ fn handle_server_messages(
 
         let payload = ev.payload.clone();
         match payload {
-            Payload::ClientEvent(_) => {
-                warn!("Received ClientEvent from client, should only be sent by server");
+            Payload::ClientMessage(_) => {
+                warn!("Received ClientMessage from client, should only be sent by server");
             }
             Payload::LoadGame(_) => {
                 warn!("Received LoadGame from client, should only be sent by server");
             }
-            Payload::PlayerEvent(player_turn) => match player_turn {
+            Payload::PlayerMessage(player_turn) => match player_turn {
                 PlayerEv::Turn(player_actions) => {
                     player_turn_ev.write(PlayerEv::Turn(player_actions));
                 }

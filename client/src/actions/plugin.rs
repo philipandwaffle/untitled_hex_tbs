@@ -1,8 +1,8 @@
 use bevy::{
     app::{Plugin, Update},
     ecs::{
-        event::EventReader,
-        schedule::{Condition, IntoScheduleConfigs, common_conditions::resource_exists},
+        message::MessageReader,
+        schedule::{IntoScheduleConfigs, SystemCondition, common_conditions::resource_exists},
         system::ResMut,
     },
 };
@@ -15,19 +15,19 @@ use common::{
 };
 
 use crate::actions::{
-    events::{ActionEv, ActionEvType},
+    message::{ActionEv, ActionEvType},
     visuals::plugin::VisualsPlugin,
 };
 
 pub struct ActionsPlugin;
 impl Plugin for ActionsPlugin {
     fn build(&self, app: &mut bevy::app::App) {
-        app.add_event::<ActionEv>()
+        app.add_message::<ActionEv>()
             .insert_resource(PlayerActions::default())
             .add_systems(
                 Update,
                 (handle_action_ev,)
-                    .run_if(resource_exists::<HexSpace>.and(resource_exists::<Groups<Unit>>))
+                    .run_if(resource_exists::<HexSpace>.and_eager(resource_exists::<Groups<Unit>>))
                     .chain(),
             )
             .add_plugins(VisualsPlugin);
@@ -35,7 +35,7 @@ impl Plugin for ActionsPlugin {
 }
 
 fn handle_action_ev(
-    mut action_ev: EventReader<ActionEv>,
+    mut action_ev: MessageReader<ActionEv>,
     mut player_actions: ResMut<PlayerActions>,
     mut groups: ResMut<Groups<Unit>>,
 ) {

@@ -3,7 +3,7 @@ use std::{any::type_name, fmt::Debug};
 use bevy::{
     app::{App, Update},
     ecs::{
-        event::{Event, EventReader},
+        message::{Message, MessageReader},
         system::Res,
     },
     log::info,
@@ -26,12 +26,12 @@ impl LoggingSystems {
         );
     }
 
-    pub fn register_log_event<E: Event + Debug>(app: &mut App) {
-        app.add_systems(Update, Self::log_event::<E>);
+    pub fn register_log_message<E: Message + Debug>(app: &mut App) {
+        app.add_systems(Update, Self::log_Message::<E>);
     }
-    fn log_event<E: Event + Debug>(mut ev: EventReader<E>) {
+    fn log_Message<E: Message + Debug>(mut ev: MessageReader<E>) {
         for ev in ev.read() {
-            info!("Event {} with {:?}", type_name::<E>(), ev);
+            info!("Message {} with {:?}", type_name::<E>(), ev);
         }
     }
 }

@@ -1,8 +1,8 @@
 use bevy::{
     app::{Plugin, Update},
     ecs::{
+        message::MessageReader,
         entity::Entity,
-        event::EventReader,
         query::With,
         schedule::IntoScheduleConfigs,
         system::{Commands, Query, Res, ResMut},
@@ -29,8 +29,8 @@ use crate::{
     state_machine::{
         plugin::SMPlugin,
         world_sm::{
+            message::{ApplyPlayersActionsEv, FinishedMoveUnitsEv, MoveUnitsEv},
             component::Moving,
-            event::{ApplyPlayersActionsEv, FinishedMoveUnitsEv, MoveUnitsEv},
             state::WorldState,
         },
     },
@@ -41,15 +41,15 @@ pub struct WorldSMPlugin;
 impl Plugin for WorldSMPlugin {
     fn build(&self, app: &mut bevy::app::App) {
         app.init_state::<WorldState>()
-            .add_event::<ApplyPlayersActionsEv>()
-            .add_event::<MoveUnitsEv>()
-            .add_event::<FinishedMoveUnitsEv>()
+            .add_message::<ApplyPlayersActionsEv>()
+            .add_message::<MoveUnitsEv>()
+            .add_message::<FinishedMoveUnitsEv>()
             .add_systems(Update, Self::update_moving)
             .add_systems(
                 Update,
-                (|ev: EventReader<ApplyPlayersActionsEv>,
+                (|ev: MessageReader<ApplyPlayersActionsEv>,
                   states: ResMut<NextState<WorldState>>| {
-                    SMPlugin::change_state_event(ev, states, WorldState::MoveUnits);
+                    SMPlugin::change_state_Message(ev, states, WorldState::MoveUnits);
                 })
                 .run_if(in_state(WorldState::Idle)),
             )

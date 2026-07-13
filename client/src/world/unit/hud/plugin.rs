@@ -4,12 +4,12 @@ use bevy::{
     ecs::{
         entity::Entity,
         schedule::{
-            Condition, IntoScheduleConfigs,
+            IntoScheduleConfigs, SystemCondition,
             common_conditions::{resource_changed, resource_exists},
         },
         system::{Query, Res, ResMut},
     },
-    sprite::{Material2dPlugin, MeshMaterial2d},
+    sprite_render::{Material2dPlugin, MeshMaterial2d},
 };
 use common::world::unit::{group::Groups, unit::Unit};
 
@@ -24,10 +24,9 @@ impl Plugin for UnitHUDPlugin {
         app.add_plugins(Material2dPlugin::<StatBarMat>::default())
             .add_systems(
                 PostUpdate,
-                update_stat_bars.run_if(
-                    resource_exists::<Groups<Unit>>
-                        .and(resource_changed::<Groups<Unit>>.or(resource_changed::<TurnData>)),
-                ),
+                update_stat_bars.run_if(resource_exists::<Groups<Unit>>.and_eager(
+                    resource_changed::<Groups<Unit>>.or_eager(resource_changed::<TurnData>),
+                )),
             );
     }
 }
@@ -84,7 +83,7 @@ fn set_stat_bar_percentage(
     stat_bar_mats: &mut Assets<StatBarMat>,
 ) {
     if let Ok(mesh_mat) = q.get(stat_bar_ent) {
-        if let Some(mat) = stat_bar_mats.get_mut(&mesh_mat.0) {
+        if let Some(mut mat) = stat_bar_mats.get_mut(&mesh_mat.0) {
             mat.percent = percent;
         }
     }

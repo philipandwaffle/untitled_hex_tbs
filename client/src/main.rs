@@ -32,12 +32,12 @@ fn main() {
     app.add_plugins((
         DefaultPlugins
             .set(bevy::render::RenderPlugin {
-                render_creation: bevy::render::settings::RenderCreation::Automatic(
+                render_creation: bevy::render::settings::RenderCreation::Automatic(Box::new(
                     bevy::render::settings::WgpuSettings {
                         backends: Some(bevy::render::settings::Backends::VULKAN),
                         ..default()
                     },
-                ),
+                )),
                 ..default()
             })
             .set(WindowPlugin {

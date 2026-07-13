@@ -4,8 +4,8 @@ use bevy::{
         children,
         component::Component,
         entity::Entity,
-        event::EventReader,
         hierarchy::Children,
+        message::MessageReader,
         query::With,
         schedule::{IntoScheduleConfigs, ScheduleLabel},
         system::{Commands, Query, Res},
@@ -16,9 +16,9 @@ use bevy::{
         mouse::{MouseScrollUnit, MouseWheel},
     },
     log::error,
+    math::vec2,
     picking::hover::HoverMap,
-    prelude::SpawnRelated,
-    ui::{AlignItems, FlexDirection, JustifyContent, Overflow, ScrollPosition},
+    ui::{FlexDirection, JustifyContent, Overflow, ScrollPosition},
 };
 use std::{any::type_name, hash::Hash};
 
@@ -27,7 +27,7 @@ use crate::{
     ui::{
         bundle::{ContainerBundle, TextContainer},
         scrolling_list::{
-            component::ScrollingList, event::ListItemEv, system_set::SpawnScrollingList,
+            component::ScrollingList, message::ListItemEv, system_set::SpawnScrollingList,
         },
     },
 };
@@ -40,18 +40,18 @@ impl Plugin for ScrollingListPlugin {
 }
 impl ScrollingListPlugin {
     fn update_scroll_position(
-        mut mouse_wheel_events: EventReader<MouseWheel>,
+        mut mouse_wheel_Messages: MessageReader<MouseWheel>,
         hover_map: Res<HoverMap>,
         mut scrolled_node_query: Query<&mut ScrollPosition>,
         keyboard_input: Res<ButtonInput<KeyCode>>,
     ) {
-        for mouse_wheel_event in mouse_wheel_events.read() {
-            let (mut dx, mut dy) = match mouse_wheel_event.unit {
+        for mouse_wheel_Message in mouse_wheel_Messages.read() {
+            let (mut dx, mut dy) = match mouse_wheel_Message.unit {
                 MouseScrollUnit::Line => (
-                    mouse_wheel_event.x * SCROLL_LINE_HEIGHT,
-                    mouse_wheel_event.y * SCROLL_LINE_HEIGHT,
+                    mouse_wheel_Message.x * SCROLL_LINE_HEIGHT,
+                    mouse_wheel_Message.y * SCROLL_LINE_HEIGHT,
                 ),
-                MouseScrollUnit::Pixel => (mouse_wheel_event.x, mouse_wheel_event.y),
+                MouseScrollUnit::Pixel => (mouse_wheel_Message.x, mouse_wheel_Message.y),
             };
 
             if keyboard_input.pressed(KeyCode::ControlLeft)
@@ -63,8 +63,7 @@ impl ScrollingListPlugin {
             for (_pointer, pointer_map) in hover_map.iter() {
                 for (entity, _hit) in pointer_map.iter() {
                     if let Ok(mut scroll_position) = scrolled_node_query.get_mut(*entity) {
-                        scroll_position.offset_x -= dx;
-                        scroll_position.offset_y -= dy;
+                        scroll_position.0 -= vec2(dx, dy);
                     }
                 }
             }
@@ -106,7 +105,7 @@ impl ScrollingListPlugin {
     fn add_remove_item<R, M, K>(
         mut commands: Commands,
         mut scrolling_list: Query<(Entity, &mut ScrollingList<K>), With<M>>,
-        mut ev: EventReader<ListItemEv<K, R>>,
+        mut ev: MessageReader<ListItemEv<K, R>>,
     ) where
         R: Component,
         M: Component + Default,
@@ -142,7 +141,7 @@ impl ScrollingListPlugin {
         M: Component + Default,
         K: Eq + Hash + Copy + Clone + Default + Send + Sync + 'static,
     {
-        app.add_event::<ListItemEv<K, R>>();
+        app.add_message::<ListItemEv<K, R>>();
         app.add_systems(
             spawn_schedule,
             (|commands: Commands, root: Query<Entity, With<R>>| {

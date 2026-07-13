@@ -1,8 +1,8 @@
-use bevy::ecs::event::Event;
+use bevy::ecs::message::Message;
 
 use crate::highlight::layers::Layer;
 
-#[derive(Event, Debug)]
+#[derive(Message, Debug)]
 pub struct ClearLayerEv {
     pub inner: Layer,
 }
@@ -12,14 +12,14 @@ impl ClearLayerEv {
     }
 }
 
-#[derive(Event, Debug)]
+#[derive(Message, Debug)]
 pub struct UpdateHoverEv;
 
-#[derive(Event, Debug, Default)]
+#[derive(Message, Debug, Default)]
 pub struct UpdateTraversableEv;
 
-#[derive(Event, Debug)]
+#[derive(Message, Debug)]
 pub struct UpdateAttackingEv;
 
-#[derive(Event, Debug, Default)]
+#[derive(Message, Debug, Default)]
 pub struct UpdateAttackableEv;

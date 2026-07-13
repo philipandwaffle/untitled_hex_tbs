@@ -11,9 +11,14 @@ use common::ui::{
 };
 
 use crate::{
-    state_machine::game_sm::{event::MultiplayerEv, state::GameState},
+    state_machine::game_sm::{
+        message::{MultiplayerEv, SinglePlayerSetupEv},
+        state::GameState,
+    },
     ui::{
-        main_menu::component::{MainMenuRoot, MultiplayerButton, QuitButton, SettingsButton},
+        main_menu::component::{
+            MainMenuRoot, MultiplayerButton, QuitButton, SettingsButton, SinglePlayerButton,
+        },
         plugin::UIPlugin,
     },
 };
@@ -28,7 +33,10 @@ impl Plugin for MainMenuPlugin {
         .add_systems(OnEnter(GameState::MainMenu), Self::spawn_ui)
         .add_systems(
             Update,
-            CommonUIPlugin::handle_button_press::<MultiplayerButton, MultiplayerEv>,
+            (
+                CommonUIPlugin::handle_button_press::<MultiplayerButton, MultiplayerEv>,
+                CommonUIPlugin::handle_button_press::<SinglePlayerButton, SinglePlayerSetupEv>,
+            ),
         );
     }
 }
@@ -47,8 +55,13 @@ impl MainMenuPlugin {
             children![
                 (
                     button_container.clone(),
+                    SinglePlayerButton,
+                    children![TextContainer::default().with_text("Single Player")]
+                ),
+                (
+                    button_container.clone(),
                     MultiplayerButton,
-                    children![TextContainer::default().with_text("Multiplayer")]
+                    children![TextContainer::default().with_text("Multi-player")]
                 ),
                 (
                     button_container.clone(),

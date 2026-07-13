@@ -1,22 +1,23 @@
 use bevy::{
     app::{Plugin, Update},
     ecs::{
-        event::{EventReader, EventWriter},
-        schedule::{IntoScheduleConfigs, common_conditions::resource_exists},
+        message::{MessageReader, MessageWriter},
+        schedule::IntoScheduleConfigs,
+        schedule::common_conditions::resource_exists,
         system::ResMut,
     },
     log::{trace, warn},
 };
-use bevy_renet::renet::{DefaultChannel, RenetClient, RenetServer};
+use bevy_renet::{RenetClient, RenetServer, renet::DefaultChannel};
 
-use crate::net::event::{ClientEv, NetMessage, Payload, PlayerEv, Recipient};
+use crate::net::message::{ClientEv, NetMessage, Payload, PlayerEv, Recipient};
 
 pub struct ClientNetPlugin;
 impl Plugin for ClientNetPlugin {
     fn build(&self, app: &mut bevy::app::App) {
-        app.add_event::<NetMessage>()
-            .add_event::<ClientEv>()
-            .add_event::<PlayerEv>()
+        app.add_message::<NetMessage>()
+            .add_message::<ClientEv>()
+            .add_message::<PlayerEv>()
             .add_systems(
                 Update,
                 (Self::send_message, Self::receive_message).run_if(resource_exists::<RenetClient>),
@@ -25,7 +26,7 @@ impl Plugin for ClientNetPlugin {
 }
 impl ClientNetPlugin {
     // Message server from client
-    fn send_message(mut server: ResMut<RenetClient>, mut ev: EventReader<NetMessage>) {
+    fn send_message(mut server: ResMut<RenetClient>, mut ev: MessageReader<NetMessage>) {
         for msg in ev.read() {
             if msg.recipient == Recipient::Server {
                 trace!("Sending message to server: {msg:?}");
@@ -38,7 +39,7 @@ impl ClientNetPlugin {
     }
 
     // Receive message from server
-    fn receive_message(mut client: ResMut<RenetClient>, mut ev: EventWriter<NetMessage>) {
+    fn receive_message(mut client: ResMut<RenetClient>, mut ev: MessageWriter<NetMessage>) {
         if let Some(message) = client.receive_message(DefaultChannel::ReliableOrdered) {
             let payload: Payload =
                 bincode::serde::decode_from_slice(&message, bincode::config::standard())
@@ -54,8 +55,8 @@ impl ClientNetPlugin {
 pub struct ServerNetPlugin;
 impl Plugin for ServerNetPlugin {
     fn build(&self, app: &mut bevy::app::App) {
-        app.add_event::<NetMessage>()
-            .add_event::<PlayerEv>()
+        app.add_message::<NetMessage>()
+            .add_message::<PlayerEv>()
             .add_systems(
                 Update,
                 (Self::send_message, Self::receive_message).run_if(resource_exists::<RenetServer>),
@@ -64,7 +65,7 @@ impl Plugin for ServerNetPlugin {
 }
 impl ServerNetPlugin {
     // Message client from server
-    fn send_message(mut server: ResMut<RenetServer>, mut ev: EventReader<NetMessage>) {
+    fn send_message(mut server: ResMut<RenetServer>, mut ev: MessageReader<NetMessage>) {
         for msg in ev.read() {
             let message =
                 bincode::serde::encode_to_vec(msg.payload.clone(), bincode::config::standard())
@@ -89,7 +90,7 @@ impl ServerNetPlugin {
     }
 
     // Receive message from client
-    fn receive_message(mut server: ResMut<RenetServer>, mut ev: EventWriter<NetMessage>) {
+    fn receive_message(mut server: ResMut<RenetServer>, mut ev: MessageWriter<NetMessage>) {
         // Receive message from all clients
         for client_id in server.clients_id() {
             while let Some(message) =

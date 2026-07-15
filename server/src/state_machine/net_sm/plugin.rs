@@ -67,7 +67,7 @@ impl Plugin for NetSMPlugin {
                 players_finished
                     .run_if(
                         in_state(NetState::AwaitClientActions)
-                            .and_eager(resource_changed::<PlayerList>),
+                            .and_then(resource_changed::<PlayerList>),
                     )
                     .chain(),
             )

@@ -70,7 +70,7 @@ impl Plugin for TurnSMPlugin {
             .add_systems(OnExit(TurnState::QueueMovement), clear_traversable)
             .add_systems(
                 Update,
-                send_Message::<UpdateAttackableEv>.run_if(resource_changed::<TurnData>.and_eager(
+                send_Message::<UpdateAttackableEv>.run_if(resource_changed::<TurnData>.and_then(
                     in_state(TurnState::QueueMovement).or_eager(in_state(TurnState::QueueAttack)),
                 )),
             )

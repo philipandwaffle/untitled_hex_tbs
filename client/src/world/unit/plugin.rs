@@ -41,13 +41,12 @@ impl Plugin for UnitPlugin {
             .add_systems(
                 PostUpdate,
                 spawn_units
-                    .run_if(resource_added::<Groups<Unit>>.and_eager(resource_exists::<HexSpace>)),
+                    .run_if(resource_added::<Groups<Unit>>.and_then(resource_exists::<HexSpace>)),
             )
             .add_systems(
                 PostUpdate,
-                despawn_units.run_if(
-                    resource_removed::<Groups<Unit>>.and_eager(resource_exists::<HexSpace>),
-                ),
+                despawn_units
+                    .run_if(resource_removed::<Groups<Unit>>.and_then(resource_exists::<HexSpace>)),
             );
     }
 }

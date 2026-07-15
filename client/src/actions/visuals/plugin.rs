@@ -45,7 +45,7 @@ impl Plugin for VisualsPlugin {
             .add_systems(
                 Update,
                 (handle_visual_ev)
-                    .run_if(resource_exists::<HexSpace>.and_eager(resource_exists::<Groups<Unit>>))
+                    .run_if(resource_exists::<HexSpace>.and_then(resource_exists::<Groups<Unit>>))
                     .chain(),
             );
     }

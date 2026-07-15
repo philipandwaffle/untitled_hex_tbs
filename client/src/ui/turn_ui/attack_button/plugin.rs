@@ -49,7 +49,7 @@ impl Plugin for AttackButtonsPlugin {
         .add_systems(
             Update,
             Self::update_attack_text
-                .run_if(TurnUIPlugin::is_ui_visible.and_eager(resource_changed::<TurnData>)),
+                .run_if(TurnUIPlugin::is_ui_visible.and_then(resource_changed::<TurnData>)),
         );
     }
 }

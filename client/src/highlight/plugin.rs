@@ -37,11 +37,11 @@ pub struct HighlightPlugin;
 impl Plugin for HighlightPlugin {
     fn build(&self, app: &mut App) {
         app.add_plugins(Material2dPlugin::<HighlightMat>::default())
-            .add_message::<ClearLayerEv>()
-            .add_message::<UpdateHoverEv>()
+            .add_message::<ClearLayerMsg>()
+            .add_message::<UpdateHoverMsg>()
             .add_message::<UpdateTraversableEv>()
-            .add_message::<UpdateAttackableEv>()
-            .add_message::<UpdateAttackingEv>()
+            .add_message::<UpdateAttackableMsg>()
+            .add_message::<UpdateAttackingMsg>()
             .add_systems(
                 PreUpdate,
                 setup_highlight_map.run_if(resource_added::<HexSpace>),
@@ -73,14 +73,14 @@ fn setup_highlight_map(mut commands: Commands, hex_space: Res<HexSpace>) {
     commands.insert_resource(highlight_map);
 }
 
-fn clear_layer(mut ev: MessageReader<ClearLayerEv>, mut highlight_map: ResMut<HighlightMap>) {
+fn clear_layer(mut ev: MessageReader<ClearLayerMsg>, mut highlight_map: ResMut<HighlightMap>) {
     for layer in ev.read() {
         highlight_map.clear_highlight(layer.inner);
     }
 }
 
 fn update_hover(
-    mut update_Message: MessageReader<UpdateHoverEv>,
+    mut update_Message: MessageReader<UpdateHoverMsg>,
     mut highlight_map: ResMut<HighlightMap>,
     world_data: Res<WorldData>,
 ) {
@@ -131,7 +131,7 @@ fn update_traversable(
 }
 
 fn update_attackable(
-    mut update_attackable_ev: MessageReader<UpdateAttackableEv>,
+    mut update_attackable_ev: MessageReader<UpdateAttackableMsg>,
     mut highlight_map: ResMut<HighlightMap>,
     player_actions: Res<PlayerActions>,
     turn_data: Res<TurnData>,
@@ -161,7 +161,7 @@ fn update_attackable(
 }
 
 fn update_attacking(
-    mut update_attacking_ev: MessageReader<UpdateAttackingEv>,
+    mut update_attacking_ev: MessageReader<UpdateAttackingMsg>,
     mut highlight_map: ResMut<HighlightMap>,
     turn_data: Res<TurnData>,
     world_data: Res<WorldData>,

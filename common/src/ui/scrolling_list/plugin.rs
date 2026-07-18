@@ -27,7 +27,7 @@ use crate::{
     ui::{
         bundle::{ContainerBundle, TextContainer},
         scrolling_list::{
-            component::ScrollingList, message::ListItemEv, system_set::SpawnScrollingList,
+            component::ScrollingList, message::ListItemMsg, system_set::SpawnScrollingList,
         },
     },
 };
@@ -105,7 +105,7 @@ impl ScrollingListPlugin {
     fn add_remove_item<R, M, K>(
         mut commands: Commands,
         mut scrolling_list: Query<(Entity, &mut ScrollingList<K>), With<M>>,
-        mut ev: MessageReader<ListItemEv<K, R>>,
+        mut ev: MessageReader<ListItemMsg<K, R>>,
     ) where
         R: Component,
         M: Component + Default,
@@ -118,16 +118,16 @@ impl ScrollingListPlugin {
         for (list_ent, mut scrolling_list) in scrolling_list.iter_mut() {
             for ev in ev.read() {
                 match ev {
-                    ListItemEv::Add { k, ent, _marker } => {
+                    ListItemMsg::Add { k, ent, _marker } => {
                         commands.entity(list_ent).add_child(*ent);
                         scrolling_list.inner.insert(*k, *ent);
                     }
-                    ListItemEv::Remove { k, _marker } => {
+                    ListItemMsg::Remove { k, _marker } => {
                         if let Some(ent) = scrolling_list.inner.remove(k) {
                             commands.entity(ent).despawn();
                         }
                     }
-                    ListItemEv::Clear => {
+                    ListItemMsg::Clear => {
                         commands.entity(list_ent).despawn_related::<Children>();
                     }
                 }
@@ -141,7 +141,7 @@ impl ScrollingListPlugin {
         M: Component + Default,
         K: Eq + Hash + Copy + Clone + Default + Send + Sync + 'static,
     {
-        app.add_message::<ListItemEv<K, R>>();
+        app.add_message::<ListItemMsg<K, R>>();
         app.add_systems(
             spawn_schedule,
             (|commands: Commands, root: Query<Entity, With<R>>| {

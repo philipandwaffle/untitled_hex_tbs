@@ -1,20 +1,20 @@
 use bevy::ecs::message::Message;
 
 #[derive(Message)]
-pub struct AddClientEv {
+pub struct AddClientMsg {
     pub id: u64,
 }
-impl AddClientEv {
+impl AddClientMsg {
     pub fn new(id: u64) -> Self {
         return Self { id };
     }
 }
 
 #[derive(Message)]
-pub struct RemoveClientEv {
+pub struct RemoveClientMsg {
     pub id: u64,
 }
-impl RemoveClientEv {
+impl RemoveClientMsg {
     pub fn new(id: u64) -> Self {
         return Self { id };
     }

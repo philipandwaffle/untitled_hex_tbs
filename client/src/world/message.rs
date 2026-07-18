@@ -4,15 +4,15 @@ use common::world::{
     unit::{group::Groups, unit::Unit},
 };
 
-use crate::state_machine::game_sm::message::StartGameEv;
+use crate::state_machine::game_sm::message::StartGameMsg;
 
 #[derive(Message)]
-pub struct SpawnWorldEv {
+pub struct SpawnWorldMsg {
     pub hex_space: HexSpace,
     pub groups: Groups<Unit>,
 }
-impl From<&StartGameEv> for SpawnWorldEv {
-    fn from(start_game: &StartGameEv) -> Self {
+impl From<&StartGameMsg> for SpawnWorldMsg {
+    fn from(start_game: &StartGameMsg) -> Self {
         return Self {
             hex_space: start_game.inner.hex_space.clone(),
             groups: start_game.inner.groups.clone(),

@@ -24,7 +24,7 @@ use common::{
 use crate::{
     state_machine::{
         game_sm::state::GameState,
-        turn_sm::{message::SelectAttackEv, resource::TurnData},
+        turn_sm::{message::SelectAttackMsg, resource::TurnData},
     },
     ui::turn_ui::{
         attack_button::{
@@ -76,7 +76,7 @@ impl AttackButtonsPlugin {
     fn select_attack(
         interactions: Query<(&Interaction, &AttackButton), (Changed<Interaction>, With<Button>)>,
         turn_data: Res<TurnData>,
-        mut select_action_ev: MessageWriter<SelectAttackEv>,
+        mut select_action_ev: MessageWriter<SelectAttackMsg>,
     ) {
         for (_, action_button) in interactions
             .iter()
@@ -86,12 +86,12 @@ impl AttackButtonsPlugin {
 
             if let Some(cur_index) = turn_data.attack_i {
                 if cur_index == index {
-                    select_action_ev.write(SelectAttackEv::new(None));
+                    select_action_ev.write(SelectAttackMsg::new(None));
                     return;
                 }
             }
 
-            select_action_ev.write(SelectAttackEv::new(Some(index)));
+            select_action_ev.write(SelectAttackMsg::new(Some(index)));
         }
     }
 

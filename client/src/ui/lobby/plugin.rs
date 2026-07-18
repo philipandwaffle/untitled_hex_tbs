@@ -17,7 +17,7 @@ use common::{
         bundle::{ButtonContainer, ContainerBundle, TextContainer},
         plugin::CommonUIPlugin,
         scrolling_list::{
-            message::ListItemEv, plugin::ScrollingListPlugin, system_set::SpawnScrollingList,
+            message::ListItemMsg, plugin::ScrollingListPlugin, system_set::SpawnScrollingList,
         },
     },
 };
@@ -129,7 +129,7 @@ impl LobbyPlugin {
     fn handle_client_Message(
         mut commands: Commands,
         mut client_ev: MessageReader<ClientEv>,
-        mut list_item_ev: MessageWriter<ListItemEv<u64, ClientListRoot>>,
+        mut list_item_ev: MessageWriter<ListItemMsg<u64, ClientListRoot>>,
     ) {
         for ev in client_ev.read() {
             match ev {
@@ -138,10 +138,10 @@ impl LobbyPlugin {
                         .spawn(TextContainer::default().with_text(&format!("Client: {client_id}")))
                         .id();
 
-                    list_item_ev.write(ListItemEv::new_add(*client_id, list_item_ent));
+                    list_item_ev.write(ListItemMsg::new_add(*client_id, list_item_ent));
                 }
                 ClientEv::Disconnect(client_id) => {
-                    list_item_ev.write(ListItemEv::new_remove(*client_id));
+                    list_item_ev.write(ListItemMsg::new_remove(*client_id));
                 }
             }
         }

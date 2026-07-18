@@ -20,18 +20,18 @@ use common::{
     ui::{
         bundle::{ButtonContainer, ContainerBundle, TextContainer},
         scrolling_list::{
-            message::ListItemEv, plugin::ScrollingListPlugin, system_set::SpawnScrollingList,
+            message::ListItemMsg, plugin::ScrollingListPlugin, system_set::SpawnScrollingList,
         },
     },
 };
 
 use crate::{
-    actions::message::{ActionEv, ActionEvType},
+    actions::message::{ActionEvType, ActionMsg},
     consts::DEQUEUE_MOVEMENT_BUTTON_COLORS,
     highlight::message::UpdateTraversableEv,
     state_machine::{
         game_sm::state::GameState,
-        turn_sm::{message::SelectUnitEv, resource::TurnData, state::TurnState},
+        turn_sm::{message::SelectUnitMsg, resource::TurnData, state::TurnState},
     },
     ui::turn_ui::{
         plugin::TurnUIPlugin,
@@ -123,12 +123,12 @@ impl ActionQueuePlugin {
 
     fn change_unit(
         mut commands: Commands,
-        mut select_unit_ev: MessageReader<SelectUnitEv>,
+        mut select_unit_ev: MessageReader<SelectUnitMsg>,
         player_actions: Res<PlayerActions>,
-        mut list_item_ev: MessageWriter<ListItemEv<usize, QueuedMovementsListRoot>>,
+        mut list_item_ev: MessageWriter<ListItemMsg<usize, QueuedMovementsListRoot>>,
     ) {
         for ev in select_unit_ev.read() {
-            list_item_ev.write(ListItemEv::Clear);
+            list_item_ev.write(ListItemMsg::Clear);
 
             if let Some(unit_i) = ev.unit_i {
                 if let Some(unit_actions) = player_actions.get_unit_actions(unit_i) {
@@ -140,7 +140,7 @@ impl ActionQueuePlugin {
                             )
                             .id();
 
-                        list_item_ev.write(ListItemEv::new_add(i, ent));
+                        list_item_ev.write(ListItemMsg::new_add(i, ent));
                     }
                 }
             }
@@ -149,9 +149,9 @@ impl ActionQueuePlugin {
 
     fn handle_movement_ev(
         mut commands: Commands,
-        mut movement_ev: MessageReader<ActionEv>,
+        mut movement_ev: MessageReader<ActionMsg>,
         movement_list_marker: Query<Option<&Children>, With<QueuedMovementsListMarker>>,
-        mut list_item_ev: MessageWriter<ListItemEv<usize, QueuedMovementsListRoot>>,
+        mut list_item_ev: MessageWriter<ListItemMsg<usize, QueuedMovementsListRoot>>,
     ) {
         if let Ok(children) = movement_list_marker.single() {
             let mut num_queued_movements = if let Some(c) = children { c.len() } else { 0 };
@@ -165,13 +165,13 @@ impl ActionQueuePlugin {
                             )
                             .id();
 
-                        list_item_ev.write(ListItemEv::new_add(num_queued_movements, ent));
+                        list_item_ev.write(ListItemMsg::new_add(num_queued_movements, ent));
                         num_queued_movements += 1;
                     }
                     ActionEvType::PopMovement => {
                         num_queued_movements -= 1;
 
-                        list_item_ev.write(ListItemEv::new_remove(num_queued_movements));
+                        list_item_ev.write(ListItemMsg::new_remove(num_queued_movements));
                     }
                     _ => {}
                 }
@@ -181,8 +181,8 @@ impl ActionQueuePlugin {
 
     fn handle_attack_ev(
         mut commands: Commands,
-        mut action_ev: MessageReader<ActionEv>,
-        mut list_item_ev: MessageWriter<ListItemEv<Uuid, QueuedAttacksListRoot>>,
+        mut action_ev: MessageReader<ActionMsg>,
+        mut list_item_ev: MessageWriter<ListItemMsg<Uuid, QueuedAttacksListRoot>>,
     ) {
         if action_ev.is_empty() {
             return;
@@ -202,10 +202,10 @@ impl ActionQueuePlugin {
                             ))
                             .id();
 
-                    list_item_ev.write(ListItemEv::new_add(*id, ent));
+                    list_item_ev.write(ListItemMsg::new_add(*id, ent));
                 }
                 ActionEvType::PopAttack { id } => {
-                    list_item_ev.write(ListItemEv::new_remove(*id));
+                    list_item_ev.write(ListItemMsg::new_remove(*id));
                 }
                 _ => {}
             }
@@ -216,7 +216,7 @@ impl ActionQueuePlugin {
         turn_data: Res<TurnData>,
         player_actions: Res<PlayerActions>,
         interactions: Query<&Interaction, (Changed<Interaction>, With<DequeueMovementButton>)>,
-        mut dequeue_movement_ev: MessageWriter<ActionEv>,
+        mut dequeue_movement_ev: MessageWriter<ActionMsg>,
         mut update_traversable_ev: MessageWriter<UpdateTraversableEv>,
     ) {
         for interaction in interactions.iter() {
@@ -230,7 +230,7 @@ impl ActionQueuePlugin {
                             }
                         }
 
-                        dequeue_movement_ev.write(ActionEv {
+                        dequeue_movement_ev.write(ActionMsg {
                             unit_id,
                             ev_type: ActionEvType::PopMovement,
                         });
@@ -245,13 +245,13 @@ impl ActionQueuePlugin {
     fn dequeue_attack_pressed(
         turn_data: Res<TurnData>,
         interactions: Query<(&Interaction, &DequeueAttackButton), Changed<Interaction>>,
-        mut dequeue_attack_ev: MessageWriter<ActionEv>,
+        mut dequeue_attack_ev: MessageWriter<ActionMsg>,
     ) {
         for (interaction, button) in interactions.iter() {
             if let Some(unit_id) = turn_data.get_unit_id() {
                 match interaction {
                     Interaction::Pressed => {
-                        dequeue_attack_ev.write(ActionEv {
+                        dequeue_attack_ev.write(ActionMsg {
                             unit_id,
                             ev_type: ActionEvType::PopAttack {
                                 // i: button.index,

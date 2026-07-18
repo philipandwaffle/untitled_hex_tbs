@@ -3,7 +3,7 @@ use std::marker::PhantomData;
 use bevy::ecs::{entity::Entity, message::Message};
 
 #[derive(Message)]
-pub enum ListItemEv<K, T> {
+pub enum ListItemMsg<K, T> {
     Add {
         k: K,
         ent: Entity,
@@ -15,7 +15,7 @@ pub enum ListItemEv<K, T> {
     },
     Clear,
 }
-impl<K, T> ListItemEv<K, T> {
+impl<K, T> ListItemMsg<K, T> {
     pub fn new_add(k: K, ent: Entity) -> Self {
         return Self::Add {
             k,

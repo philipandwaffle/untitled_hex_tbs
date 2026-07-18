@@ -27,7 +27,7 @@ use crate::{
             component::{APBar, HPBar, MPBar},
             plugin::UnitHUDPlugin,
         },
-        message::MoveUnitEv,
+        message::MoveUnitMsg,
         unit_bundle::{UnitRootBundle, UnitSpriteBundle},
     },
 };
@@ -36,7 +36,7 @@ pub struct UnitPlugin;
 impl Plugin for UnitPlugin {
     fn build(&self, app: &mut bevy::app::App) {
         app.add_plugins(UnitHUDPlugin)
-            .add_message::<MoveUnitEv>()
+            .add_message::<MoveUnitMsg>()
             .insert_resource(Groups::<Entity>::default())
             .add_systems(
                 PostUpdate,

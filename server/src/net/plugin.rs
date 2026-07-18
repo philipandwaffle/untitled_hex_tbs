@@ -13,7 +13,7 @@ use bevy_renet::{
 use common::{
     consts::PROTOCOL_ID,
     net::{
-        message::{NetMessage, Payload, PlayerEv, Recipient},
+        message::{NetMsg, Payload, PlayerEv, Recipient},
         plugin::ServerNetPlugin,
     },
 };
@@ -45,7 +45,7 @@ impl Plugin for NetPlugin {
 }
 
 fn handle_server_messages(
-    mut ev: MessageReader<NetMessage>,
+    mut ev: MessageReader<NetMsg>,
     mut player_turn_ev: MessageWriter<PlayerEv>,
 ) {
     for ev in ev.read() {

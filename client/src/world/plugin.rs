@@ -10,20 +10,20 @@ use common::world::{
 use crate::world::{
     data::WorldDataPlugin,
     hex_map::plugin::HexMapPlugin,
-    message::{DespawnWorldEv, SpawnWorldEv},
+    message::{DespawnWorldEv, SpawnWorldMsg},
     unit::plugin::UnitPlugin,
 };
 pub struct WorldPlugin;
 impl Plugin for WorldPlugin {
     fn build(&self, app: &mut bevy::app::App) {
         app.add_plugins((HexMapPlugin, WorldDataPlugin, UnitPlugin))
-            .add_message::<SpawnWorldEv>()
+            .add_message::<SpawnWorldMsg>()
             .add_message::<DespawnWorldEv>()
             .add_systems(First, (spawn_world, despawn_world));
     }
 }
 
-fn spawn_world(mut commands: Commands, mut ev: MessageReader<SpawnWorldEv>) {
+fn spawn_world(mut commands: Commands, mut ev: MessageReader<SpawnWorldMsg>) {
     for ev in ev.read() {
         commands.insert_resource(ev.hex_space.clone());
         commands.insert_resource(ev.groups.clone());

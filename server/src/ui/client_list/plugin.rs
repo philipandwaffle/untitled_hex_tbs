@@ -10,14 +10,14 @@ use bevy::{
 };
 use common::ui::{
     bundle::TextContainer,
-    scrolling_list::{message::ListItemEv, plugin::ScrollingListPlugin},
+    scrolling_list::{message::ListItemMsg, plugin::ScrollingListPlugin},
 };
 
 use crate::ui::{
     client_list::{
         bundle::ClientBundle,
         component::ClientListMarker,
-        message::{AddClientEv, RemoveClientEv},
+        message::{AddClientMsg, RemoveClientMsg},
     },
     component::ClientListRoot,
 };
@@ -31,16 +31,16 @@ impl Plugin for ClientListUIPlugin {
             "Client List",
         );
 
-        app.add_message::<AddClientEv>()
-            .add_message::<RemoveClientEv>()
+        app.add_message::<AddClientMsg>()
+            .add_message::<RemoveClientMsg>()
             .add_systems(Update, (add_client, remove_client));
     }
 }
 
 fn add_client(
     mut commands: Commands,
-    mut ev: MessageReader<AddClientEv>,
-    mut list_item_ev: MessageWriter<ListItemEv<u64, ClientListRoot>>,
+    mut ev: MessageReader<AddClientMsg>,
+    mut list_item_ev: MessageWriter<ListItemMsg<u64, ClientListRoot>>,
 ) {
     for client in ev.read() {
         let id = client.id;
@@ -51,7 +51,7 @@ fn add_client(
                 children![TextContainer::default().with_text(&format!("Client: {id}"))],
             ))
             .id();
-        list_item_ev.write(ListItemEv::Add {
+        list_item_ev.write(ListItemMsg::Add {
             k: client.id,
             ent: list_item_ent,
             _marker: PhantomData,
@@ -59,10 +59,10 @@ fn add_client(
     }
 }
 fn remove_client(
-    mut remove_client_ev: MessageReader<RemoveClientEv>,
-    mut list_item_ev: MessageWriter<ListItemEv<u64, ClientListRoot>>,
+    mut remove_client_ev: MessageReader<RemoveClientMsg>,
+    mut list_item_ev: MessageWriter<ListItemMsg<u64, ClientListRoot>>,
 ) {
     for client in remove_client_ev.read() {
-        list_item_ev.write(ListItemEv::new_remove(client.id));
+        list_item_ev.write(ListItemMsg::new_remove(client.id));
     }
 }

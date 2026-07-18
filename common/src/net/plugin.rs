@@ -10,12 +10,12 @@ use bevy::{
 };
 use bevy_renet::{RenetClient, RenetServer, renet::DefaultChannel};
 
-use crate::net::message::{ClientEv, NetMessage, Payload, PlayerEv, Recipient};
+use crate::net::message::{ClientEv, NetMsg, Payload, PlayerEv, Recipient};
 
 pub struct ClientNetPlugin;
 impl Plugin for ClientNetPlugin {
     fn build(&self, app: &mut bevy::app::App) {
-        app.add_message::<NetMessage>()
+        app.add_message::<NetMsg>()
             .add_message::<ClientEv>()
             .add_message::<PlayerEv>()
             .add_systems(
@@ -26,7 +26,7 @@ impl Plugin for ClientNetPlugin {
 }
 impl ClientNetPlugin {
     // Message server from client
-    fn send_message(mut server: ResMut<RenetClient>, mut ev: MessageReader<NetMessage>) {
+    fn send_message(mut server: ResMut<RenetClient>, mut ev: MessageReader<NetMsg>) {
         for msg in ev.read() {
             if msg.recipient == Recipient::Server {
                 trace!("Sending message to server: {msg:?}");
@@ -39,7 +39,7 @@ impl ClientNetPlugin {
     }
 
     // Receive message from server
-    fn receive_message(mut client: ResMut<RenetClient>, mut ev: MessageWriter<NetMessage>) {
+    fn receive_message(mut client: ResMut<RenetClient>, mut ev: MessageWriter<NetMsg>) {
         if let Some(message) = client.receive_message(DefaultChannel::ReliableOrdered) {
             let payload: Payload =
                 bincode::serde::decode_from_slice(&message, bincode::config::standard())
@@ -47,7 +47,7 @@ impl ClientNetPlugin {
                     .0;
             trace!("Received message from server: {:?}", payload);
 
-            ev.write(NetMessage::new(Recipient::Internal, payload));
+            ev.write(NetMsg::new(Recipient::Internal, payload));
         }
     }
 }
@@ -55,7 +55,7 @@ impl ClientNetPlugin {
 pub struct ServerNetPlugin;
 impl Plugin for ServerNetPlugin {
     fn build(&self, app: &mut bevy::app::App) {
-        app.add_message::<NetMessage>()
+        app.add_message::<NetMsg>()
             .add_message::<PlayerEv>()
             .add_systems(
                 Update,
@@ -65,7 +65,7 @@ impl Plugin for ServerNetPlugin {
 }
 impl ServerNetPlugin {
     // Message client from server
-    fn send_message(mut server: ResMut<RenetServer>, mut ev: MessageReader<NetMessage>) {
+    fn send_message(mut server: ResMut<RenetServer>, mut ev: MessageReader<NetMsg>) {
         for msg in ev.read() {
             let message =
                 bincode::serde::encode_to_vec(msg.payload.clone(), bincode::config::standard())
@@ -90,7 +90,7 @@ impl ServerNetPlugin {
     }
 
     // Receive message from client
-    fn receive_message(mut server: ResMut<RenetServer>, mut ev: MessageWriter<NetMessage>) {
+    fn receive_message(mut server: ResMut<RenetServer>, mut ev: MessageWriter<NetMsg>) {
         // Receive message from all clients
         for client_id in server.clients_id() {
             while let Some(message) =
@@ -103,7 +103,7 @@ impl ServerNetPlugin {
 
                 trace!("Received message from client {client_id}: {payload:?}");
 
-                ev.write(NetMessage::new(Recipient::Internal, payload));
+                ev.write(NetMsg::new(Recipient::Internal, payload));
             }
         }
     }

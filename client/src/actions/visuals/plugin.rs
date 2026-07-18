@@ -23,7 +23,7 @@ use common::{
 
 use crate::{
     actions::{
-        message::{ActionEv, ActionEvType},
+        message::{ActionEvType, ActionMsg},
         visuals::{
             bundle::LineBundle,
             component::{Line, LineRoot},
@@ -66,7 +66,7 @@ fn setup_lines(mut commands: Commands, groups: Res<Groups<Unit>>, mut lines: Res
 }
 
 fn handle_visual_ev(
-    mut ev: MessageReader<ActionEv>,
+    mut ev: MessageReader<ActionMsg>,
     mut commands: Commands,
     mut line_roots: Query<&mut LineRoot>,
     lines: Query<Entity, With<Line>>,

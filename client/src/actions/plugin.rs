@@ -15,14 +15,14 @@ use common::{
 };
 
 use crate::actions::{
-    message::{ActionEv, ActionEvType},
+    message::{ActionMsg, ActionEvType},
     visuals::plugin::VisualsPlugin,
 };
 
 pub struct ActionsPlugin;
 impl Plugin for ActionsPlugin {
     fn build(&self, app: &mut bevy::app::App) {
-        app.add_message::<ActionEv>()
+        app.add_message::<ActionMsg>()
             .insert_resource(PlayerActions::default())
             .add_systems(
                 Update,
@@ -35,7 +35,7 @@ impl Plugin for ActionsPlugin {
 }
 
 fn handle_action_ev(
-    mut action_ev: MessageReader<ActionEv>,
+    mut action_ev: MessageReader<ActionMsg>,
     mut player_actions: ResMut<PlayerActions>,
     mut groups: ResMut<Groups<Unit>>,
 ) {

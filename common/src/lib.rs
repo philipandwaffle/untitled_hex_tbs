@@ -5,3 +5,4 @@ pub mod debug;
 pub mod net;
 pub mod ui;
 pub mod world;
+pub mod error;

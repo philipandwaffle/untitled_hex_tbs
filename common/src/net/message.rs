@@ -7,11 +7,11 @@ use crate::{
 };
 
 #[derive(Message, Debug, Deserialize, Serialize, Clone)]
-pub struct NetMessage {
+pub struct NetMsg {
     pub recipient: Recipient,
     pub payload: Payload,
 }
-impl NetMessage {
+impl NetMsg {
     pub fn new(recipient: Recipient, payload: Payload) -> Self {
         return Self { recipient, payload };
     }

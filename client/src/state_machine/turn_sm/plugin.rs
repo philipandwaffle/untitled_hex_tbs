@@ -20,7 +20,7 @@ use common::{
         resource::{PlayerActions, PlayersActions},
     },
     consts::{BLOCKING_ENV_TYPES, BLOCKING_PROP_TYPES},
-    net::message::{NetMessage, Payload, PlayerEv, Recipient},
+    net::message::{NetMsg, Payload, PlayerEv, Recipient},
     world::{
         attack::rangefinder::Rangefinder,
         hex_map::hex_space::HexSpace,
@@ -29,31 +29,31 @@ use common::{
 };
 
 use crate::{
-    actions::message::{ActionEv, ActionEvType},
+    actions::message::{ActionEvType, ActionMsg},
     highlight::{
         layers::Layer,
-        message::{ClearLayerEv, UpdateAttackableEv, UpdateAttackingEv, UpdateTraversableEv},
+        message::{ClearLayerMsg, UpdateAttackableMsg, UpdateAttackingMsg, UpdateTraversableEv},
     },
     state_machine::{
-        game_sm::message::StartGameEv,
+        game_sm::message::StartGameMsg,
         plugin::SMPlugin,
         turn_sm::{
-            message::{ApplyPlayerActionsEv, EndTurnEv, SelectAttackEv, SelectUnitEv},
+            message::{ApplyPlayerActionsMsg, EndTurnMsg, SelectAttackMsg, SelectUnitMsg},
             resource::TurnData,
             state::TurnState,
         },
         world_sm::message::ApplyPlayersActionsEv,
     },
-    world::{data::WorldData, message::SpawnWorldEv},
+    world::{data::WorldData, message::SpawnWorldMsg},
 };
 
 pub struct TurnSMPlugin;
 impl Plugin for TurnSMPlugin {
     fn build(&self, app: &mut bevy::app::App) {
-        app.add_message::<SelectUnitEv>()
-            .add_message::<SelectAttackEv>()
-            .add_message::<EndTurnEv>()
-            .add_message::<ApplyPlayerActionsEv>()
+        app.add_message::<SelectUnitMsg>()
+            .add_message::<SelectAttackMsg>()
+            .add_message::<EndTurnMsg>()
+            .add_message::<ApplyPlayerActionsMsg>()
             .insert_resource(TurnData::default())
             .init_state::<TurnState>()
             .add_systems(Update, load_game.run_if(in_state(TurnState::Disabled)))
@@ -70,14 +70,14 @@ impl Plugin for TurnSMPlugin {
             .add_systems(OnExit(TurnState::QueueMovement), clear_traversable)
             .add_systems(
                 Update,
-                send_Message::<UpdateAttackableEv>.run_if(resource_changed::<TurnData>.and_then(
+                send_Message::<UpdateAttackableMsg>.run_if(resource_changed::<TurnData>.and_then(
                     in_state(TurnState::QueueMovement).or_eager(in_state(TurnState::QueueAttack)),
                 )),
             )
             .add_systems(First, queue_attack.run_if(in_state(TurnState::QueueAttack)))
             .add_systems(
                 First,
-                (|ev: MessageReader<EndTurnEv>, states: ResMut<NextState<TurnState>>| {
+                (|ev: MessageReader<EndTurnMsg>, states: ResMut<NextState<TurnState>>| {
                     SMPlugin::change_state_Message(ev, states, TurnState::AwaitPlayersTurns);
                 })
                 .run_if(
@@ -93,8 +93,8 @@ impl Plugin for TurnSMPlugin {
     }
 }
 
-fn clear_traversable(mut clear_layer_ev: MessageWriter<ClearLayerEv>) {
-    clear_layer_ev.write(ClearLayerEv::new(Layer::Traversable));
+fn clear_traversable(mut clear_layer_ev: MessageWriter<ClearLayerMsg>) {
+    clear_layer_ev.write(ClearLayerMsg::new(Layer::Traversable));
 }
 
 fn send_Message<E: Message + Default>(mut ev: MessageWriter<E>) {
@@ -103,8 +103,8 @@ fn send_Message<E: Message + Default>(mut ev: MessageWriter<E>) {
 
 fn load_game(
     mut turn_data: ResMut<TurnData>,
-    mut start_game_ev: MessageReader<StartGameEv>,
-    mut spawn_world_ev: MessageWriter<SpawnWorldEv>,
+    mut start_game_ev: MessageReader<StartGameMsg>,
+    mut spawn_world_ev: MessageWriter<SpawnWorldMsg>,
     mut next_state: ResMut<NextState<TurnState>>,
 ) {
     if start_game_ev.is_empty() {
@@ -113,7 +113,7 @@ fn load_game(
 
     if let Some(game_state) = start_game_ev.read().last() {
         turn_data.group_i = game_state.inner.group_id;
-        spawn_world_ev.write(SpawnWorldEv::from(game_state));
+        spawn_world_ev.write(SpawnWorldMsg::from(game_state));
 
         next_state.set(TurnState::SelectUnit)
     }
@@ -126,7 +126,7 @@ fn select_unit(
     turn_data: Res<TurnData>,
     world_data: Res<WorldData>,
     mut next_state: ResMut<NextState<TurnState>>,
-    mut select_unit_ev: MessageWriter<SelectUnitEv>,
+    mut select_unit_ev: MessageWriter<SelectUnitMsg>,
     mut update_traversable_ev: MessageWriter<UpdateTraversableEv>,
 ) {
     if mouse_input.just_released(MouseButton::Left) {
@@ -135,12 +135,12 @@ fn select_unit(
                 if unit_id[0] == turn_data.group_i {
                     next_state.set(TurnState::QueueMovement);
                     update_traversable_ev.write(UpdateTraversableEv);
-                    select_unit_ev.write(SelectUnitEv::new(Some(unit_id[1])));
+                    select_unit_ev.write(SelectUnitMsg::new(Some(unit_id[1])));
 
                     return;
                 }
             }
-            select_unit_ev.write(SelectUnitEv::new(None));
+            select_unit_ev.write(SelectUnitMsg::new(None));
         }
     }
 }
@@ -153,9 +153,9 @@ fn queue_movement(
     world_data: Res<WorldData>,
     player_actions: Res<PlayerActions>,
     mut next_state: ResMut<NextState<TurnState>>,
-    mut select_attack_ev: MessageReader<SelectAttackEv>,
-    mut select_unit_ev: MessageWriter<SelectUnitEv>,
-    mut queue_movement_ev: MessageWriter<ActionEv>,
+    mut select_attack_ev: MessageReader<SelectAttackMsg>,
+    mut select_unit_ev: MessageWriter<SelectUnitMsg>,
+    mut queue_movement_ev: MessageWriter<ActionMsg>,
     mut update_traversable_ev: MessageWriter<UpdateTraversableEv>,
 ) {
     if !select_attack_ev.is_empty() {
@@ -170,7 +170,7 @@ fn queue_movement(
 
             // Selected another unit
             if let Some(unit_id) = potential_unit {
-                select_unit_ev.write(SelectUnitEv::new(Some(unit_id[1])));
+                select_unit_ev.write(SelectUnitMsg::new(Some(unit_id[1])));
                 update_traversable_ev.write(UpdateTraversableEv);
                 return;
             }
@@ -198,7 +198,7 @@ fn queue_movement(
                     // If path can't be taken
                     if path_len == 0 || !u.can_move(path_len) {
                         next_state.set(TurnState::SelectUnit);
-                        select_unit_ev.write(SelectUnitEv::new(None));
+                        select_unit_ev.write(SelectUnitMsg::new(None));
                         update_traversable_ev.write(UpdateTraversableEv);
                         return;
                     }
@@ -206,7 +206,7 @@ fn queue_movement(
                     // Apply cost and queue movement
                     u.apply_move_cost(false, path_len);
                     for i in 0..path_len {
-                        queue_movement_ev.write(ActionEv {
+                        queue_movement_ev.write(ActionMsg {
                             unit_id,
                             ev_type: ActionEvType::PushMovement {
                                 movement: QueuedMovement::new(path[i], path[i + 1]),
@@ -216,7 +216,7 @@ fn queue_movement(
                     }
                 } else {
                     next_state.set(TurnState::SelectUnit);
-                    select_unit_ev.write(SelectUnitEv::new(None));
+                    select_unit_ev.write(SelectUnitMsg::new(None));
                     update_traversable_ev.write(UpdateTraversableEv);
                 }
             }
@@ -233,11 +233,11 @@ fn queue_attack(
     world_data: Res<WorldData>,
     actions: Res<PlayerActions>,
     mut next_state: ResMut<NextState<TurnState>>,
-    mut select_attack_ev_w: MessageWriter<SelectAttackEv>,
-    mut select_unit_ev: MessageWriter<SelectUnitEv>,
-    mut queue_attack_ev: MessageWriter<ActionEv>,
-    mut update_attacking_ev: MessageWriter<UpdateAttackingEv>,
-    mut clear_layer_ev: MessageWriter<ClearLayerEv>,
+    mut select_attack_ev_w: MessageWriter<SelectAttackMsg>,
+    mut select_unit_ev: MessageWriter<SelectUnitMsg>,
+    mut queue_attack_ev: MessageWriter<ActionMsg>,
+    mut update_attacking_ev: MessageWriter<UpdateAttackingMsg>,
+    mut clear_layer_ev: MessageWriter<ClearLayerMsg>,
 ) {
     if let Some(unit_id) = turn_data.get_unit_id() {
         // An attack is selected
@@ -258,9 +258,9 @@ fn queue_attack(
                 // Update attacking highlights
                 if world_data.hover_hex_changed {
                     if in_range {
-                        update_attacking_ev.write(UpdateAttackingEv);
+                        update_attacking_ev.write(UpdateAttackingMsg);
                     } else {
-                        clear_layer_ev.write(ClearLayerEv::new(Layer::Attacking));
+                        clear_layer_ev.write(ClearLayerMsg::new(Layer::Attacking));
                     }
                 }
 
@@ -269,8 +269,8 @@ fn queue_attack(
                     // A unit on the same team was selected, assume you want to change units
                     if let Some(unit_id) = groups.find_unit_id(cur_hover_hex) {
                         if unit_id[0] == turn_data.group_i {
-                            select_unit_ev.write(SelectUnitEv::new(Some(unit_id[1])));
-                            select_attack_ev_w.write(SelectAttackEv::new(None));
+                            select_unit_ev.write(SelectUnitMsg::new(Some(unit_id[1])));
+                            select_attack_ev_w.write(SelectAttackMsg::new(None));
 
                             next_state.set(TurnState::QueueMovement);
                             return;
@@ -282,7 +282,7 @@ fn queue_attack(
                         groups
                             .get_unit_mut(&unit_id)
                             .apply_attack_cost(false, attack.ap_cost);
-                        queue_attack_ev.write(ActionEv {
+                        queue_attack_ev.write(ActionMsg {
                             unit_id,
                             ev_type: ActionEvType::PushAttack {
                                 id: Uuid::new_v4(),
@@ -301,8 +301,8 @@ fn queue_attack(
 }
 
 fn end_turn(
-    mut end_turn: MessageReader<EndTurnEv>,
-    mut message: MessageWriter<NetMessage>,
+    mut end_turn: MessageReader<EndTurnMsg>,
+    mut message: MessageWriter<NetMsg>,
     turn_data: Res<TurnData>,
     player_actions: Res<PlayerActions>,
 ) {
@@ -311,7 +311,7 @@ fn end_turn(
     }
 
     end_turn.clear();
-    message.write(NetMessage::new(
+    message.write(NetMsg::new(
         Recipient::Server,
         Payload::PlayerMessage(PlayerEv::Turn(PlayerActions {
             group_id: turn_data.group_i,
@@ -322,7 +322,7 @@ fn end_turn(
 
 fn insert_player_turns(
     mut commands: Commands,
-    mut players_turns_ev: MessageReader<ApplyPlayerActionsEv>,
+    mut players_turns_ev: MessageReader<ApplyPlayerActionsMsg>,
     mut apply_players_actions_ev: MessageWriter<ApplyPlayersActionsEv>,
     mut next_state: ResMut<NextState<TurnState>>,
 ) {
@@ -338,8 +338,8 @@ fn insert_player_turns(
 
 fn update_turn_data(
     mut turn_data: ResMut<TurnData>,
-    mut select_unit_ev: MessageReader<SelectUnitEv>,
-    mut select_attack_ev: MessageReader<SelectAttackEv>,
+    mut select_unit_ev: MessageReader<SelectUnitMsg>,
+    mut select_attack_ev: MessageReader<SelectAttackMsg>,
 ) {
     for select_unit in select_unit_ev.read() {
         turn_data.unit_i = select_unit.unit_i

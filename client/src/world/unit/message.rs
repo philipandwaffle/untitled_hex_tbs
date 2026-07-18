@@ -1,4 +1,4 @@
 use bevy::ecs::message::Message;
 
 #[derive(Message)]
-pub struct MoveUnitEv([usize; 2]);
+pub struct MoveUnitMsg([usize; 2]);

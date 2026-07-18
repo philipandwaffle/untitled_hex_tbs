@@ -5,11 +5,13 @@ use bevy::{
 };
 use bevy_renet::{RenetClientPlugin, netcode::NetcodeClientPlugin};
 use common::net::{
-    message::{ClientEv, NetMessage, Payload, PlayerEv, Recipient},
+    message::{ClientEv, NetMsg, Payload, PlayerEv, Recipient},
     plugin::ClientNetPlugin,
 };
 
-use crate::state_machine::{game_sm::message::StartGameEv, turn_sm::message::ApplyPlayerActionsEv};
+use crate::state_machine::{
+    game_sm::message::StartGameMsg, turn_sm::message::ApplyPlayerActionsMsg,
+};
 
 pub struct NetPlugin;
 impl Plugin for NetPlugin {
@@ -20,10 +22,10 @@ impl Plugin for NetPlugin {
 }
 
 fn handle_server_messages(
-    mut ev: MessageReader<NetMessage>,
-    mut start_game_ev: MessageWriter<StartGameEv>,
+    mut ev: MessageReader<NetMsg>,
+    mut start_game_ev: MessageWriter<StartGameMsg>,
     mut client_ev_writer: MessageWriter<ClientEv>,
-    mut apply_players_actions_ev_writer: MessageWriter<ApplyPlayerActionsEv>,
+    mut apply_players_actions_ev_writer: MessageWriter<ApplyPlayerActionsMsg>,
 ) {
     for ev in ev.read() {
         if ev.recipient != Recipient::Internal {
@@ -36,7 +38,7 @@ fn handle_server_messages(
                 client_ev_writer.write(client_Message);
             }
             Payload::LoadGame(game_state) => {
-                start_game_ev.write(StartGameEv::new(game_state));
+                start_game_ev.write(StartGameMsg::new(game_state));
             }
             Payload::PlayerMessage(player_ev) => match player_ev {
                 PlayerEv::Turn(_) => {
@@ -44,7 +46,7 @@ fn handle_server_messages(
                 }
                 PlayerEv::Turns(player_actions) => {
                     apply_players_actions_ev_writer
-                        .write(ApplyPlayerActionsEv::new(player_actions.0));
+                        .write(ApplyPlayerActionsMsg::new(player_actions.0));
                 }
             },
         }

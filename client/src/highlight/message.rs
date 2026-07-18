@@ -3,23 +3,23 @@ use bevy::ecs::message::Message;
 use crate::highlight::layers::Layer;
 
 #[derive(Message, Debug)]
-pub struct ClearLayerEv {
+pub struct ClearLayerMsg {
     pub inner: Layer,
 }
-impl ClearLayerEv {
+impl ClearLayerMsg {
     pub fn new(layer: Layer) -> Self {
         return Self { inner: layer };
     }
 }
 
 #[derive(Message, Debug)]
-pub struct UpdateHoverEv;
+pub struct UpdateHoverMsg;
 
 #[derive(Message, Debug, Default)]
 pub struct UpdateTraversableEv;
 
 #[derive(Message, Debug)]
-pub struct UpdateAttackingEv;
+pub struct UpdateAttackingMsg;
 
 #[derive(Message, Debug, Default)]
-pub struct UpdateAttackableEv;
+pub struct UpdateAttackableMsg;

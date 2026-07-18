@@ -15,7 +15,7 @@ use bevy::{
 };
 use common::{ui::component::BlockMouseClick, world::hex_map::hex_space::HexSpace};
 
-use crate::{highlight::message::UpdateHoverEv, panning_cam::PanningCam};
+use crate::{highlight::message::UpdateHoverMsg, panning_cam::PanningCam};
 
 pub struct WorldDataPlugin;
 impl Plugin for WorldDataPlugin {
@@ -35,7 +35,7 @@ fn update_world_data(
     >,
     mut world_data: ResMut<WorldData>,
     hex_space: Res<HexSpace>,
-    mut update_Message: MessageWriter<UpdateHoverEv>,
+    mut update_Message: MessageWriter<UpdateHoverMsg>,
 ) {
     let mut new_hover_hex = None;
     let mut new_mouse_pos = None;
@@ -75,7 +75,7 @@ fn update_world_data(
     }
 
     if world_data.hover_hex != new_hover_hex {
-        update_Message.write(UpdateHoverEv);
+        update_Message.write(UpdateHoverMsg);
         world_data.hover_hex = new_hover_hex;
         world_data.hover_hex_changed = true;
     } else {

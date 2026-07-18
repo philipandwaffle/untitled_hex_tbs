@@ -12,7 +12,7 @@ use common::ui::{
 
 use crate::{
     state_machine::game_sm::{
-        message::{MultiplayerEv, SinglePlayerSetupEv},
+        message::{MultiplayerMsg, SinglePlayerSetupMsg},
         state::GameState,
     },
     ui::{
@@ -34,8 +34,8 @@ impl Plugin for MainMenuPlugin {
         .add_systems(
             Update,
             (
-                CommonUIPlugin::handle_button_press::<MultiplayerButton, MultiplayerEv>,
-                CommonUIPlugin::handle_button_press::<SinglePlayerButton, SinglePlayerSetupEv>,
+                CommonUIPlugin::handle_button_press::<MultiplayerButton, MultiplayerMsg>,
+                CommonUIPlugin::handle_button_press::<SinglePlayerButton, SinglePlayerSetupMsg>,
             ),
         );
     }

@@ -38,27 +38,27 @@ impl Plugin for LoggerPlugin {
         }
 
         if logging_config.messages.highlight {
-            LoggingSystems::register_log_message::<ClearLayerEv>(app);
-            LoggingSystems::register_log_message::<UpdateHoverEv>(app);
+            LoggingSystems::register_log_message::<ClearLayerMsg>(app);
+            LoggingSystems::register_log_message::<UpdateHoverMsg>(app);
             LoggingSystems::register_log_message::<UpdateTraversableEv>(app);
-            LoggingSystems::register_log_message::<UpdateAttackingEv>(app);
-            LoggingSystems::register_log_message::<UpdateAttackableEv>(app);
+            LoggingSystems::register_log_message::<UpdateAttackingMsg>(app);
+            LoggingSystems::register_log_message::<UpdateAttackableMsg>(app);
         }
         if logging_config.messages.game_sm {
-            LoggingSystems::register_log_message::<StartGameEv>(app);
-            LoggingSystems::register_log_message::<MultiplayerEv>(app);
-            LoggingSystems::register_log_message::<SettingsEv>(app);
-            LoggingSystems::register_log_message::<QuitEv>(app);
+            LoggingSystems::register_log_message::<StartGameMsg>(app);
+            LoggingSystems::register_log_message::<MultiplayerMsg>(app);
+            LoggingSystems::register_log_message::<SettingsMsg>(app);
+            LoggingSystems::register_log_message::<QuitMsg>(app);
         }
         if logging_config.messages.net_sm {
             LoggingSystems::register_log_message::<ConnectEv>(app);
             LoggingSystems::register_log_message::<DisconnectEv>(app);
         }
         if logging_config.messages.turn_sm {
-            LoggingSystems::register_log_message::<SelectUnitEv>(app);
-            LoggingSystems::register_log_message::<SelectAttackEv>(app);
-            LoggingSystems::register_log_message::<EndTurnEv>(app);
-            LoggingSystems::register_log_message::<ApplyPlayerActionsEv>(app);
+            LoggingSystems::register_log_message::<SelectUnitMsg>(app);
+            LoggingSystems::register_log_message::<SelectAttackMsg>(app);
+            LoggingSystems::register_log_message::<EndTurnMsg>(app);
+            LoggingSystems::register_log_message::<ApplyPlayerActionsMsg>(app);
         }
         if logging_config.messages.world_sm {
             LoggingSystems::register_log_message::<MoveUnitsEv>(app);

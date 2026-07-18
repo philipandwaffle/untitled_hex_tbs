@@ -2,23 +2,23 @@ use bevy::ecs::message::Message;
 use common::net::game_state::GameState;
 
 #[derive(Message, Debug)]
-pub struct StartGameEv {
+pub struct StartGameMsg {
     pub inner: GameState,
 }
-impl StartGameEv {
+impl StartGameMsg {
     pub fn new(inner: GameState) -> Self {
         return Self { inner };
     }
 }
 
 #[derive(Message, Default, Debug)]
-pub struct SinglePlayerSetupEv;
+pub struct SinglePlayerSetupMsg;
 
 #[derive(Message, Default, Debug)]
-pub struct MultiplayerEv;
+pub struct MultiplayerMsg;
 
 #[derive(Message, Debug)]
-pub struct SettingsEv;
+pub struct SettingsMsg;
 
 #[derive(Message, Debug)]
-pub struct QuitEv;
+pub struct QuitMsg;
